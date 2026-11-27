@@ -30,11 +30,15 @@ jobs:
           --health-interval 2s --health-timeout 3s --health-retries 15
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/property_agent
+      REQUIRE_PDF: "1"  # fail, don't skip, if WeasyPrint cannot load
     steps:
       - uses: actions/checkout@v4
+      - name: System libraries for WeasyPrint
+        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen
-      - run: uv run pytest
+      - name: Pytest (incl. seed validation, coverage matrix, PDF reproducibility, DB loader)
+        run: uv run pytest
 
   gitleaks:
     runs-on: ubuntu-latest
