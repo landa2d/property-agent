@@ -22,6 +22,8 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/property_agent
+      # Restricted role used by the agent (RLS applies). Local dev password, not a secret.
+      AGENT_DATABASE_URL: postgresql://agent_app:agent_app@db:5432/property_agent
     ports:
       - "8000:8000"
     depends_on:

@@ -10,3 +10,4 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Token streaming in the chat.
 - Export `agent_events` to OpenTelemetry.
 - Deploy the same plain-SQL schema to Supabase or another managed Postgres.
+- Bind DB identity to a signed claim (e.g. Supabase JWT) instead of a transaction setting the app role could change (D13).

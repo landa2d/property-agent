@@ -1,9 +1,15 @@
+import os
+
 import psycopg
 import pytest
 
 from app.config import get_settings
 from data.generator.resolve import load_library, resolve
 from data.seeds import load_contract_seeds, load_reference
+from db.migrate import migrate, set_agent_password
+
+# Fail fast on a lock instead of hanging the suite.
+os.environ.setdefault("PGOPTIONS", "-c lock_timeout=5s -c statement_timeout=20s")
 
 
 @pytest.fixture(scope="session")
@@ -28,5 +34,12 @@ def resolutions(seeds, ref, lib):
 
 @pytest.fixture
 def conn():
-    with psycopg.connect(get_settings().database_url) as c:
+    """Admin connection, autocommit: each `transaction()` block really commits.
+
+    Migrates first, so a fresh database works without running `db.migrate` by hand.
+    """
+    settings = get_settings()
+    with psycopg.connect(settings.database_url, autocommit=True) as c:
+        migrate(c)
+        set_agent_password(c, settings.agent_database_url)
         yield c

@@ -10,7 +10,8 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str
+    database_url: str  # admin role: migrations, seed loader, operator endpoints
+    agent_database_url: str  # agent_app role: RLS applies (D6, D13)
     agent_model: str
     extraction_model: str
     sim_model: str
@@ -23,6 +24,10 @@ def get_settings() -> Settings:
     return Settings(
         database_url=env(
             "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/property_agent"
+        ),
+        agent_database_url=env(
+            "AGENT_DATABASE_URL",
+            "postgresql://agent_app:agent_app@localhost:5432/property_agent",  # local dev only
         ),
         agent_model=env("AGENT_MODEL", "claude-sonnet-5-5"),
         extraction_model=env("EXTRACTION_MODEL", "claude-opus-5-5"),
