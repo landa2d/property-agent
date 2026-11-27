@@ -1,0 +1,26 @@
+kind: rent
+wordings:
+  a:
+    title: Rent
+    text: |
+      [[rent_eur]]The TENANT shall pay the LANDLORD a monthly rent of {{ t.rent_eur|eur_words }} ({{ t.rent_eur|eur }})[[/rent_eur]].
+
+      [[payment_day]]Rent shall be paid in advance within the first {{ t.payment_day|words }} ({{ t.payment_day }}) days of each month[[/payment_day]], by bank transfer to the account designated by the LANDLORD.
+  b:
+    title: Monthly Rent and Payment
+    text: |
+      [[rent_eur]]The agreed rent is {{ t.rent_eur|eur }} per month[[/rent_eur]], payable by direct debit. [[payment_day]]Payment is due no later than the {{ t.payment_day|ordinal }} day of each calendar month[[/payment_day]].
+
+      The rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.
+  c:
+    title: Price
+    text: |
+      The parties set the rent at [[rent_eur]]{{ t.rent_eur|eur_words|lower }} per month ({{ t.rent_eur|eur }}/month)[[/rent_eur]]. Payments are monthly and in advance.
+
+      [[payment_day]]Each monthly payment must reach the LANDLORD's account on or before day {{ t.payment_day }} of the month to which it relates[[/payment_day]]. Late payment entitles the LANDLORD to claim the amounts owed together with any bank charges incurred.
+  annex1:
+    title: Rent Update
+    text: |
+      By mutual agreement dated {{ annex_signed|date_long }}, the parties amend the rent clause of the contract: [[rent_eur]]with effect from that date the monthly rent shall be {{ t.rent_eur|eur_words }} ({{ t.rent_eur|eur }})[[/rent_eur]].
+
+      All other terms of the rent clause, including the payment date, remain unchanged.

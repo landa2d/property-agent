@@ -1,0 +1,24 @@
+kind: use
+variants:
+  no_subletting:
+    value: {subletting: prohibited, residential_use_only: true, short_term_lets: prohibited}
+    wordings:
+      a:
+        title: Use of the Property
+        text: |
+          [[subletting_and_occupants]]The Property shall be used exclusively as the permanent residence of the TENANT and of no more than {{ t.subletting_and_occupants.max_occupants|words }} ({{ t.subletting_and_occupants.max_occupants }}) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property[[/subletting_and_occupants]].
+      b:
+        title: Use and Subletting
+        text: |
+          [[subletting_and_occupants]]Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed[[/subletting_and_occupants]].
+  consent:
+    value: {subletting: owner_written_consent, residential_use_only: true, short_term_lets: prohibited}
+    wordings:
+      a:
+        title: Use of the Property
+        text: |
+          [[subletting_and_occupants]]The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than {{ t.subletting_and_occupants.max_occupants|words }} ({{ t.subletting_and_occupants.max_occupants }}) persons[[/subletting_and_occupants]].
+      b:
+        title: Occupancy and Subletting
+        text: |
+          [[subletting_and_occupants]]Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: {{ t.subletting_and_occupants.max_occupants }} persons[[/subletting_and_occupants]].

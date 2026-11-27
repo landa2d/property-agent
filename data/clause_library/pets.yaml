@@ -1,0 +1,53 @@
+kind: pets
+variants:
+  prohibited:
+    value: {policy: prohibited, max_pets: null, species: null}
+    wordings:
+      a:
+        title: Pets
+        text: |
+          [[pets]]The TENANT may not keep any animal in the Property, whether domestic or otherwise, not even temporarily[[/pets]]. Breach of this clause shall be grounds for termination of the contract.
+      b:
+        title: Animals
+        text: |
+          [[pets]]No pets of any kind are allowed in the Property[[/pets]].
+      c:
+        title: Animals and Pets
+        text: |
+          [[pets]]Keeping animals of any species in the dwelling is expressly prohibited[[/pets]], with the sole exception of assistance dogs as provided by law.
+  allowed:
+    value: {policy: allowed, species: null}
+    wordings:
+      a:
+        title: Pets
+        text: |
+          [[pets]]The TENANT may keep domestic pets in the Property, up to a maximum of {{ t.pets.max_pets|words }} ({{ t.pets.max_pets }}) animals[[/pets]], provided they do not disturb the neighbours. The TENANT shall be liable for any damage they cause to the Property.
+      b:
+        title: Pets
+        text: |
+          [[pets]]Pets are permitted[[/pets]]. The Tenant shall keep them under control at all times and shall pay for any damage, cleaning or disinfection they make necessary at the end of the lease.
+  consent:
+    value: {policy: owner_written_consent, max_pets: null, species: null}
+    wordings:
+      a:
+        title: Animals
+        text: |
+          [[pets]]The TENANT may not keep animals in the Property without the prior written consent of the LANDLORD[[/pets]].
+      b:
+        title: Pets
+        text: |
+          [[pets]]Pets require the Landlord's express authorisation in writing before they are brought into the Property[[/pets]]. The Landlord may make such authorisation subject to an increase of the guarantees.
+  ambiguous:
+    status: ambiguous
+    wordings:
+      a:
+        title: Animals
+        text: |
+          [[pets]]Small domestic animals are tolerated, provided they do not cause nuisance[[/pets]].
+  one_cat:
+    value: {policy: allowed, max_pets: 1, species: [cat]}
+    wordings:
+      a:
+        title: Pets
+        text: |
+          By agreement dated {{ annex_signed|date_long }}, the parties amend the pets clause of the contract as follows: [[pets]]the TENANT is authorised to keep one (1) cat in the Property. No other animal is permitted[[/pets]].

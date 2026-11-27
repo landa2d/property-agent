@@ -1,0 +1,21 @@
+kind: parties
+preamble: true
+wordings:
+  a:
+    title: Parties
+    text: |
+      In Madrid, on {{ signed|date_long }}.
+
+      This residential lease is entered into by [[parties]]{{ owner.name }}{% if owner.proxy_name %}, represented by {{ owner.proxy_name }} under a power of attorney,{% endif %} as LANDLORD, and {{ tenants|names }}, as TENANT{% if tenants|length > 1 %}S, jointly and severally liable{% endif %}[[/parties]].
+
+      The LANDLORD owns the dwelling located at [[property]]{{ prop.address }}[[/property]] (the "Property"), which is let with the furniture and appliances listed in the inventory attached to this contract.
+
+      Both parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.
+  b:
+    title: Parties and Property
+    text: |
+      AGREEMENT dated {{ signed|date_us }}, Madrid.
+
+      THE PARTIES. [[parties]]On one side, {{ owner.name }}{% if owner.proxy_name %} (acting through {{ owner.proxy_name }}, attorney-in-fact){% endif %}, hereinafter "the Landlord"; on the other side, {{ tenants|names }}, hereinafter {% if tenants|length > 1 %}jointly "the Tenant", each of them jointly and severally bound{% else %}"the Tenant"{% endif %}[[/parties]].
+
+      THE PROPERTY. The Landlord lets to the Tenant the flat at [[property]]{{ prop.address }}[[/property]], to be used as the Tenant's permanent home, under the following terms.

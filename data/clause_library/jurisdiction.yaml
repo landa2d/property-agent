@@ -1,0 +1,10 @@
+kind: jurisdiction
+wordings:
+  a:
+    title: Jurisdiction
+    text: |
+      This contract is governed by Spanish law. The parties submit to the courts of Madrid for any dispute arising from it.
+  b:
+    title: Applicable Law
+    text: |
+      This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.

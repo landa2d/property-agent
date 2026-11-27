@@ -1,0 +1,22 @@
+kind: duration
+wordings:
+  a:
+    title: Duration
+    text: |
+      [[start_date]]This contract takes effect on {{ t.start_date|date_long }}[[/start_date]] and [[end_date]]shall remain in force until {{ t.end_date|date_long }}[[/end_date]]. On expiry it shall be extended for successive annual periods unless either party gives notice of non-renewal.
+
+      [[non_renewal_notice_days]]If the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least {{ t.non_renewal_notice_days|words }} ({{ t.non_renewal_notice_days }}) days before the expiry date or the end of any extension[[/non_renewal_notice_days]].
+  b:
+    title: Term of the Lease
+    text: |
+      The term of the lease is one year, [[start_date]]commencing on {{ t.start_date|date_num }}[[/start_date]] and [[end_date]]ending on {{ t.end_date|date_num }}[[/end_date]] (dates in day/month/year format).
+
+      [[non_renewal_notice_days]]Notice of non-renewal by the Tenant must be given in writing no less than {{ t.non_renewal_notice_days }} calendar days before the end of the term[[/non_renewal_notice_days]]. Without such notice, the lease is extended year by year.
+  c:
+    title: Duration and Termination
+    text: |
+      [[start_date]]Start date: {{ t.start_date|date_us }}.[[/start_date]] [[end_date]]End of initial term: {{ t.end_date|date_us }}.[[/end_date]]
+
+      The lease will be extended automatically for further periods of one year each. [[non_renewal_notice_days]]The TENANT may terminate at the end of the initial term or of any extension by giving {{ t.non_renewal_notice_days|words|upper }} ({{ t.non_renewal_notice_days }}) DAYS' prior written notice[[/non_renewal_notice_days]].
+
+      Early termination by the TENANT before the end of the initial term is subject to the applicable regulations.

@@ -1,0 +1,28 @@
+kind: deposit
+variants:
+  only:
+    wordings:
+      a:
+        title: Deposit
+        text: |
+          [[deposit_eur]]On signing this contract the TENANT delivers to the LANDLORD the sum of {{ t.deposit_eur|eur_words }} ({{ t.deposit_eur|eur }}), equal to one month's rent, as the legal deposit[[/deposit_eur]], which the LANDLORD shall lodge with the competent regional body.
+
+          The deposit shall be returned at the end of the lease after checking the condition of the Property, less any amounts owed by the TENANT.
+      b:
+        title: Security Deposit
+        text: |
+          [[deposit_eur]]The Tenant pays a security deposit of {{ t.deposit_eur|eur }}[[/deposit_eur]]. This deposit does not cover rent and may not be applied by the Tenant to the last month of rent.
+  with_guarantee:
+    wordings:
+      a:
+        title: Deposit and Additional Guarantee
+        text: |
+          [[deposit_eur]]The TENANT hands over {{ t.deposit_eur|eur_words }} ({{ t.deposit_eur|eur }}) as the legal deposit[[/deposit_eur]].
+
+          [[extra_guarantee_eur]]In addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers {{ t.extra_guarantee_eur|eur_words }} ({{ t.extra_guarantee_eur|eur }}) as an additional guarantee[[/extra_guarantee_eur]], which shall be returned together with the legal deposit when the lease ends, after deduction of any sums owed.
+      b:
+        title: Guarantees
+        text: |
+          The Tenant provides the following guarantees: (i) [[deposit_eur]]a legal deposit of {{ t.deposit_eur|eur }}[[/deposit_eur]]; and (ii) [[extra_guarantee_eur]]an additional cash guarantee of {{ t.extra_guarantee_eur|eur }}[[/extra_guarantee_eur]].
+
+          Neither amount earns interest. Both shall be returned at the end of the lease, less any amounts due under this contract.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Residential Lease Agreement {{ contract.id }}</title>
+<style>
+  @page { size: A4; margin: 2.5cm 2.2cm;
+          @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; } }
+  body { font-family: serif; font-size: 11pt; line-height: 1.45; text-align: justify; }
+  h1 { text-align: center; font-size: 15pt; letter-spacing: 0.05em; margin-bottom: 1.5em; }
+  h2 { font-size: 11pt; margin: 1.4em 0 0.4em; }
+  h2.preamble { text-align: center; font-size: 10pt; letter-spacing: 0.1em; }
+  .annexes { page-break-before: always; }
+  .signatures { margin-top: 3em; display: flex; justify-content: space-between; }
+  .signatures div { width: 45%; border-top: 1px solid #000; padding-top: 0.3em; font-size: 10pt; }
+</style>
+</head>
+<body>
+<h1>RESIDENTIAL LEASE AGREEMENT</h1>
+{% for c in body %}
+<h2 id="{{ c.id }}"{% if c.number == "Preamble" %} class="preamble"{% endif %}>{{ heading(c) }}</h2>
+{% for p in c.text.split("\n\n") %}<p>{{ p }}</p>
+{% endfor %}
+{% endfor %}
+<div class="signatures">
+  <div>THE LANDLORD{% if owner.proxy_name %} (p.p. {{ owner.proxy_name }}){% endif %}<br>{{ owner.name }}</div>
+  <div>THE TENANT{% if tenants|length > 1 %}S{% endif %}<br>{{ tenants|map(attribute="name")|join("<br>") }}</div>
+</div>
+{% if annexes %}
+<section class="annexes">
+{% for c in annexes %}
+<h2 id="{{ c.id }}">{{ c.number|upper }} — {{ c.title|upper }}</h2>
+{% for p in c.text.split("\n\n") %}<p>{{ p }}</p>
+{% endfor %}
+{% endfor %}
+<div class="signatures">
+  <div>THE LANDLORD<br>{{ owner.name }}</div>
+  <div>THE TENANT{% if tenants|length > 1 %}S{% endif %}<br>{{ tenants|map(attribute="name")|join("<br>") }}</div>
+</div>
+</section>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,31 @@
+kind: expenses
+variants:
+  owner_both:
+    value: {community_fees: owner, ibi: owner}
+    wordings:
+      a:
+        title: General Expenses
+        text: |
+          [[community_fees_and_ibi]]The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD[[/community_fees_and_ibi]].
+      b:
+        title: Community Charges and IBI
+        text: |
+          [[community_fees_and_ibi]]The Landlord bears the ordinary community fees of the building and the annual real estate tax (IBI) on the Property[[/community_fees_and_ibi]]. Any extraordinary community levy shall likewise be borne by the Landlord.
+  tenant_community:
+    value: {community_fees: tenant, ibi: owner}
+    wordings:
+      a:
+        title: General Expenses
+        text: |
+          [[community_fees_and_ibi]]The ordinary community of owners fees shall be paid by the TENANT, while the Property Tax (IBI) shall be paid by the LANDLORD[[/community_fees_and_ibi]]. The TENANT shall pay the community fees to the LANDLORD together with the rent.
+      b:
+        title: Building Costs
+        text: |
+          [[community_fees_and_ibi]]The Tenant shall reimburse the Landlord for the monthly community fees of the building. The real estate tax (IBI) remains the responsibility of the Landlord[[/community_fees_and_ibi]].
+  tenant_both:
+    value: {community_fees: tenant, ibi: tenant}
+    wordings:
+      a:
+        title: Expenses and Taxes
+        text: |
+          [[community_fees_and_ibi]]Both the community of owners fees and the Property Tax (IBI) corresponding to the Property shall be borne by the TENANT[[/community_fees_and_ibi]], who shall pay them to the LANDLORD together with the monthly rent upon presentation of the corresponding receipts.
