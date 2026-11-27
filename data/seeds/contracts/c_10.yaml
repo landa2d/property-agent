@@ -1,0 +1,36 @@
+id: c_10
+property_id: p_10
+owner_id: o_07
+tenant_ids: [t_11]
+signed: 2025-06-27
+numbering: ordinal
+terms:
+  start_date: 2025-07-01
+  end_date: 2026-06-30
+  rent_eur: 820
+  payment_day: 5
+  deposit_eur: 820
+  non_renewal_notice_days: 30
+  extra_guarantee_eur: 1640
+  pets: {policy: prohibited}
+  works_and_alterations:
+    minor_works_without_consent: true
+    allowed_without_consent: [hanging_pictures, small_holes_in_plaster]
+    expressly_prohibited: [drilling_tiles, air_conditioning]
+  repair_responsibility: {default_payer: owner, tenant_pays_daily_wear: false, tenant_small_repair_cap_eur: null,
+    tenant_pays_misuse: true}
+  community_fees_and_ibi: {community_fees: owner, ibi: owner}
+  subletting_and_occupants: {subletting: owner_written_consent, max_occupants: 2}
+clauses:
+- {wording: parties/b}
+- {wording: rent/b}
+- {wording: duration/a}
+- {wording: deposit/with_guarantee/a}
+- {wording: use/consent/b}
+- {wording: pets/prohibited/b}
+- {wording: works/minor_allowed/a}
+- {wording: repairs/misuse_only/a}
+- {wording: expenses/owner_both/a}
+- {wording: utilities/b}
+- {wording: handover/a}
+- {wording: jurisdiction/a}

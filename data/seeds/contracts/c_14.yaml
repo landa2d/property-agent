@@ -1,0 +1,34 @@
+id: c_14
+property_id: p_14
+owner_id: o_09
+tenant_ids: [t_15]
+signed: 2026-03-24
+numbering: ordinal
+terms:
+  start_date: 2026-04-01
+  end_date: 2027-03-31
+  rent_eur: 1700
+  payment_day: 5
+  deposit_eur: 1700
+  non_renewal_notice_days: 30
+  extra_guarantee_eur: 3400
+  pets: {policy: owner_written_consent}
+  works_and_alterations:
+    minor_works_without_consent: true
+    allowed_without_consent: [hanging_pictures, small_holes_in_plaster]
+    expressly_prohibited: [drilling_tiles, air_conditioning]
+  repair_responsibility: {default_payer: owner, tenant_pays_daily_wear: false, tenant_small_repair_cap_eur: null,
+    tenant_pays_misuse: true}
+  subletting_and_occupants: {subletting: owner_written_consent, max_occupants: 4}
+clauses:
+- {wording: parties/b}
+- {wording: rent/c}
+- {wording: duration/b}
+- {wording: deposit/with_guarantee/a}
+- {wording: use/consent/b}
+- {wording: pets/consent/a}
+- {wording: works/minor_allowed/a}
+- {wording: repairs/misuse_only/b}
+- {wording: utilities/b}
+- {wording: handover/a}
+- {wording: jurisdiction/b}

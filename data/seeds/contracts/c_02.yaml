@@ -1,0 +1,35 @@
+id: c_02
+property_id: p_02
+owner_id: o_01
+tenant_ids: [t_02]
+signed: 2026-01-27
+numbering: arabic
+terms:
+  start_date: 2026-02-01
+  end_date: 2027-01-31
+  rent_eur: 1600
+  payment_day: 7
+  deposit_eur: 1600
+  non_renewal_notice_days: 60
+  extra_guarantee_eur: 3200
+  pets: {policy: allowed, max_pets: 2}
+  works_and_alterations:
+    minor_works_without_consent: true
+    allowed_without_consent: [hanging_pictures, small_holes_in_plaster]
+    expressly_prohibited: [drilling_tiles, air_conditioning]
+  repair_responsibility: {default_payer: owner, tenant_pays_daily_wear: true, tenant_pays_misuse: true, tenant_small_repair_cap_eur: 150}
+  community_fees_and_ibi: {community_fees: tenant, ibi: owner}
+  subletting_and_occupants: {subletting: owner_written_consent, max_occupants: 4}
+clauses:
+- {wording: parties/b}
+- {wording: rent/b}
+- {wording: duration/b}
+- {wording: deposit/with_guarantee/a}
+- {wording: use/consent/a}
+- {wording: pets/allowed/a}
+- {wording: works/minor_allowed/a}
+- {wording: repairs/small_repair_cap/a}
+- {wording: expenses/tenant_community/a}
+- {wording: utilities/b}
+- {wording: handover/a}
+- {wording: jurisdiction/b}

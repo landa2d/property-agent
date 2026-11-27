@@ -1,0 +1,232 @@
+{
+  "id": "c_14",
+  "property_id": "p_14",
+  "owner_id": "o_09",
+  "tenant_ids": [
+    "t_15"
+  ],
+  "clauses": [
+    {
+      "id": "c_14_00",
+      "number": "Preamble",
+      "title": "Parties and Property",
+      "text": "AGREEMENT dated March 24, 2026, Madrid.\n\nTHE PARTIES. On one side, Beatriz Montero Sanz, hereinafter \"the Landlord\"; on the other side, Teresa León Garrido, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle de la Acacia Lenta 33, 1st B, 28006 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_01",
+      "number": "FIRST",
+      "title": "Price",
+      "text": "The parties set the rent at one thousand seven hundred euros per month (€1,700/month). Payments are monthly and in advance.\n\nEach monthly payment must reach the LANDLORD's account on or before day 5 of the month to which it relates. Late payment entitles the LANDLORD to claim the amounts owed together with any bank charges incurred.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_02",
+      "number": "SECOND",
+      "title": "Term of the Lease",
+      "text": "The term of the lease is one year, commencing on 01/04/2026 and ending on 31/03/2027 (dates in day/month/year format).\n\nNotice of non-renewal by the Tenant must be given in writing no less than 30 calendar days before the end of the term. Without such notice, the lease is extended year by year.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_03",
+      "number": "THIRD",
+      "title": "Deposit and Additional Guarantee",
+      "text": "The TENANT hands over ONE THOUSAND SEVEN HUNDRED EUROS (€1,700) as the legal deposit.\n\nIn addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers THREE THOUSAND FOUR HUNDRED EUROS (€3,400) as an additional guarantee, which shall be returned together with the legal deposit when the lease ends, after deduction of any sums owed.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_04",
+      "number": "FOURTH",
+      "title": "Occupancy and Subletting",
+      "text": "Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: 4 persons.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_05",
+      "number": "FIFTH",
+      "title": "Animals",
+      "text": "The TENANT may not keep animals in the Property without the prior written consent of the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_06",
+      "number": "SIXTH",
+      "title": "Works",
+      "text": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_07",
+      "number": "SEVENTH",
+      "title": "Maintenance and Repairs",
+      "text": "The Landlord is responsible for, and shall pay, every repair the Property needs, whatever its size, unless the damage results from improper use by the Tenant, in which case the Tenant pays. Problems in the common parts of the building are raised by the Landlord with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_08",
+      "number": "EIGHTH",
+      "title": "Utilities",
+      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_09",
+      "number": "NINTH",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_14_10",
+      "number": "TENTH",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Beatriz Montero Sanz",
+        "owner_representative": null,
+        "tenants": [
+          "Teresa León Garrido"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_14_00",
+      "quote": "On one side, Beatriz Montero Sanz, hereinafter \"the Landlord\"; on the other side, Teresa León Garrido, hereinafter \"the Tenant\""
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Acacia Lenta 33, 1st B, 28006 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_14_00",
+      "quote": "Calle de la Acacia Lenta 33, 1st B, 28006 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2026-04-01",
+      "status": "stated",
+      "clause_id": "c_14_02",
+      "quote": "commencing on 01/04/2026"
+    },
+    {
+      "field": "end_date",
+      "value": "2027-03-31",
+      "status": "stated",
+      "clause_id": "c_14_02",
+      "quote": "ending on 31/03/2027"
+    },
+    {
+      "field": "rent_eur",
+      "value": 1700,
+      "status": "stated",
+      "clause_id": "c_14_01",
+      "quote": "one thousand seven hundred euros per month (€1,700/month)"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_14_01",
+      "quote": "Each monthly payment must reach the LANDLORD's account on or before day 5 of the month to which it relates"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1700,
+      "status": "stated",
+      "clause_id": "c_14_03",
+      "quote": "The TENANT hands over ONE THOUSAND SEVEN HUNDRED EUROS (€1,700) as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 3400,
+      "status": "stated",
+      "clause_id": "c_14_03",
+      "quote": "In addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers THREE THOUSAND FOUR HUNDRED EUROS (€3,400) as an additional guarantee"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_14_02",
+      "quote": "Notice of non-renewal by the Tenant must be given in writing no less than 30 calendar days before the end of the term"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "owner_written_consent",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_14_05",
+      "quote": "The TENANT may not keep animals in the Property without the prior written consent of the LANDLORD"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 4,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_14_04",
+      "quote": "Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: 4 persons"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_14_06",
+      "quote": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": false,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_14_07",
+      "quote": "The Landlord is responsible for, and shall pay, every repair the Property needs, whatever its size, unless the damage results from improper use by the Tenant, in which case the Tenant pays. Problems in the common parts of the building are raised by the Landlord with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    }
+  ]
+}

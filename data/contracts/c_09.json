@@ -1,0 +1,255 @@
+{
+  "id": "c_09",
+  "property_id": "p_09",
+  "owner_id": "o_06",
+  "tenant_ids": [
+    "t_10"
+  ],
+  "clauses": [
+    {
+      "id": "c_09_00",
+      "number": "Preamble",
+      "title": "Parties",
+      "text": "In Madrid, on 28 April 2026.\n\nThis residential lease is entered into by Tomás Aguirre Solís as LANDLORD, and Hugo Marín Lara, as TENANT.\n\nThe LANDLORD owns the dwelling located at Calle del Brezo Rojo 5, 1st A, 28009 Madrid (the \"Property\"), which is let with the furniture and appliances listed in the inventory attached to this contract.\n\nBoth parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_01",
+      "number": "1",
+      "title": "Duration and Termination",
+      "text": "Start date: May 1, 2026. End of initial term: April 30, 2027.\n\nThe lease will be extended automatically for further periods of one year each. The TENANT may terminate at the end of the initial term or of any extension by giving SIXTY (60) DAYS' prior written notice.\n\nEarly termination by the TENANT before the end of the initial term is subject to the applicable regulations.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_02",
+      "number": "2",
+      "title": "Rent",
+      "text": "The TENANT shall pay the LANDLORD a monthly rent of ONE THOUSAND TWO HUNDRED FIFTY EUROS (€1,250).\n\nRent shall be paid in advance within the first six (6) days of each month, by bank transfer to the account designated by the LANDLORD.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_03",
+      "number": "3",
+      "title": "Deposit",
+      "text": "On signing this contract the TENANT delivers to the LANDLORD the sum of ONE THOUSAND TWO HUNDRED FIFTY EUROS (€1,250), equal to one month's rent, as the legal deposit, which the LANDLORD shall lodge with the competent regional body.\n\nThe deposit shall be returned at the end of the lease after checking the condition of the Property, less any amounts owed by the TENANT.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_04",
+      "number": "4",
+      "title": "Expenses and Taxes",
+      "text": "Both the community of owners fees and the Property Tax (IBI) corresponding to the Property shall be borne by the TENANT, who shall pay them to the LANDLORD together with the monthly rent upon presentation of the corresponding receipts.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_05",
+      "number": "5",
+      "title": "Supplies and Services",
+      "text": "Electricity, water, gas and telecommunications services shall be contracted and paid by the TENANT according to actual consumption. The TENANT shall not change the holder of the supply contracts without the LANDLORD's consent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_06",
+      "number": "6",
+      "title": "Use and Subletting",
+      "text": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_07",
+      "number": "7",
+      "title": "Repairs",
+      "text": "Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners.\n\nThe Tenant must report any fault to the Landlord as soon as it appears and allow access to the Property for repairs.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_08",
+      "number": "8",
+      "title": "Works",
+      "text": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_09",
+      "number": "9",
+      "title": "Pets",
+      "text": "The TENANT may keep domestic pets in the Property, up to a maximum of one (1) animals, provided they do not disturb the neighbours. The TENANT shall be liable for any damage they cause to the Property.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_10",
+      "number": "10",
+      "title": "Insurance",
+      "text": "The LANDLORD maintains building insurance on the Property. The TENANT is advised to take out home contents and third-party liability insurance.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_11",
+      "number": "11",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 3,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_12",
+      "number": "12",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: tomas.aguirre@example.com. TENANT: hugo.marin@example.com.",
+      "page": 3,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_09_13",
+      "number": "13",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 3,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Tomás Aguirre Solís",
+        "owner_representative": null,
+        "tenants": [
+          "Hugo Marín Lara"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_09_00",
+      "quote": "Tomás Aguirre Solís as LANDLORD, and Hugo Marín Lara, as TENANT"
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Brezo Rojo 5, 1st A, 28009 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_09_00",
+      "quote": "Calle del Brezo Rojo 5, 1st A, 28009 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2026-05-01",
+      "status": "stated",
+      "clause_id": "c_09_01",
+      "quote": "Start date: May 1, 2026."
+    },
+    {
+      "field": "end_date",
+      "value": "2027-04-30",
+      "status": "stated",
+      "clause_id": "c_09_01",
+      "quote": "End of initial term: April 30, 2027."
+    },
+    {
+      "field": "rent_eur",
+      "value": 1250,
+      "status": "stated",
+      "clause_id": "c_09_02",
+      "quote": "The TENANT shall pay the LANDLORD a monthly rent of ONE THOUSAND TWO HUNDRED FIFTY EUROS (€1,250)"
+    },
+    {
+      "field": "payment_day",
+      "value": 6,
+      "status": "stated",
+      "clause_id": "c_09_02",
+      "quote": "Rent shall be paid in advance within the first six (6) days of each month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1250,
+      "status": "stated",
+      "clause_id": "c_09_03",
+      "quote": "On signing this contract the TENANT delivers to the LANDLORD the sum of ONE THOUSAND TWO HUNDRED FIFTY EUROS (€1,250), equal to one month's rent, as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_09_01",
+      "quote": "The TENANT may terminate at the end of the initial term or of any extension by giving SIXTY (60) DAYS' prior written notice"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": 1,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_09_09",
+      "quote": "The TENANT may keep domestic pets in the Property, up to a maximum of one (1) animals"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": null,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_09_06",
+      "quote": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_09_08",
+      "quote": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_09_07",
+      "quote": "Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "tenant",
+        "ibi": "tenant"
+      },
+      "status": "stated",
+      "clause_id": "c_09_04",
+      "quote": "Both the community of owners fees and the Property Tax (IBI) corresponding to the Property shall be borne by the TENANT"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+id: c_13
+property_id: p_13
+owner_id: o_09
+tenant_ids: [t_14]
+signed: 2025-02-22
+numbering: arabic
+terms:
+  start_date: 2025-03-01
+  end_date: 2026-02-28
+  rent_eur: 1300
+  payment_day: 4
+  deposit_eur: 1300
+  non_renewal_notice_days: 60
+  pets: {policy: allowed}
+  works_and_alterations:
+    minor_works_without_consent: false
+    allowed_without_consent: []
+    expressly_prohibited: [air_conditioning]
+  community_fees_and_ibi: {community_fees: owner, ibi: owner}
+  subletting_and_occupants: {subletting: prohibited}
+ambiguous: [repair_responsibility]
+clauses:
+- {wording: parties/a}
+- {wording: duration/a}
+- {wording: rent/b}
+- {wording: deposit/only/a}
+- {wording: expenses/owner_both/a}
+- {wording: utilities/a}
+- {wording: use/no_subletting/b}
+- {wording: repairs/ambiguous/a}
+- {wording: works/strict/a}
+- {wording: pets/allowed/b}
+- {wording: insurance/a}
+- {wording: handover/a}
+- {wording: notices/a}
+- {wording: jurisdiction/a}

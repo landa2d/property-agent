@@ -21,6 +21,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D8 | Model and SDK choice, cost and latency budget (verified against current docs) | decided |
 | D9 | UI: chat + "what the agent did and why" view | decided (C) |
 | D10 | One-command startup, CI, secrets hygiene | decided (B + two-tier CI) |
+| D11 | Seed pipeline details (Phase 1) | decided |
 
 ---
 
@@ -280,3 +281,19 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 - Only secret: `ANTHROPIC_API_KEY`, read from `.env` (gitignored); `.env.example` committed.
 - Secret scanning: gitleaks as pre-commit hook and in CI.
 - Only synthetic data in the repo; the author's real lease is never committed.
+
+---
+
+## D11 — Seed pipeline details
+
+**Status:** decided (2026-11-27), implements D2 and D3 in Phase 1
+
+- **Language.** Contracts, clause wordings and seeds are in English (repo rule), modelled on the structure of a Madrid lease.
+- **Quotes by construction.** Each clause wording marks the span that supports a field with `[[field]]...[[/field]]`. The generator renders the wording, records the span as the quote and strips the markers, so every seed quote is verbatim by construction. Mismatches between a seed and its wordings (value contradicts the variant, field stated without a clause, ambiguous field without an ambiguous wording) fail generation.
+- **Effective clause.** Annexes come after the body; the last clause that marks a field is the one cited. An annex supersedes the body clause of the same kind; fields the annex does not mark keep the original clause.
+- **Committed outputs.** `make data` writes `data/contracts/c_NN.pdf` and `c_NN.json` (resolved clauses with page numbers, and terms). The DB loader reads the JSON, so the app container needs no PDF libraries.
+- **Reproducibility.** PDFs are byte-identical across runs on the same machine. Fonts differ between operating systems, so CI does not diff committed PDFs: it checks that resolving each seed equals the committed JSON (ignoring page numbers) and that rendering twice gives the same bytes.
+- **Verbatim quotes in the DB too.** A trigger on `contract_terms` rejects a quote that is not a substring of its clause, or a clause from another contract (rule 5, defence in depth).
+- **Sequencing.** Reference-data and contract tables (`0001_reference_data.sql`) and the migration runner land in Phase 1 so the seed loader has somewhere to load; Phase 2 adds the operational tables, RLS and the `agent_app` role.
+
+**Rejected:** loading contracts by re-rendering PDFs at startup (needs pango in the container, slower); bundling a font to make PDFs byte-identical across OSes (extra binary asset, and ground truth does not depend on layout).

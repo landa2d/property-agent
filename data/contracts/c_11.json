@@ -1,0 +1,243 @@
+{
+  "id": "c_11",
+  "property_id": "p_11",
+  "owner_id": "o_07",
+  "tenant_ids": [
+    "t_12"
+  ],
+  "clauses": [
+    {
+      "id": "c_11_00",
+      "number": "Preamble",
+      "title": "Parties",
+      "text": "In Madrid, on 26 November 2025.\n\nThis residential lease is entered into by Carmen Lozano Benítez as LANDLORD, and Óscar Medina Soler, as TENANT.\n\nThe LANDLORD owns the dwelling located at Calle del Junco Verde 12, 4th A, 28020 Madrid (the \"Property\"), which is let with the furniture and appliances listed in the inventory attached to this contract.\n\nBoth parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_01",
+      "number": "I",
+      "title": "Term of the Lease",
+      "text": "The term of the lease is one year, commencing on 01/12/2025 and ending on 30/11/2026 (dates in day/month/year format).\n\nNotice of non-renewal by the Tenant must be given in writing no less than 60 calendar days before the end of the term. Without such notice, the lease is extended year by year.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_02",
+      "number": "II",
+      "title": "Use of the Property",
+      "text": "The Property shall be used exclusively as the permanent residence of the TENANT and of no more than two (2) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_03",
+      "number": "III",
+      "title": "Price",
+      "text": "The parties set the rent at nine hundred euros per month (€900/month). Payments are monthly and in advance.\n\nEach monthly payment must reach the LANDLORD's account on or before day 8 of the month to which it relates. Late payment entitles the LANDLORD to claim the amounts owed together with any bank charges incurred.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_04",
+      "number": "IV",
+      "title": "Security Deposit",
+      "text": "The Tenant pays a security deposit of €900. This deposit does not cover rent and may not be applied by the Tenant to the last month of rent.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_05",
+      "number": "V",
+      "title": "Supplies and Services",
+      "text": "Electricity, water, gas and telecommunications services shall be contracted and paid by the TENANT according to actual consumption. The TENANT shall not change the holder of the supply contracts without the LANDLORD's consent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_06",
+      "number": "VI",
+      "title": "Building Costs",
+      "text": "The Tenant shall reimburse the Landlord for the monthly community fees of the building. The real estate tax (IBI) remains the responsibility of the Landlord.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_07",
+      "number": "VII",
+      "title": "Conservation and Repairs",
+      "text": "The LANDLORD shall carry out all repairs necessary to keep the Property in a habitable condition, except where the damage is attributable to the TENANT. The small repairs required by the wear and tear of ordinary daily use of the Property shall be paid by the TENANT, as shall any repair of damage caused by misuse or negligence of the TENANT or of persons living with the TENANT. Damage to the common elements of the building shall be reported to the LANDLORD, who will deal with it through the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_08",
+      "number": "VIII",
+      "title": "Animals",
+      "text": "Small domestic animals are tolerated, provided they do not cause nuisance.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_09",
+      "number": "IX",
+      "title": "Works and Alterations",
+      "text": "No works, however minor, may be done in the Property without the Landlord's written permission. Air-conditioning units may not be installed under any circumstances.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_10",
+      "number": "X",
+      "title": "Insurance",
+      "text": "The LANDLORD maintains building insurance on the Property. The TENANT is advised to take out home contents and third-party liability insurance.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_11",
+      "number": "XI",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: carmen.lozano@example.com. TENANT: oscar.medina@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_11_12",
+      "number": "XII",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Carmen Lozano Benítez",
+        "owner_representative": null,
+        "tenants": [
+          "Óscar Medina Soler"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_11_00",
+      "quote": "Carmen Lozano Benítez as LANDLORD, and Óscar Medina Soler, as TENANT"
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Junco Verde 12, 4th A, 28020 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_11_00",
+      "quote": "Calle del Junco Verde 12, 4th A, 28020 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-12-01",
+      "status": "stated",
+      "clause_id": "c_11_01",
+      "quote": "commencing on 01/12/2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-11-30",
+      "status": "stated",
+      "clause_id": "c_11_01",
+      "quote": "ending on 30/11/2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 900,
+      "status": "stated",
+      "clause_id": "c_11_03",
+      "quote": "nine hundred euros per month (€900/month)"
+    },
+    {
+      "field": "payment_day",
+      "value": 8,
+      "status": "stated",
+      "clause_id": "c_11_03",
+      "quote": "Each monthly payment must reach the LANDLORD's account on or before day 8 of the month to which it relates"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 900,
+      "status": "stated",
+      "clause_id": "c_11_04",
+      "quote": "The Tenant pays a security deposit of €900"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_11_01",
+      "quote": "Notice of non-renewal by the Tenant must be given in writing no less than 60 calendar days before the end of the term"
+    },
+    {
+      "field": "pets",
+      "value": null,
+      "status": "ambiguous",
+      "clause_id": "c_11_08",
+      "quote": "Small domestic animals are tolerated, provided they do not cause nuisance"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": 2,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_11_02",
+      "quote": "The Property shall be used exclusively as the permanent residence of the TENANT and of no more than two (2) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_11_09",
+      "quote": "No works, however minor, may be done in the Property without the Landlord's written permission. Air-conditioning units may not be installed under any circumstances"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_11_07",
+      "quote": "The LANDLORD shall carry out all repairs necessary to keep the Property in a habitable condition, except where the damage is attributable to the TENANT. The small repairs required by the wear and tear of ordinary daily use of the Property shall be paid by the TENANT, as shall any repair of damage caused by misuse or negligence of the TENANT or of persons living with the TENANT. Damage to the common elements of the building shall be reported to the LANDLORD, who will deal with it through the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "tenant",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_11_06",
+      "quote": "The Tenant shall reimburse the Landlord for the monthly community fees of the building. The real estate tax (IBI) remains the responsibility of the Landlord"
+    }
+  ]
+}

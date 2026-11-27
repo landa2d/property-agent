@@ -1,0 +1,249 @@
+{
+  "id": "c_13",
+  "property_id": "p_13",
+  "owner_id": "o_09",
+  "tenant_ids": [
+    "t_14"
+  ],
+  "clauses": [
+    {
+      "id": "c_13_00",
+      "number": "Preamble",
+      "title": "Parties",
+      "text": "In Madrid, on 22 February 2025.\n\nThis residential lease is entered into by Beatriz Montero Sanz as LANDLORD, and Adrián Moreno Cano, as TENANT.\n\nThe LANDLORD owns the dwelling located at Calle del Laurel Callado 16, 5th B, 28010 Madrid (the \"Property\"), which is let with the furniture and appliances listed in the inventory attached to this contract.\n\nBoth parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_01",
+      "number": "1",
+      "title": "Duration",
+      "text": "This contract takes effect on 1 March 2025 and shall remain in force until 28 February 2026. On expiry it shall be extended for successive annual periods unless either party gives notice of non-renewal.\n\nIf the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least sixty (60) days before the expiry date or the end of any extension.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_02",
+      "number": "2",
+      "title": "Monthly Rent and Payment",
+      "text": "The agreed rent is €1,300 per month, payable by direct debit. Payment is due no later than the 4th day of each calendar month.\n\nThe rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_03",
+      "number": "3",
+      "title": "Deposit",
+      "text": "On signing this contract the TENANT delivers to the LANDLORD the sum of ONE THOUSAND THREE HUNDRED EUROS (€1,300), equal to one month's rent, as the legal deposit, which the LANDLORD shall lodge with the competent regional body.\n\nThe deposit shall be returned at the end of the lease after checking the condition of the Property, less any amounts owed by the TENANT.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_04",
+      "number": "4",
+      "title": "General Expenses",
+      "text": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_05",
+      "number": "5",
+      "title": "Supplies and Services",
+      "text": "Electricity, water, gas and telecommunications services shall be contracted and paid by the TENANT according to actual consumption. The TENANT shall not change the holder of the supply contracts without the LANDLORD's consent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_06",
+      "number": "6",
+      "title": "Use and Subletting",
+      "text": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_07",
+      "number": "7",
+      "title": "Repairs",
+      "text": "Minor repairs shall be borne by the party to whom they correspond according to custom, and major repairs shall be borne by the LANDLORD. The TENANT shall inform the LANDLORD of any fault promptly.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_08",
+      "number": "8",
+      "title": "Works",
+      "text": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_09",
+      "number": "9",
+      "title": "Pets",
+      "text": "Pets are permitted. The Tenant shall keep them under control at all times and shall pay for any damage, cleaning or disinfection they make necessary at the end of the lease.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_10",
+      "number": "10",
+      "title": "Insurance",
+      "text": "The LANDLORD maintains building insurance on the Property. The TENANT is advised to take out home contents and third-party liability insurance.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_11",
+      "number": "11",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_12",
+      "number": "12",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: beatriz.montero@example.com. TENANT: adrian.moreno@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_13",
+      "number": "13",
+      "title": "Jurisdiction",
+      "text": "This contract is governed by Spanish law. The parties submit to the courts of Madrid for any dispute arising from it.",
+      "page": 3,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Beatriz Montero Sanz",
+        "owner_representative": null,
+        "tenants": [
+          "Adrián Moreno Cano"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_13_00",
+      "quote": "Beatriz Montero Sanz as LANDLORD, and Adrián Moreno Cano, as TENANT"
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Laurel Callado 16, 5th B, 28010 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_13_00",
+      "quote": "Calle del Laurel Callado 16, 5th B, 28010 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-03-01",
+      "status": "stated",
+      "clause_id": "c_13_01",
+      "quote": "This contract takes effect on 1 March 2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-02-28",
+      "status": "stated",
+      "clause_id": "c_13_01",
+      "quote": "shall remain in force until 28 February 2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 1300,
+      "status": "stated",
+      "clause_id": "c_13_02",
+      "quote": "The agreed rent is €1,300 per month"
+    },
+    {
+      "field": "payment_day",
+      "value": 4,
+      "status": "stated",
+      "clause_id": "c_13_02",
+      "quote": "Payment is due no later than the 4th day of each calendar month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1300,
+      "status": "stated",
+      "clause_id": "c_13_03",
+      "quote": "On signing this contract the TENANT delivers to the LANDLORD the sum of ONE THOUSAND THREE HUNDRED EUROS (€1,300), equal to one month's rent, as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_13_01",
+      "quote": "If the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least sixty (60) days before the expiry date or the end of any extension"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_13_09",
+      "quote": "Pets are permitted"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": null,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_13_06",
+      "quote": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_13_08",
+      "quote": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": null,
+      "status": "ambiguous",
+      "clause_id": "c_13_07",
+      "quote": "Minor repairs shall be borne by the party to whom they correspond according to custom, and major repairs shall be borne by the LANDLORD"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_13_04",
+      "quote": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD"
+    }
+  ]
+}

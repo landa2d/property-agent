@@ -1,0 +1,239 @@
+{
+  "id": "c_05",
+  "property_id": "p_05",
+  "owner_id": "o_03",
+  "tenant_ids": [
+    "t_06"
+  ],
+  "clauses": [
+    {
+      "id": "c_05_00",
+      "number": "Preamble",
+      "title": "Parties",
+      "text": "In Madrid, on 23 September 2025.\n\nThis residential lease is entered into by Elena Castaño Ruiz, represented by Andrés Molina Peral under a power of attorney, as LANDLORD, and Javier Delgado Fuentes, as TENANT.\n\nThe LANDLORD owns the dwelling located at Calle del Pozo Dorado 22, 5th A, 28020 Madrid (the \"Property\"), which is let with the furniture and appliances listed in the inventory attached to this contract.\n\nBoth parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_01",
+      "number": "1",
+      "title": "Rent",
+      "text": "The TENANT shall pay the LANDLORD a monthly rent of EIGHT HUNDRED SEVENTY EUROS (€870).\n\nRent shall be paid in advance within the first ten (10) days of each month, by bank transfer to the account designated by the LANDLORD.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_02",
+      "number": "2",
+      "title": "Term of the Lease",
+      "text": "The term of the lease is one year, commencing on 01/10/2025 and ending on 30/09/2026 (dates in day/month/year format).\n\nNotice of non-renewal by the Tenant must be given in writing no less than 30 calendar days before the end of the term. Without such notice, the lease is extended year by year.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_03",
+      "number": "3",
+      "title": "Deposit",
+      "text": "On signing this contract the TENANT delivers to the LANDLORD the sum of EIGHT HUNDRED SEVENTY EUROS (€870), equal to one month's rent, as the legal deposit, which the LANDLORD shall lodge with the competent regional body.\n\nThe deposit shall be returned at the end of the lease after checking the condition of the Property, less any amounts owed by the TENANT.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_04",
+      "number": "4",
+      "title": "Use of the Property",
+      "text": "The Property shall be used exclusively as the permanent residence of the TENANT and of no more than two (2) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_05",
+      "number": "5",
+      "title": "Pets",
+      "text": "Pets are permitted. The Tenant shall keep them under control at all times and shall pay for any damage, cleaning or disinfection they make necessary at the end of the lease.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_06",
+      "number": "6",
+      "title": "Works",
+      "text": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_07",
+      "number": "7",
+      "title": "Repairs and Maintenance",
+      "text": "Everyday wear-and-tear repairs are payable by the Tenant only where their cost does not exceed €100; above that figure the Landlord pays the full cost. The Landlord also pays every repair required to keep the Property fit for habitation, and the Tenant pays for any damage caused by misuse. As to common elements, the Landlord will coordinate repairs with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_08",
+      "number": "8",
+      "title": "Building Costs",
+      "text": "The Tenant shall reimburse the Landlord for the monthly community fees of the building. The real estate tax (IBI) remains the responsibility of the Landlord.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_09",
+      "number": "9",
+      "title": "Supplies and Services",
+      "text": "Electricity, water, gas and telecommunications services shall be contracted and paid by the TENANT according to actual consumption. The TENANT shall not change the holder of the supply contracts without the LANDLORD's consent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_10",
+      "number": "10",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_11",
+      "number": "11",
+      "title": "Jurisdiction",
+      "text": "This contract is governed by Spanish law. The parties submit to the courts of Madrid for any dispute arising from it.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Elena Castaño Ruiz",
+        "owner_representative": "Andrés Molina Peral",
+        "tenants": [
+          "Javier Delgado Fuentes"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_05_00",
+      "quote": "Elena Castaño Ruiz, represented by Andrés Molina Peral under a power of attorney, as LANDLORD, and Javier Delgado Fuentes, as TENANT"
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Pozo Dorado 22, 5th A, 28020 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_05_00",
+      "quote": "Calle del Pozo Dorado 22, 5th A, 28020 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-10-01",
+      "status": "stated",
+      "clause_id": "c_05_02",
+      "quote": "commencing on 01/10/2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-09-30",
+      "status": "stated",
+      "clause_id": "c_05_02",
+      "quote": "ending on 30/09/2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 870,
+      "status": "stated",
+      "clause_id": "c_05_01",
+      "quote": "The TENANT shall pay the LANDLORD a monthly rent of EIGHT HUNDRED SEVENTY EUROS (€870)"
+    },
+    {
+      "field": "payment_day",
+      "value": 10,
+      "status": "stated",
+      "clause_id": "c_05_01",
+      "quote": "Rent shall be paid in advance within the first ten (10) days of each month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 870,
+      "status": "stated",
+      "clause_id": "c_05_03",
+      "quote": "On signing this contract the TENANT delivers to the LANDLORD the sum of EIGHT HUNDRED SEVENTY EUROS (€870), equal to one month's rent, as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_05_02",
+      "quote": "Notice of non-renewal by the Tenant must be given in writing no less than 30 calendar days before the end of the term"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_05_05",
+      "quote": "Pets are permitted"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": 2,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_05_04",
+      "quote": "The Property shall be used exclusively as the permanent residence of the TENANT and of no more than two (2) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_05_06",
+      "quote": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": 100,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_05_07",
+      "quote": "Everyday wear-and-tear repairs are payable by the Tenant only where their cost does not exceed €100; above that figure the Landlord pays the full cost. The Landlord also pays every repair required to keep the Property fit for habitation, and the Tenant pays for any damage caused by misuse. As to common elements, the Landlord will coordinate repairs with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "tenant",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_05_08",
+      "quote": "The Tenant shall reimburse the Landlord for the monthly community fees of the building. The real estate tax (IBI) remains the responsibility of the Landlord"
+    }
+  ]
+}

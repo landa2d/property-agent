@@ -1,0 +1,243 @@
+{
+  "id": "c_10",
+  "property_id": "p_10",
+  "owner_id": "o_07",
+  "tenant_ids": [
+    "t_11"
+  ],
+  "clauses": [
+    {
+      "id": "c_10_00",
+      "number": "Preamble",
+      "title": "Parties and Property",
+      "text": "AGREEMENT dated June 27, 2025, Madrid.\n\nTHE PARTIES. On one side, Carmen Lozano Benítez, hereinafter \"the Landlord\"; on the other side, Irene Vega Pastor, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle de la Retama Clara 27, 3rd C, 28045 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_01",
+      "number": "FIRST",
+      "title": "Monthly Rent and Payment",
+      "text": "The agreed rent is €820 per month, payable by direct debit. Payment is due no later than the 5th day of each calendar month.\n\nThe rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_02",
+      "number": "SECOND",
+      "title": "Duration",
+      "text": "This contract takes effect on 1 July 2025 and shall remain in force until 30 June 2026. On expiry it shall be extended for successive annual periods unless either party gives notice of non-renewal.\n\nIf the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least thirty (30) days before the expiry date or the end of any extension.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_03",
+      "number": "THIRD",
+      "title": "Deposit and Additional Guarantee",
+      "text": "The TENANT hands over EIGHT HUNDRED TWENTY EUROS (€820) as the legal deposit.\n\nIn addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers ONE THOUSAND SIX HUNDRED FORTY EUROS (€1,640) as an additional guarantee, which shall be returned together with the legal deposit when the lease ends, after deduction of any sums owed.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_04",
+      "number": "FOURTH",
+      "title": "Occupancy and Subletting",
+      "text": "Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: 2 persons.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_05",
+      "number": "FIFTH",
+      "title": "Animals",
+      "text": "No pets of any kind are allowed in the Property.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_06",
+      "number": "SIXTH",
+      "title": "Works",
+      "text": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_07",
+      "number": "SEVENTH",
+      "title": "Repairs",
+      "text": "All repairs to the Property, including those arising from normal wear and tear, shall be paid by the LANDLORD. The TENANT shall only pay for repairs of damage caused by the TENANT's misuse or negligence. Defects in the common elements of the building shall be managed by the LANDLORD with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_08",
+      "number": "EIGHTH",
+      "title": "General Expenses",
+      "text": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_09",
+      "number": "NINTH",
+      "title": "Utilities",
+      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_10",
+      "number": "TENTH",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_11",
+      "number": "ELEVENTH",
+      "title": "Jurisdiction",
+      "text": "This contract is governed by Spanish law. The parties submit to the courts of Madrid for any dispute arising from it.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Carmen Lozano Benítez",
+        "owner_representative": null,
+        "tenants": [
+          "Irene Vega Pastor"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_10_00",
+      "quote": "On one side, Carmen Lozano Benítez, hereinafter \"the Landlord\"; on the other side, Irene Vega Pastor, hereinafter \"the Tenant\""
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Retama Clara 27, 3rd C, 28045 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_10_00",
+      "quote": "Calle de la Retama Clara 27, 3rd C, 28045 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-07-01",
+      "status": "stated",
+      "clause_id": "c_10_02",
+      "quote": "This contract takes effect on 1 July 2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-06-30",
+      "status": "stated",
+      "clause_id": "c_10_02",
+      "quote": "shall remain in force until 30 June 2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 820,
+      "status": "stated",
+      "clause_id": "c_10_01",
+      "quote": "The agreed rent is €820 per month"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_10_01",
+      "quote": "Payment is due no later than the 5th day of each calendar month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 820,
+      "status": "stated",
+      "clause_id": "c_10_03",
+      "quote": "The TENANT hands over EIGHT HUNDRED TWENTY EUROS (€820) as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 1640,
+      "status": "stated",
+      "clause_id": "c_10_03",
+      "quote": "In addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers ONE THOUSAND SIX HUNDRED FORTY EUROS (€1,640) as an additional guarantee"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_10_02",
+      "quote": "If the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least thirty (30) days before the expiry date or the end of any extension"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "prohibited",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_10_05",
+      "quote": "No pets of any kind are allowed in the Property"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 2,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_10_04",
+      "quote": "Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: 2 persons"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_10_06",
+      "quote": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": false,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_10_07",
+      "quote": "All repairs to the Property, including those arising from normal wear and tear, shall be paid by the LANDLORD. The TENANT shall only pay for repairs of damage caused by the TENANT's misuse or negligence. Defects in the common elements of the building shall be managed by the LANDLORD with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_10_08",
+      "quote": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD"
+    }
+  ]
+}

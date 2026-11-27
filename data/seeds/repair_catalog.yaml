@@ -1,0 +1,13 @@
+- {category: dripping_tap, description: Dripping tap (washer or cartridge replacement), required_skill: plumbing, typical_cost_eur: 60}
+- {category: blocked_drain, description: Blocked sink or toilet, required_skill: plumbing, typical_cost_eur: 90}
+- {category: pipe_leak, description: Leaking pipe inside the dwelling, required_skill: plumbing, typical_cost_eur: 220}
+- {category: boiler_fault, description: Boiler fault (no hot water or heating), required_skill: heating, typical_cost_eur: 280}
+- {category: boiler_replacement, description: Boiler beyond repair and replaced, required_skill: heating, typical_cost_eur: 1900}
+- {category: radiator, description: Radiator leaking or not heating, required_skill: heating, typical_cost_eur: 140}
+- {category: socket_or_switch, description: Faulty socket or light switch, required_skill: electrical, typical_cost_eur: 70}
+- {category: breaker_panel, description: Breaker keeps tripping or fuse panel fault, required_skill: electrical, typical_cost_eur: 180}
+- {category: washing_machine, description: Washing machine fault, required_skill: appliances, typical_cost_eur: 160}
+- {category: fridge, description: Fridge not cooling, required_skill: appliances, typical_cost_eur: 190}
+- {category: door_lock, description: Door lock jammed or broken, required_skill: locksmith, typical_cost_eur: 110}
+- {category: roller_blind, description: Roller blind strap or slats broken, required_skill: carpentry, typical_cost_eur: 95}
+- {category: cabinet_door, description: Kitchen cabinet door or hinge broken, required_skill: carpentry, typical_cost_eur: 60}

@@ -1,0 +1,261 @@
+{
+  "id": "c_06",
+  "property_id": "p_06",
+  "owner_id": "o_04",
+  "tenant_ids": [
+    "t_07"
+  ],
+  "clauses": [
+    {
+      "id": "c_06_00",
+      "number": "Preamble",
+      "title": "Parties and Property",
+      "text": "AGREEMENT dated October 23, 2024, Madrid.\n\nTHE PARTIES. On one side, Rafael Ibarra Quesada, hereinafter \"the Landlord\"; on the other side, Laura Pascual Rey, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle de la Higuera Sola 3, ground floor B, 28025 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_01",
+      "number": "FIRST",
+      "title": "Duration and Termination",
+      "text": "Start date: November 1, 2024. End of initial term: October 31, 2025.\n\nThe lease will be extended automatically for further periods of one year each. The TENANT may terminate at the end of the initial term or of any extension by giving THIRTY (30) DAYS' prior written notice.\n\nEarly termination by the TENANT before the end of the initial term is subject to the applicable regulations.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_02",
+      "number": "SECOND",
+      "title": "Use and Subletting",
+      "text": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_03",
+      "number": "THIRD",
+      "title": "Price",
+      "text": "The parties set the rent at seven hundred fifty euros per month (€750/month). Payments are monthly and in advance.\n\nEach monthly payment must reach the LANDLORD's account on or before day 5 of the month to which it relates. Late payment entitles the LANDLORD to claim the amounts owed together with any bank charges incurred.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_04",
+      "number": "FOURTH",
+      "title": "Deposit and Additional Guarantee",
+      "text": "The TENANT hands over SEVEN HUNDRED FIFTY EUROS (€750) as the legal deposit.\n\nIn addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers SEVEN HUNDRED FIFTY EUROS (€750) as an additional guarantee, which shall be returned together with the legal deposit when the lease ends, after deduction of any sums owed.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_05",
+      "number": "FIFTH",
+      "title": "Utilities",
+      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_06",
+      "number": "SIXTH",
+      "title": "General Expenses",
+      "text": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_07",
+      "number": "SEVENTH",
+      "title": "Maintenance and Repairs",
+      "text": "The Landlord is responsible for, and shall pay, every repair the Property needs, whatever its size, unless the damage results from improper use by the Tenant, in which case the Tenant pays. Problems in the common parts of the building are raised by the Landlord with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_08",
+      "number": "EIGHTH",
+      "title": "Animals and Pets",
+      "text": "Keeping animals of any species in the dwelling is expressly prohibited, with the sole exception of assistance dogs as provided by law.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_09",
+      "number": "NINTH",
+      "title": "Works",
+      "text": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_10",
+      "number": "TENTH",
+      "title": "Insurance",
+      "text": "The LANDLORD maintains building insurance on the Property. The TENANT is advised to take out home contents and third-party liability insurance.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_11",
+      "number": "ELEVENTH",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: rafael.ibarra@example.com. TENANT: laura.pascual@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_12",
+      "number": "TWELFTH",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_a1",
+      "number": "Annex 1",
+      "title": "Pets",
+      "text": "By agreement dated 10 May 2025, the parties amend the pets clause of the contract as follows: the TENANT is authorised to keep one (1) cat in the Property. No other animal is permitted.",
+      "page": 3,
+      "supersedes_clause_id": "c_06_08"
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Rafael Ibarra Quesada",
+        "owner_representative": null,
+        "tenants": [
+          "Laura Pascual Rey"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_06_00",
+      "quote": "On one side, Rafael Ibarra Quesada, hereinafter \"the Landlord\"; on the other side, Laura Pascual Rey, hereinafter \"the Tenant\""
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Higuera Sola 3, ground floor B, 28025 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_06_00",
+      "quote": "Calle de la Higuera Sola 3, ground floor B, 28025 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2024-11-01",
+      "status": "stated",
+      "clause_id": "c_06_01",
+      "quote": "Start date: November 1, 2024."
+    },
+    {
+      "field": "end_date",
+      "value": "2025-10-31",
+      "status": "stated",
+      "clause_id": "c_06_01",
+      "quote": "End of initial term: October 31, 2025."
+    },
+    {
+      "field": "rent_eur",
+      "value": 750,
+      "status": "stated",
+      "clause_id": "c_06_03",
+      "quote": "seven hundred fifty euros per month (€750/month)"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_06_03",
+      "quote": "Each monthly payment must reach the LANDLORD's account on or before day 5 of the month to which it relates"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 750,
+      "status": "stated",
+      "clause_id": "c_06_04",
+      "quote": "The TENANT hands over SEVEN HUNDRED FIFTY EUROS (€750) as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 750,
+      "status": "stated",
+      "clause_id": "c_06_04",
+      "quote": "In addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers SEVEN HUNDRED FIFTY EUROS (€750) as an additional guarantee"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_06_01",
+      "quote": "The TENANT may terminate at the end of the initial term or of any extension by giving THIRTY (30) DAYS' prior written notice"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": 1,
+        "species": [
+          "cat"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_06_a1",
+      "quote": "the TENANT is authorised to keep one (1) cat in the Property. No other animal is permitted"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": null,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_06_02",
+      "quote": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_06_09",
+      "quote": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": false,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_06_07",
+      "quote": "The Landlord is responsible for, and shall pay, every repair the Property needs, whatever its size, unless the damage results from improper use by the Tenant, in which case the Tenant pays. Problems in the common parts of the building are raised by the Landlord with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_06_06",
+      "quote": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD"
+    }
+  ]
+}

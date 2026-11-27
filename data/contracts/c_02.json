@@ -1,0 +1,243 @@
+{
+  "id": "c_02",
+  "property_id": "p_02",
+  "owner_id": "o_01",
+  "tenant_ids": [
+    "t_02"
+  ],
+  "clauses": [
+    {
+      "id": "c_02_00",
+      "number": "Preamble",
+      "title": "Parties and Property",
+      "text": "AGREEMENT dated January 27, 2026, Madrid.\n\nTHE PARTIES. On one side, Marta Vidal Ortega, hereinafter \"the Landlord\"; on the other side, Daniel Ortiz Romero, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle del Tejo Plateado 7, 4th B, 28006 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_01",
+      "number": "1",
+      "title": "Monthly Rent and Payment",
+      "text": "The agreed rent is €1,600 per month, payable by direct debit. Payment is due no later than the 7th day of each calendar month.\n\nThe rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_02",
+      "number": "2",
+      "title": "Term of the Lease",
+      "text": "The term of the lease is one year, commencing on 01/02/2026 and ending on 31/01/2027 (dates in day/month/year format).\n\nNotice of non-renewal by the Tenant must be given in writing no less than 60 calendar days before the end of the term. Without such notice, the lease is extended year by year.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_03",
+      "number": "3",
+      "title": "Deposit and Additional Guarantee",
+      "text": "The TENANT hands over ONE THOUSAND SIX HUNDRED EUROS (€1,600) as the legal deposit.\n\nIn addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers THREE THOUSAND TWO HUNDRED EUROS (€3,200) as an additional guarantee, which shall be returned together with the legal deposit when the lease ends, after deduction of any sums owed.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_04",
+      "number": "4",
+      "title": "Use of the Property",
+      "text": "The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than four (4) persons.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_05",
+      "number": "5",
+      "title": "Pets",
+      "text": "The TENANT may keep domestic pets in the Property, up to a maximum of two (2) animals, provided they do not disturb the neighbours. The TENANT shall be liable for any damage they cause to the Property.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_06",
+      "number": "6",
+      "title": "Works",
+      "text": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_07",
+      "number": "7",
+      "title": "Conservation of the Property",
+      "text": "The TENANT shall bear the cost of small repairs caused by ordinary daily use, up to a maximum of ONE HUNDRED FIFTY EUROS (€150) per repair; if a repair costs more than that amount, its whole cost shall be paid by the LANDLORD. The LANDLORD shall also pay all repairs needed to keep the Property in habitable condition. Repairs of damage caused by misuse or negligence of the TENANT shall in all cases be paid by the TENANT. Defects in the common elements shall be managed by the LANDLORD with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_08",
+      "number": "8",
+      "title": "General Expenses",
+      "text": "The ordinary community of owners fees shall be paid by the TENANT, while the Property Tax (IBI) shall be paid by the LANDLORD. The TENANT shall pay the community fees to the LANDLORD together with the rent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_09",
+      "number": "9",
+      "title": "Utilities",
+      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_10",
+      "number": "10",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_02_11",
+      "number": "11",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Marta Vidal Ortega",
+        "owner_representative": null,
+        "tenants": [
+          "Daniel Ortiz Romero"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_02_00",
+      "quote": "On one side, Marta Vidal Ortega, hereinafter \"the Landlord\"; on the other side, Daniel Ortiz Romero, hereinafter \"the Tenant\""
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Tejo Plateado 7, 4th B, 28006 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_02_00",
+      "quote": "Calle del Tejo Plateado 7, 4th B, 28006 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2026-02-01",
+      "status": "stated",
+      "clause_id": "c_02_02",
+      "quote": "commencing on 01/02/2026"
+    },
+    {
+      "field": "end_date",
+      "value": "2027-01-31",
+      "status": "stated",
+      "clause_id": "c_02_02",
+      "quote": "ending on 31/01/2027"
+    },
+    {
+      "field": "rent_eur",
+      "value": 1600,
+      "status": "stated",
+      "clause_id": "c_02_01",
+      "quote": "The agreed rent is €1,600 per month"
+    },
+    {
+      "field": "payment_day",
+      "value": 7,
+      "status": "stated",
+      "clause_id": "c_02_01",
+      "quote": "Payment is due no later than the 7th day of each calendar month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1600,
+      "status": "stated",
+      "clause_id": "c_02_03",
+      "quote": "The TENANT hands over ONE THOUSAND SIX HUNDRED EUROS (€1,600) as the legal deposit"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 3200,
+      "status": "stated",
+      "clause_id": "c_02_03",
+      "quote": "In addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers THREE THOUSAND TWO HUNDRED EUROS (€3,200) as an additional guarantee"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_02_02",
+      "quote": "Notice of non-renewal by the Tenant must be given in writing no less than 60 calendar days before the end of the term"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": 2,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_02_05",
+      "quote": "The TENANT may keep domestic pets in the Property, up to a maximum of two (2) animals"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 4,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_02_04",
+      "quote": "The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than four (4) persons"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_02_06",
+      "quote": "The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": 150,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_02_07",
+      "quote": "The TENANT shall bear the cost of small repairs caused by ordinary daily use, up to a maximum of ONE HUNDRED FIFTY EUROS (€150) per repair; if a repair costs more than that amount, its whole cost shall be paid by the LANDLORD. The LANDLORD shall also pay all repairs needed to keep the Property in habitable condition. Repairs of damage caused by misuse or negligence of the TENANT shall in all cases be paid by the TENANT. Defects in the common elements shall be managed by the LANDLORD with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "tenant",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_02_08",
+      "quote": "The ordinary community of owners fees shall be paid by the TENANT, while the Property Tax (IBI) shall be paid by the LANDLORD"
+    }
+  ]
+}

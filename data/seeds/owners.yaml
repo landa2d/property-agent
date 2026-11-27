@@ -1,0 +1,10 @@
+- {id: o_01, name: Marta Vidal Ortega, email: marta.vidal@example.com, phone: "+34 600 000 201"}
+- {id: o_02, name: Joaquín Herrera Llorente, email: joaquin.herrera@example.com, phone: "+34 600 000 202"}
+- {id: o_03, name: Elena Castaño Ruiz, email: elena.castano@example.com, phone: "+34 600 000 203", proxy_name: Andrés Molina Peral}
+- {id: o_04, name: Rafael Ibarra Quesada, email: rafael.ibarra@example.com, phone: "+34 600 000 204"}
+- {id: o_05, name: Pilar Navarro Esteve, email: pilar.navarro@example.com, phone: "+34 600 000 205"}
+- {id: o_06, name: Tomás Aguirre Solís, email: tomas.aguirre@example.com, phone: "+34 600 000 206"}
+- {id: o_07, name: Carmen Lozano Benítez, email: carmen.lozano@example.com, phone: "+34 600 000 207"}
+- {id: o_08, name: Ignacio Prieto Valls, email: ignacio.prieto@example.com, phone: "+34 600 000 208"}
+- {id: o_09, name: Beatriz Montero Sanz, email: beatriz.montero@example.com, phone: "+34 600 000 209"}
+- {id: o_10, name: Fernando Rubio Carrasco, email: fernando.rubio@example.com, phone: "+34 600 000 210"}

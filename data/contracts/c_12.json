@@ -1,0 +1,239 @@
+{
+  "id": "c_12",
+  "property_id": "p_12",
+  "owner_id": "o_08",
+  "tenant_ids": [
+    "t_13"
+  ],
+  "clauses": [
+    {
+      "id": "c_12_00",
+      "number": "Preamble",
+      "title": "Parties and Property",
+      "text": "AGREEMENT dated May 26, 2026, Madrid.\n\nTHE PARTIES. On one side, Ignacio Prieto Valls, hereinafter \"the Landlord\"; on the other side, Clara Rojas Iglesias, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle de la Malva Serena 8, 2nd D, 28025 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_01",
+      "number": "1",
+      "title": "Duration and Termination",
+      "text": "Start date: June 1, 2026. End of initial term: May 31, 2027.\n\nThe lease will be extended automatically for further periods of one year each. The TENANT may terminate at the end of the initial term or of any extension by giving THIRTY (30) DAYS' prior written notice.\n\nEarly termination by the TENANT before the end of the initial term is subject to the applicable regulations.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_02",
+      "number": "2",
+      "title": "Rent",
+      "text": "The TENANT shall pay the LANDLORD a monthly rent of SEVEN HUNDRED EIGHTY EUROS (€780).\n\nRent shall be paid in advance within the first five (5) days of each month, by bank transfer to the account designated by the LANDLORD.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_03",
+      "number": "3",
+      "title": "Guarantees",
+      "text": "The Tenant provides the following guarantees: (i) a legal deposit of €780; and (ii) an additional cash guarantee of €780.\n\nNeither amount earns interest. Both shall be returned at the end of the lease, less any amounts due under this contract.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_04",
+      "number": "4",
+      "title": "Use of the Property",
+      "text": "The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than three (3) persons.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_05",
+      "number": "5",
+      "title": "Alterations",
+      "text": "Minor decoration, such as hanging pictures or shelves using small holes in plaster walls, is allowed without asking the Landlord. The Tenant may not drill tiles in the kitchen or bathrooms, nor install air-conditioning equipment. All other works need the Landlord's prior written consent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_06",
+      "number": "6",
+      "title": "Repairs and Maintenance",
+      "text": "Everyday wear-and-tear repairs are payable by the Tenant only where their cost does not exceed €100; above that figure the Landlord pays the full cost. The Landlord also pays every repair required to keep the Property fit for habitation, and the Tenant pays for any damage caused by misuse. As to common elements, the Landlord will coordinate repairs with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_07",
+      "number": "7",
+      "title": "Utilities",
+      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_08",
+      "number": "8",
+      "title": "Community Charges and IBI",
+      "text": "The Landlord bears the ordinary community fees of the building and the annual real estate tax (IBI) on the Property. Any extraordinary community levy shall likewise be borne by the Landlord.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_09",
+      "number": "9",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_10",
+      "number": "10",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: ignacio.prieto@example.com. TENANT: clara.rojas@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_12_11",
+      "number": "11",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Ignacio Prieto Valls",
+        "owner_representative": null,
+        "tenants": [
+          "Clara Rojas Iglesias"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_12_00",
+      "quote": "On one side, Ignacio Prieto Valls, hereinafter \"the Landlord\"; on the other side, Clara Rojas Iglesias, hereinafter \"the Tenant\""
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Malva Serena 8, 2nd D, 28025 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_12_00",
+      "quote": "Calle de la Malva Serena 8, 2nd D, 28025 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2026-06-01",
+      "status": "stated",
+      "clause_id": "c_12_01",
+      "quote": "Start date: June 1, 2026."
+    },
+    {
+      "field": "end_date",
+      "value": "2027-05-31",
+      "status": "stated",
+      "clause_id": "c_12_01",
+      "quote": "End of initial term: May 31, 2027."
+    },
+    {
+      "field": "rent_eur",
+      "value": 780,
+      "status": "stated",
+      "clause_id": "c_12_02",
+      "quote": "The TENANT shall pay the LANDLORD a monthly rent of SEVEN HUNDRED EIGHTY EUROS (€780)"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_12_02",
+      "quote": "Rent shall be paid in advance within the first five (5) days of each month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 780,
+      "status": "stated",
+      "clause_id": "c_12_03",
+      "quote": "a legal deposit of €780"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 780,
+      "status": "stated",
+      "clause_id": "c_12_03",
+      "quote": "an additional cash guarantee of €780"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_12_01",
+      "quote": "The TENANT may terminate at the end of the initial term or of any extension by giving THIRTY (30) DAYS' prior written notice"
+    },
+    {
+      "field": "pets",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 3,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_12_04",
+      "quote": "The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than three (3) persons"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_12_05",
+      "quote": "Minor decoration, such as hanging pictures or shelves using small holes in plaster walls, is allowed without asking the Landlord. The Tenant may not drill tiles in the kitchen or bathrooms, nor install air-conditioning equipment. All other works need the Landlord's prior written consent"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": 100,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_12_06",
+      "quote": "Everyday wear-and-tear repairs are payable by the Tenant only where their cost does not exceed €100; above that figure the Landlord pays the full cost. The Landlord also pays every repair required to keep the Property fit for habitation, and the Tenant pays for any damage caused by misuse. As to common elements, the Landlord will coordinate repairs with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_12_08",
+      "quote": "The Landlord bears the ordinary community fees of the building and the annual real estate tax (IBI) on the Property"
+    }
+  ]
+}

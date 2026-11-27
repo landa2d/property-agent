@@ -1,0 +1,34 @@
+id: c_12
+property_id: p_12
+owner_id: o_08
+tenant_ids: [t_13]
+signed: 2026-05-26
+numbering: clause
+terms:
+  start_date: 2026-06-01
+  end_date: 2027-05-31
+  rent_eur: 780
+  payment_day: 5
+  deposit_eur: 780
+  non_renewal_notice_days: 30
+  extra_guarantee_eur: 780
+  works_and_alterations:
+    minor_works_without_consent: true
+    allowed_without_consent: [hanging_pictures, small_holes_in_plaster]
+    expressly_prohibited: [drilling_tiles, air_conditioning]
+  repair_responsibility: {default_payer: owner, tenant_pays_daily_wear: true, tenant_pays_misuse: true, tenant_small_repair_cap_eur: 100}
+  community_fees_and_ibi: {community_fees: owner, ibi: owner}
+  subletting_and_occupants: {subletting: owner_written_consent, max_occupants: 3}
+clauses:
+- {wording: parties/b}
+- {wording: duration/c}
+- {wording: rent/a}
+- {wording: deposit/with_guarantee/b}
+- {wording: use/consent/a}
+- {wording: works/minor_allowed/b}
+- {wording: repairs/small_repair_cap/b}
+- {wording: utilities/b}
+- {wording: expenses/owner_both/b}
+- {wording: handover/a}
+- {wording: notices/a}
+- {wording: jurisdiction/b}

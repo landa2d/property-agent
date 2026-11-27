@@ -1,0 +1,36 @@
+id: c_03
+property_id: p_03
+owner_id: o_02
+tenant_ids: [t_03, t_04]
+signed: 2025-05-26
+numbering: roman
+terms:
+  start_date: 2025-06-01
+  end_date: 2026-05-31
+  rent_eur: 1350
+  payment_day: 1
+  deposit_eur: 1350
+  non_renewal_notice_days: 30
+  pets: {policy: owner_written_consent}
+  works_and_alterations:
+    minor_works_without_consent: false
+    allowed_without_consent: []
+    expressly_prohibited: [air_conditioning]
+  repair_responsibility: {default_payer: owner, tenant_pays_daily_wear: false, tenant_small_repair_cap_eur: null,
+    tenant_pays_misuse: true}
+  community_fees_and_ibi: {community_fees: owner, ibi: owner}
+  subletting_and_occupants: {subletting: prohibited}
+clauses:
+- {wording: parties/a}
+- {wording: duration/c}
+- {wording: use/no_subletting/b}
+- {wording: rent/c}
+- {wording: deposit/only/b}
+- {wording: utilities/a}
+- {wording: expenses/owner_both/b}
+- {wording: repairs/misuse_only/a}
+- {wording: pets/consent/a}
+- {wording: works/strict/b}
+- {wording: insurance/a}
+- {wording: notices/a}
+- {wording: jurisdiction/a}

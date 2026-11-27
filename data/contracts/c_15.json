@@ -1,0 +1,240 @@
+{
+  "id": "c_15",
+  "property_id": "p_15",
+  "owner_id": "o_10",
+  "tenant_ids": [
+    "t_16"
+  ],
+  "clauses": [
+    {
+      "id": "c_15_00",
+      "number": "Preamble",
+      "title": "Parties",
+      "text": "In Madrid, on 23 July 2025.\n\nThis residential lease is entered into by Fernando Rubio Carrasco as LANDLORD, and Raúl Soto Herrero, as TENANT.\n\nThe LANDLORD owns the dwelling located at Calle del Sauce Quieto 2, 7th A, 28009 Madrid (the \"Property\"), which is let with the furniture and appliances listed in the inventory attached to this contract.\n\nBoth parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_01",
+      "number": "I",
+      "title": "Duration and Termination",
+      "text": "Start date: August 1, 2025. End of initial term: July 31, 2026.\n\nThe lease will be extended automatically for further periods of one year each. The TENANT may terminate at the end of the initial term or of any extension by giving SIXTY (60) DAYS' prior written notice.\n\nEarly termination by the TENANT before the end of the initial term is subject to the applicable regulations.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_02",
+      "number": "II",
+      "title": "Use of the Property",
+      "text": "The Property shall be used exclusively as the permanent residence of the TENANT and of no more than three (3) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_03",
+      "number": "III",
+      "title": "Rent",
+      "text": "The TENANT shall pay the LANDLORD a monthly rent of ONE THOUSAND FIVE HUNDRED FIFTY EUROS (€1,550).\n\nRent shall be paid in advance within the first two (2) days of each month, by bank transfer to the account designated by the LANDLORD.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_04",
+      "number": "IV",
+      "title": "Security Deposit",
+      "text": "The Tenant pays a security deposit of €1,550. This deposit does not cover rent and may not be applied by the Tenant to the last month of rent.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_05",
+      "number": "V",
+      "title": "Supplies and Services",
+      "text": "Electricity, water, gas and telecommunications services shall be contracted and paid by the TENANT according to actual consumption. The TENANT shall not change the holder of the supply contracts without the LANDLORD's consent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_06",
+      "number": "VI",
+      "title": "General Expenses",
+      "text": "The ordinary community of owners fees shall be paid by the TENANT, while the Property Tax (IBI) shall be paid by the LANDLORD. The TENANT shall pay the community fees to the LANDLORD together with the rent.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_07",
+      "number": "VII",
+      "title": "Repairs",
+      "text": "Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners.\n\nThe Tenant must report any fault to the Landlord as soon as it appears and allow access to the Property for repairs.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_08",
+      "number": "VIII",
+      "title": "Animals and Pets",
+      "text": "Keeping animals of any species in the dwelling is expressly prohibited, with the sole exception of assistance dogs as provided by law.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_09",
+      "number": "IX",
+      "title": "Works",
+      "text": "The TENANT may carry out minor works of a decorative nature that do not affect the structure, provided that the Property is returned in its original condition.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_10",
+      "number": "X",
+      "title": "Insurance",
+      "text": "The LANDLORD maintains building insurance on the Property. The TENANT is advised to take out home contents and third-party liability insurance.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_11",
+      "number": "XI",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: fernando.rubio@example.com. TENANT: raul.soto@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_15_12",
+      "number": "XII",
+      "title": "Jurisdiction",
+      "text": "This contract is governed by Spanish law. The parties submit to the courts of Madrid for any dispute arising from it.",
+      "page": 3,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Fernando Rubio Carrasco",
+        "owner_representative": null,
+        "tenants": [
+          "Raúl Soto Herrero"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_15_00",
+      "quote": "Fernando Rubio Carrasco as LANDLORD, and Raúl Soto Herrero, as TENANT"
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Sauce Quieto 2, 7th A, 28009 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_15_00",
+      "quote": "Calle del Sauce Quieto 2, 7th A, 28009 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-08-01",
+      "status": "stated",
+      "clause_id": "c_15_01",
+      "quote": "Start date: August 1, 2025."
+    },
+    {
+      "field": "end_date",
+      "value": "2026-07-31",
+      "status": "stated",
+      "clause_id": "c_15_01",
+      "quote": "End of initial term: July 31, 2026."
+    },
+    {
+      "field": "rent_eur",
+      "value": 1550,
+      "status": "stated",
+      "clause_id": "c_15_03",
+      "quote": "The TENANT shall pay the LANDLORD a monthly rent of ONE THOUSAND FIVE HUNDRED FIFTY EUROS (€1,550)"
+    },
+    {
+      "field": "payment_day",
+      "value": 2,
+      "status": "stated",
+      "clause_id": "c_15_03",
+      "quote": "Rent shall be paid in advance within the first two (2) days of each month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1550,
+      "status": "stated",
+      "clause_id": "c_15_04",
+      "quote": "The Tenant pays a security deposit of €1,550"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_15_01",
+      "quote": "The TENANT may terminate at the end of the initial term or of any extension by giving SIXTY (60) DAYS' prior written notice"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "prohibited",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_15_08",
+      "quote": "Keeping animals of any species in the dwelling is expressly prohibited"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": 3,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_15_02",
+      "quote": "The Property shall be used exclusively as the permanent residence of the TENANT and of no more than three (3) persons in total. The TENANT may not sublet the Property, in whole or in part, assign this contract, or let rooms or the whole Property for tourist or short-term use. No professional, commercial or business activity may be carried out in the Property"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": null,
+      "status": "ambiguous",
+      "clause_id": "c_15_09",
+      "quote": "The TENANT may carry out minor works of a decorative nature that do not affect the structure, provided that the Property is returned in its original condition"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_15_07",
+      "quote": "Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "tenant",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_15_06",
+      "quote": "The ordinary community of owners fees shall be paid by the TENANT, while the Property Tax (IBI) shall be paid by the LANDLORD"
+    }
+  ]
+}

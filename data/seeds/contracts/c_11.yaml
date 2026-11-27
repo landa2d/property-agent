@@ -1,0 +1,36 @@
+id: c_11
+property_id: p_11
+owner_id: o_07
+tenant_ids: [t_12]
+signed: 2025-11-26
+numbering: roman
+terms:
+  start_date: 2025-12-01
+  end_date: 2026-11-30
+  rent_eur: 900
+  payment_day: 8
+  deposit_eur: 900
+  non_renewal_notice_days: 60
+  works_and_alterations:
+    minor_works_without_consent: false
+    allowed_without_consent: []
+    expressly_prohibited: [air_conditioning]
+  repair_responsibility: {default_payer: owner, tenant_pays_daily_wear: true, tenant_small_repair_cap_eur: null,
+    tenant_pays_misuse: true}
+  community_fees_and_ibi: {community_fees: tenant, ibi: owner}
+  subletting_and_occupants: {subletting: prohibited, max_occupants: 2}
+ambiguous: [pets]
+clauses:
+- {wording: parties/a}
+- {wording: duration/b}
+- {wording: use/no_subletting/a}
+- {wording: rent/c}
+- {wording: deposit/only/b}
+- {wording: utilities/a}
+- {wording: expenses/tenant_community/b}
+- {wording: repairs/standard/a}
+- {wording: pets/ambiguous/a}
+- {wording: works/strict/b}
+- {wording: insurance/a}
+- {wording: notices/a}
+- {wording: jurisdiction/b}

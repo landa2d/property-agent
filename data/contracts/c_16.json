@@ -1,0 +1,247 @@
+{
+  "id": "c_16",
+  "property_id": "p_16",
+  "owner_id": "o_10",
+  "tenant_ids": [
+    "t_17"
+  ],
+  "clauses": [
+    {
+      "id": "c_16_00",
+      "number": "Preamble",
+      "title": "Parties and Property",
+      "text": "AGREEMENT dated June 21, 2026, Madrid.\n\nTHE PARTIES. On one side, Fernando Rubio Carrasco, hereinafter \"the Landlord\"; on the other side, Inés Gallego Nieto, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle de la Jara Blanca 21, 2nd C, 28045 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_01",
+      "number": "1",
+      "title": "Duration",
+      "text": "This contract takes effect on 1 July 2026 and shall remain in force until 30 June 2027. On expiry it shall be extended for successive annual periods unless either party gives notice of non-renewal.\n\nIf the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least thirty (30) days before the expiry date or the end of any extension.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_02",
+      "number": "2",
+      "title": "Monthly Rent and Payment",
+      "text": "The agreed rent is €1,050 per month, payable by direct debit. Payment is due no later than the 5th day of each calendar month.\n\nThe rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_03",
+      "number": "3",
+      "title": "Guarantees",
+      "text": "The Tenant provides the following guarantees: (i) a legal deposit of €1,050; and (ii) an additional cash guarantee of €2,100.\n\nNeither amount earns interest. Both shall be returned at the end of the lease, less any amounts due under this contract.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_04",
+      "number": "4",
+      "title": "Pets",
+      "text": "The TENANT may keep domestic pets in the Property, up to a maximum of two (2) animals, provided they do not disturb the neighbours. The TENANT shall be liable for any damage they cause to the Property.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_05",
+      "number": "5",
+      "title": "Use of the Property",
+      "text": "The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than three (3) persons.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_06",
+      "number": "6",
+      "title": "Works and Alterations",
+      "text": "No works, however minor, may be done in the Property without the Landlord's written permission. Air-conditioning units may not be installed under any circumstances.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_07",
+      "number": "7",
+      "title": "Conservation of the Property",
+      "text": "The TENANT shall bear the cost of small repairs caused by ordinary daily use, up to a maximum of ONE HUNDRED EUROS (€100) per repair; if a repair costs more than that amount, its whole cost shall be paid by the LANDLORD. The LANDLORD shall also pay all repairs needed to keep the Property in habitable condition. Repairs of damage caused by misuse or negligence of the TENANT shall in all cases be paid by the TENANT. Defects in the common elements shall be managed by the LANDLORD with the community of owners.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_08",
+      "number": "8",
+      "title": "Utilities",
+      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_09",
+      "number": "9",
+      "title": "Community Charges and IBI",
+      "text": "The Landlord bears the ordinary community fees of the building and the annual real estate tax (IBI) on the Property. Any extraordinary community levy shall likewise be borne by the Landlord.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_10",
+      "number": "10",
+      "title": "Return of the Property",
+      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_11",
+      "number": "11",
+      "title": "Notices",
+      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: fernando.rubio@example.com. TENANT: ines.gallego@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_16_12",
+      "number": "12",
+      "title": "Applicable Law",
+      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Fernando Rubio Carrasco",
+        "owner_representative": null,
+        "tenants": [
+          "Inés Gallego Nieto"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_16_00",
+      "quote": "On one side, Fernando Rubio Carrasco, hereinafter \"the Landlord\"; on the other side, Inés Gallego Nieto, hereinafter \"the Tenant\""
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Jara Blanca 21, 2nd C, 28045 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_16_00",
+      "quote": "Calle de la Jara Blanca 21, 2nd C, 28045 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2026-07-01",
+      "status": "stated",
+      "clause_id": "c_16_01",
+      "quote": "This contract takes effect on 1 July 2026"
+    },
+    {
+      "field": "end_date",
+      "value": "2027-06-30",
+      "status": "stated",
+      "clause_id": "c_16_01",
+      "quote": "shall remain in force until 30 June 2027"
+    },
+    {
+      "field": "rent_eur",
+      "value": 1050,
+      "status": "stated",
+      "clause_id": "c_16_02",
+      "quote": "The agreed rent is €1,050 per month"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_16_02",
+      "quote": "Payment is due no later than the 5th day of each calendar month"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1050,
+      "status": "stated",
+      "clause_id": "c_16_03",
+      "quote": "a legal deposit of €1,050"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 2100,
+      "status": "stated",
+      "clause_id": "c_16_03",
+      "quote": "an additional cash guarantee of €2,100"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_16_01",
+      "quote": "If the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least thirty (30) days before the expiry date or the end of any extension"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": 2,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_16_04",
+      "quote": "The TENANT may keep domestic pets in the Property, up to a maximum of two (2) animals"
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 3,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_16_05",
+      "quote": "The Property is let for use as a dwelling only, and not for any professional or commercial activity. The TENANT may sublet part of the Property only with the prior written consent of the LANDLORD; tourist or short-term lets are not allowed in any case. The Property may not be occupied by more than three (3) persons"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_16_06",
+      "quote": "No works, however minor, may be done in the Property without the Landlord's written permission. Air-conditioning units may not be installed under any circumstances"
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": 100,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_16_07",
+      "quote": "The TENANT shall bear the cost of small repairs caused by ordinary daily use, up to a maximum of ONE HUNDRED EUROS (€100) per repair; if a repair costs more than that amount, its whole cost shall be paid by the LANDLORD. The LANDLORD shall also pay all repairs needed to keep the Property in habitable condition. Repairs of damage caused by misuse or negligence of the TENANT shall in all cases be paid by the TENANT. Defects in the common elements shall be managed by the LANDLORD with the community of owners"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_16_09",
+      "quote": "The Landlord bears the ordinary community fees of the building and the annual real estate tax (IBI) on the Property"
+    }
+  ]
+}

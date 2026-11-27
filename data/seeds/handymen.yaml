@@ -1,0 +1,61 @@
+# Edge cases: h_04 is fully booked; carabanchel is served only by h_02.
+- id: h_01
+  name: Ramón Esteban Plaza
+  phone: "+34 600 000 301"
+  skills: [plumbing, heating]
+  zones: [chamberi, salamanca, retiro]
+  weekly_slots:
+    - {weekday: mon, start: "09:00", end: "11:00"}
+    - {weekday: wed, start: "16:00", end: "18:00"}
+    - {weekday: fri, start: "09:00", end: "11:00"}
+- id: h_02
+  name: Antonio Ruiz Bermejo
+  phone: "+34 600 000 302"
+  skills: [plumbing, heating, electrical, carpentry, locksmith, appliances]
+  zones: [carabanchel]
+  weekly_slots:
+    - {weekday: tue, start: "10:00", end: "12:00"}
+    - {weekday: thu, start: "17:00", end: "19:00"}
+- id: h_03
+  name: Silvia Navas Ocaña
+  phone: "+34 600 000 303"
+  skills: [electrical, appliances]
+  zones: [chamberi, salamanca, retiro, arganzuela, tetuan]
+  weekly_slots:
+    - {weekday: mon, start: "15:00", end: "17:00"}
+    - {weekday: tue, start: "09:00", end: "11:00"}
+    - {weekday: thu, start: "09:00", end: "11:00"}
+- id: h_04
+  name: Gonzalo Pardo Ferrán
+  phone: "+34 600 000 304"
+  skills: [heating]
+  zones: [arganzuela, tetuan]
+  weekly_slots:
+    - {weekday: mon, start: "09:00", end: "11:00", booked: true}
+    - {weekday: wed, start: "09:00", end: "11:00", booked: true}
+    - {weekday: fri, start: "15:00", end: "17:00", booked: true}
+- id: h_05
+  name: Rocío Lucena Barrios
+  phone: "+34 600 000 305"
+  skills: [plumbing]
+  zones: [arganzuela, tetuan]
+  weekly_slots:
+    - {weekday: tue, start: "16:00", end: "18:00"}
+    - {weekday: thu, start: "09:00", end: "11:00"}
+    - {weekday: sat, start: "10:00", end: "12:00"}
+- id: h_06
+  name: Mateo Cordero Vílchez
+  phone: "+34 600 000 306"
+  skills: [carpentry, locksmith]
+  zones: [chamberi, salamanca, retiro, arganzuela, tetuan]
+  weekly_slots:
+    - {weekday: wed, start: "10:00", end: "12:00"}
+    - {weekday: fri, start: "16:00", end: "18:00"}
+- id: h_07
+  name: Eva Salinas Roldán
+  phone: "+34 600 000 307"
+  skills: [heating, plumbing]
+  zones: [arganzuela, tetuan, retiro]
+  weekly_slots:
+    - {weekday: wed, start: "15:00", end: "17:00"}
+    - {weekday: sat, start: "09:00", end: "11:00", booked: true}
