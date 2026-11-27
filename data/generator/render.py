@@ -1,5 +1,6 @@
 """ResolvedContract -> HTML -> PDF (WeasyPrint). Same input gives byte-identical output."""
 
+import os
 from pathlib import Path
 
 import jinja2
@@ -44,6 +45,9 @@ def render_html(res: Resolution, ref: Reference) -> str:
 
 def render_pdf(res: Resolution, ref: Reference) -> tuple[bytes, ResolvedContract]:
     """Return the PDF bytes and the contract with each clause's page number filled in."""
+    # fontTools stamps "now" into each embedded font subset unless SOURCE_DATE_EPOCH is set,
+    # which made renders a second apart differ byte for byte.
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "0")
     import weasyprint  # imported lazily: needs system libraries (pango)
 
     document = weasyprint.HTML(string=render_html(res, ref)).render()

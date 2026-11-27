@@ -1,6 +1,7 @@
 """Generation is deterministic and the committed outputs match the seeds."""
 
 import os
+import time
 
 import pytest
 
@@ -65,6 +66,7 @@ def test_pdf_generation_is_byte_reproducible(resolutions, ref):
 
     for r in resolutions[:3]:
         first, contract = render_pdf(r, ref)
+        time.sleep(1.1)  # renders in different seconds: catches embedded timestamps
         second, _ = render_pdf(r, ref)
         assert first == second, r.contract.id
         assert _strip_pages(contract) == r.contract
