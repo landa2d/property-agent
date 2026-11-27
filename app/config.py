@@ -1,0 +1,31 @@
+"""Application settings, read from the environment.
+
+Model IDs live here and only here (CLAUDE.md, D8b). Every value can be overridden by an
+environment variable of the same name.
+"""
+
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str
+    agent_model: str
+    extraction_model: str
+    sim_model: str
+    judge_model: str
+
+
+def get_settings() -> Settings:
+    """Read settings from the environment on every call, so tests can override them."""
+    env = os.environ.get
+    return Settings(
+        database_url=env(
+            "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/property_agent"
+        ),
+        agent_model=env("AGENT_MODEL", "claude-sonnet-5-5"),
+        extraction_model=env("EXTRACTION_MODEL", "claude-opus-5-5"),
+        sim_model=env("SIM_MODEL", "claude-haiku-5-5"),
+        judge_model=env("JUDGE_MODEL", "claude-haiku-5-5"),
+    )

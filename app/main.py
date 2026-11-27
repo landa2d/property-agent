@@ -1,0 +1,20 @@
+"""FastAPI entry point."""
+
+import psycopg
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+
+from app.config import get_settings
+
+app = FastAPI(title="property-agent")
+
+
+@app.get("/health")
+def health() -> JSONResponse:
+    """Liveness: the app is up and can run a query on Postgres."""
+    try:
+        with psycopg.connect(get_settings().database_url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+    except psycopg.Error:
+        return JSONResponse({"status": "error", "db": "unreachable"}, status_code=503)
+    return JSONResponse({"status": "ok", "db": "ok"})
