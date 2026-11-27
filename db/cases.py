@@ -1,0 +1,25 @@
+"""Case state changes. The domain check gives a clear error; the DB trigger enforces it again
+and writes `case_transitions`."""
+
+import psycopg
+
+from domain.cases import Actor, CaseState, check_transition
+
+
+class CaseNotFound(Exception):
+    pass
+
+
+def transition_case(
+    conn: psycopg.Connection, case_id: int, to_state: CaseState, actor: Actor
+) -> CaseState:
+    """Move a case to `to_state`; returns the previous state. Runs in the caller's transaction."""
+    row = conn.execute("SELECT state FROM cases WHERE id = %s FOR UPDATE", (case_id,)).fetchone()
+    if row is None:  # also the answer when RLS hides another tenant's case
+        raise CaseNotFound(f"No case {case_id} for this tenant.")
+    from_state = CaseState(row[0])
+    check_transition(from_state, to_state, actor)
+    # Recorded by the trigger for non-agent roles; agent_app is always logged as 'agent'.
+    conn.execute("SELECT set_config('app.actor', %s, true)", (str(actor),))
+    conn.execute("UPDATE cases SET state = %s WHERE id = %s", (str(to_state), case_id))
+    return from_state

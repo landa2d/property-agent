@@ -23,6 +23,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D10 | One-command startup, CI, secrets hygiene | decided (B + two-tier CI) |
 | D11 | Seed pipeline details (Phase 1) | decided |
 | D12 | Contract and conversation language: Spanish | decided |
+| D13 | RLS scope, agent privileges and case-machine enforcement (Phase 2) | decided |
 
 ---
 
@@ -319,3 +320,27 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 - Quotes stay verbatim, so they are Spanish. The agent replies in the tenant's language (Spanish in all scenarios) and cites the Spanish quote.
 - Eval scenario tenant turns are written in Spanish (Phase 3). Ground-truth values are language-neutral (numbers, dates, enums), so extraction is still scored field by field.
 - The README shows one contract excerpt with an English gloss for readers who do not read Spanish.
+
+---
+
+## D13 — RLS scope, agent privileges and case-machine enforcement
+
+**Status:** decided (2026-11-27), implements D5, D6 and D10a in Phase 2
+
+**RLS scope.** SPEC §4.4 listed eight tables. Every table that holds tenant data now has RLS: also owners, tenants, properties, case_transitions, slot_offers, approvals, escalations, notifications and agent_events. A table left out would be readable by a buggy tool, which is exactly what D6 option C exists to prevent. Not tenant data, so no RLS: handymen, slots, repair_catalog, case_state_transitions.
+
+**Two scopes.**
+- *Contract-scoped* (every tenant on the contract): contract, clauses, terms, parties, property, cases and everything hanging off a case (transitions, offers, bookings, approvals). Co-tenants share the flat, so they see its repairs.
+- *Person-scoped* (only the tenant themself): conversations, messages, escalations, agent events. A co-tenant does not read their flatmate's chat. A tenant can see a co-tenant's case but cannot modify it (the `cases` write check requires `tenant_id = current tenant`).
+
+**Least privilege for `agent_app`.** Read-only on contract data and parties. No DELETE or TRUNCATE anywhere. Approvals: INSERT only, status must be `pending`, owner must be the contract's owner; the agent can never decide one. `agent_events` and `notifications`: INSERT only. `case_transitions`: read only (written by a trigger). Handymen without phone numbers.
+
+**Case machine enforced twice.** `domain/cases.py` holds the transition table with the actors allowed for each edge and gives the agent a readable error. Migration 0002 holds the same table (a test keeps them equal) and a trigger on `cases` that rejects any other transition for every role and logs every state change to `case_transitions`. The actor comes from the connection: `agent_app` is always `agent`, whatever it claims; other roles state theirs in `app.actor`. So "pending approval → confirmed" is impossible for the agent even if a tool skips the domain check. The matching `agent_events` `state_change` row is written by the agent loop (Phase 4).
+
+**Transitions added to the SPEC §5 diagram.** `slots_offered → slots_offered` (offer more slots) and `confirmed → slots_offered` (reschedule). `confirmed` is not final: it can still be cancelled or escalated. Final states: escalated, cancelled, closed_rejected.
+
+**Other guarantees in the schema.** `agent_events` and `case_transitions` reject UPDATE and DELETE for every role. Partial unique indexes allow one live booking per slot and per case, and one pending approval per case.
+
+**Identity binding.** `agent_app` logs in with its own password, taken from `AGENT_DATABASE_URL` (not from a migration). `tenant_transaction` refuses a non-agent connection and refuses to run inside an open transaction (it would become a savepoint and the tenant setting would outlive it); agent connections are autocommit. Known limit: any `agent_app` session can set `app.tenant_id` itself, so the binding relies on server code, never on the model (which writes no SQL). At scale: identity from a signed claim (e.g. Supabase JWT) instead of a settable variable — listed in at-scale.md.
+
+**Open for Phase 4.** The output guard must know other parties' identifiers to block them, which `agent_app` cannot read by design; it will use a separate read path.

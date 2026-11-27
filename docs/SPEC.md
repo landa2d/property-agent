@@ -103,7 +103,7 @@ parties, property, start_date, end_date, rent_eur, payment_day, deposit_eur, ext
 
 ### 4.4 Row Level Security (D6, D10a)
 - The app connects as role `agent_app` (no BYPASSRLS). Each request opens a transaction and runs `SET LOCAL app.tenant_id = '<id>'` from the server-side session, never from model output.
-- RLS policies on `contracts`, `contract_tenants`, `clauses`, `contract_terms`, `conversations`, `messages`, `cases`, `bookings`: a row is visible only if it belongs to a contract where `app.tenant_id` is a tenant.
+- RLS policies on `contracts`, `contract_tenants`, `clauses`, `contract_terms`, `conversations`, `messages`, `cases`, `bookings`: a row is visible only if it belongs to a contract where `app.tenant_id` is a tenant. Extended to every tenant-scoped table, with conversations person-scoped (D13).
 - Operator/owner endpoints and the seed loader use a separate role.
 
 ## 5. Case state machine (D5)
@@ -115,7 +115,7 @@ reported ──▶ payer_decided ──▶ slots_offered ──▶ pending_owner
                   └──▶ escalated     any non-final ──▶ cancelled / escalated
                                      slots_offered ──▶ confirmed (when no approval needed)
 ```
-Allowed transitions are a table in code; every transition writes `case_transitions` and an `agent_events` row.
+Allowed transitions are a table in code (`domain/cases.py`), mirrored in the DB where a trigger enforces it for every role and writes `case_transitions`; the agent loop writes the `agent_events` row. Also allowed: `slots_offered → slots_offered` (more slots) and `confirmed → slots_offered` (reschedule) (D13).
 
 **Approval rule:** approval is required when `payer = owner` and `estimated_cost_eur > properties.approval_threshold_eur`. The estimate comes from `repair_catalog`, never from the model or the tenant.
 

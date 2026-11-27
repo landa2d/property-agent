@@ -121,7 +121,7 @@ def seed(conn: psycopg.Connection, ref: Reference, contracts: list[ResolvedContr
 
 def main() -> None:
     contracts = load_contracts()
-    with psycopg.connect(get_settings().database_url) as conn:
+    with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
         seed(conn, load_reference(), contracts)
     print(f"seeded {len(contracts)} contracts")
 
