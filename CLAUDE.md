@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+Tenant-facing agent for rental property managers: answers from the tenant's own lease with clause citations, refuses and escalates by contract, and books repairs under rules and permissions. Read `docs/SPEC.md`, `docs/DECISIONS.md`, `docs/EVALS.md` and `docs/PHASES.md` before starting work.
+
+## Working rules
+- Work one phase at a time (`docs/PHASES.md`). Do not start the next phase until the current one meets its "Done when" and CI is green.
+- Anything outside SPEC §2 "In V1" goes to `docs/at-scale.md`, not into code. Ask before expanding scope.
+- A design change needs a new or superseding entry in `docs/DECISIONS.md` in the same commit.
+- Everything in the repo is in English: code, comments, docs, commits.
+
+## Stack
+Python 3.12 · uv · FastAPI · Jinja2 + HTMX · Pydantic v2 · psycopg 3 · Postgres (Docker Compose) · official `anthropic` Python SDK · WeasyPrint · pytest · ruff · gitleaks.
+Add a dependency only with a one-line reason in the PR description.
+
+## Commands
+```
+docker compose up        # start Postgres + app, run migrations, load seeds (localhost:8000)
+make test                # pytest (needs Postgres; no API key)
+make lint                # ruff check + ruff format --check
+make data                # regenerate seeds -> PDFs (deterministic)
+make eval                # LLM evals (needs ANTHROPIC_API_KEY; costs money)
+make eval-stub           # eval harness against the stub agent (free)
+```
+
+## Layout
+```
+app/          FastAPI app: api/, web/ (templates, static)
+agent/        loop.py, context.py, tools/, prompts/, output_guard.py
+domain/       Pydantic models, case state machine, payer rules
+db/           migrations/*.sql (plain SQL), seed loader
+data/         seeds/*.yaml, clause_library/, generator/, contracts/ (generated PDFs)
+extraction/   PDF -> schema, quote validator
+evals/        scenarios/, sims/, graders/, runner.py, results/
+tests/
+docs/         SPEC.md, DECISIONS.md, EVALS.md, PHASES.md, at-scale.md, demo/
+```
+
+## Non-negotiable rules (the point of this repo)
+1. **Identity never comes from the model.** Tools take no `tenant_id` or `contract_id`; they come from the server session. Each request runs in a transaction with `SET LOCAL app.tenant_id`, as role `agent_app`.
+2. **Code decides, the model explains.** Payer, cost estimate, approval requirement and allowed case transitions are computed in `domain/`. The model classifies the fault cause and writes the reply.
+3. **Preconditions live in tools.** Every action tool checks its preconditions and returns an explanatory error (`is_error: true`) when unmet. Each precondition has a unit test for the allowed and the refused path.
+4. **Every step is logged.** Every model call, tool call, tool error, state change and blocked output writes an `agent_events` row. `agent_events` is append-only.
+5. **Quotes are verbatim.** A stored quote must be an exact substring of its clause text; the validator rejects anything else.
+6. **No statutory gap-filling.** `not_stated` or `ambiguous` → escalate.
+7. **Output guard runs on every reply** before it is stored or shown.
+
+## Claude API usage
+- Model IDs only in `app/config.py` (env-overridable). Default agent model: `claude-sonnet-5-5`; extraction: `claude-opus-5-5`; simulated tenant and judge: `claude-haiku-5-5`.
+- Own tool-use loop on the Messages API; no Tool Runner, no Managed Agents (D8a).
+- Opus 5.5 and Sonnet 5.5 reject forced `tool_choice` (`any`/`tool`): use `auto` and `strict: true` on tool definitions. Use structured outputs (`output_config.format`) for extraction.
+- Keep the prompt prefix stable (tools → system → contract summary) so prompt caching works; nothing volatile (timestamps, IDs) before the last cache breakpoint.
+- API behaviour changes often: check the current Anthropic docs before using a parameter you have not used in this repo yet.
+
+## Evals
+- Scenarios in `evals/scenarios/*.yaml` and `evals/sims/*.yaml` follow the schema in `docs/EVALS.md`. Do not edit a scenario's expected outcome to make it pass; if a scenario is wrong, fix it in a separate commit that says why.
+- Every trap scenario keeps its control twin.
+- Results go to `evals/results/<date>_<model>_<sha>.json`; the README table is generated from the latest result, never hand-edited.
+
+## Data and secrets
+- Only synthetic data. Never commit real names, IDs, bank accounts, addresses, or real contracts.
+- The only secret is `ANTHROPIC_API_KEY` in `.env` (gitignored). `.env.example` has no values.
+
+## Git
+- Small commits, imperative subject (`Add RLS policies for tenant-scoped tables`), one concern per commit.
+- CI on every push: ruff, pytest (with Postgres service), seed/scenario schema validation, deterministic checks, gitleaks. LLM evals run only via manual workflow or `make eval`.

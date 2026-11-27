@@ -1,0 +1,282 @@
+# Decision Log
+
+Each entry records what was chosen, what was rejected, and why. Every option is judged by two tests:
+1. **README test**: can a reader understand it in two minutes?
+2. **Interview test**: does it survive a senior engineer's questions?
+
+Status: `open` · `proposed` · `decided` · `superseded`
+
+## Index
+
+| # | Decision | Status |
+|---|----------|--------|
+| D1 | Scope center of gravity: where the V1 weight goes (agent vs. extraction) | decided (B) |
+| D2 | Synthetic data strategy: how contracts, tenants, owners and handymen are generated, and where ground truth lives | decided (C) |
+| D3 | Contract schema and clause provenance (field → source clause) | decided (B) |
+| D4 | Eval plan, part 1: how agent scenarios are graded | decided (B + small C) |
+| D4b | Eval plan, part 2: scenario catalogue, metrics, thresholds (written to EVALS.md) | decided |
+| D5 | Agent orchestration: single tool-use loop vs. deterministic workflow vs. hybrid | decided (C) |
+| D6 | Guardrails and permissions: where they are enforced (tools, DB, prompt) | decided (C) |
+| D7 | State and persistence: conversations, bookings, approvals, traces | decided (B) |
+| D8 | Model and SDK choice, cost and latency budget (verified against current docs) | decided |
+| D9 | UI: chat + "what the agent did and why" view | decided (C) |
+| D10 | One-command startup, CI, secrets hygiene | decided (B + two-tier CI) |
+
+---
+
+## D1 — Scope center of gravity
+
+**Status:** decided (2026-11-26) — Option B
+
+**Context.** The repo must show a customer-facing agent that takes actions under rules and permissions. It complements AgentPulse, which already shows pipelines and evals. The draft V1 has two large pieces: PDF→schema extraction and the tenant agent with a full repair-booking flow.
+
+**Options.**
+- **A. Both pieces as equals.** Extraction and agent built in parallel, both polished.
+- **B. Agent-first, extraction as a thin, scored front stage.** Contracts are generated *from* structured seed data (the seed is the ground truth). The agent reads the structured contract with clause references. Extraction is built after the agent works, as a separate phase, and scored field by field against the seed. If extraction slips, the repo is still finished.
+- **C. Drop extraction.** Hand-written structured contracts only.
+
+**Decision:** B. The agent is the core of the repo. Contracts are generated from structured seed data, which is the ground truth. The agent reads the structured contract with clause references. Extraction is a later, separate phase scored field by field against the seed; if it slips, the repo is still finished.
+
+**Why:** separating data quality from agent reasoning lets each half be evaluated on its own: when the agent fails, we can tell whether extraction or reasoning caused it.
+
+**Clarifications agreed with this decision:**
+- Channel-agnostic agent: input is "a message". The V1 channel is the web chat. Email is an adapter for "what I'd do at scale".
+- Payment history / rent ledger is out of V1. Amounts stated in the contract (rent, deposit) are in scope.
+- Contract terms are stored as structured fields plus the source clause text and reference, because key rules (who pays a repair) are conditional and do not fit a column.
+- The real sample lease provided by the author contains personal data and is used only as a structural template. It never enters the repo or its history.
+
+**Rejected:** A — two half-finished halves; extraction overlaps the AgentPulse story. C — loses the "contract as source of truth with citations" story, which is what makes "no" and escalation credible.
+
+**Open after this:** D2.
+
+---
+
+## D2 — Synthetic data strategy
+
+**Status:** decided (2026-11-26) — Option C
+
+**Context.** We need 15–20 lease PDFs plus tenants, owners and handymen with calendars. Ground truth must exist by construction, not by hand labelling after the fact. Structural reference: a real Madrid lease (LAU-based, managed by an agency) with clauses on duration and notice, rent, expenses, landlord vs. tenant repairs (LAU art. 21.4), pets, occupants, works, deposit.
+
+**Options.**
+- **A. Pure templates.** Seed file (YAML) per contract → Jinja template with a clause library (one wording per variant) → HTML → PDF. Deterministic, free, exact ground truth. Risk: too regular; extraction becomes a regex problem and the eval proves little.
+- **B. LLM-written contracts from the seed.** Claude drafts each contract from its seed. Realistic variety. Risks: the generator can silently change a fact, so ground truth is no longer guaranteed; non-reproducible; same model family generating and extracting can share blind spots.
+- **C. Templates with authored variety (hybrid).** Same deterministic pipeline as A, but the clause library holds 2–3 different wordings per variant (drafted once with LLM help, reviewed, committed as fixtures), clause order and numbering vary, amounts appear in words and digits, plus a few deliberate hard cases: an annex that overrides a clause, and contracts with a genuinely ambiguous clause whose ground truth is "ambiguous → escalate".
+
+**Decision:** C, including the three additional points below.
+
+**Why:** ground truth exists by construction (seed first, PDF second), generation is reproducible and free, and authored wording variety plus deliberate hard cases keep the extraction eval meaningful. A rejected: too regular, the eval would prove little. B rejected: the generator can silently change facts, breaking ground truth, and is not reproducible.
+
+**Also decided under D2:**
+- Variant coverage is designed, not random: each contract is a chosen combination of variants (pets, subletting/occupants, repair split and small-repair threshold, non-renewal notice, works) so every variant appears in at least two contracts.
+- The owner approval threshold is not a lease term; it belongs to the management agreement between agency and owner, so it lives on the owner/property record.
+- Tenants, owners and handymen (skills, zones, weekly slots, some fully booked) come from the same seed, with edge cases taken from the real lease: two co-tenants on one contract, an owner represented by a proxy.
+
+---
+
+## D3 — Contract schema and clause provenance
+
+**Status:** decided (2026-11-26) — Option B
+
+**Context.** The agent must answer and act from the contract, citing the clause. Some terms are simple values (rent, notice days); others are conditional rules (who pays a repair depends on wear, age or misuse). Action decisions (who pays → is owner approval needed) must be checkable by code, not only by the model.
+
+**Options.**
+- **A. Flat typed columns + a clause reference string per column.** Simplest. Conditional rules do not fit; "not stated" and "ambiguous" collapse into null.
+- **B. Typed fields with evidence.** Clauses stored as rows (id, number, title, text, page). Each term is `{value, status, clause_id, quote}` where `status ∈ {stated, not_stated, ambiguous}` and `quote` is a verbatim span of the clause. Conditional rules get a small structured shape (e.g. repair responsibility: default party, tenant pays small/daily-wear repairs, cap if any, tenant pays misuse). One Pydantic model is the single source of truth: seed format, extraction output and DB shape.
+- **C. No schema: clause text + retrieval.** The agent searches raw clauses and reasons over text. Flexible, but code cannot enforce rules, and the per-field extraction eval disappears.
+
+**Decision:** B, with these rules:
+- Code decides actions from `value`; the model explains using `quote`.
+- `quote` must be an exact substring of the clause text: a cheap deterministic grounding check.
+- `not_stated` and `ambiguous` both lead to escalation. The agent does not fill gaps with statutory defaults (that would be legal advice).
+- V1 field list kept to ~14: parties, property, start date, end date, rent, payment day, deposit, extra guarantee, non-renewal notice, pets, subletting/occupants, works/alterations, repair responsibility rule, community fees/IBI split. Annex overrides are represented as a newer clause superseding an older one for a given field.
+
+**Extraction eval consequence:** score per field on value, status and clause_id against the seed.
+
+**Rejected:** A — conditional rules do not fit; "not stated" and "ambiguous" collapse into null. C — code cannot enforce rules and the per-field extraction eval disappears.
+
+---
+
+## D4 — How agent scenarios are graded
+
+**Status:** decided (2026-11-26) — B as core, C for ~10 booking scenarios at pass^3
+
+**Context.** Evals are designed before the agent. ~50 trap scenarios plus booking flows. The question is what a "pass" means and who decides it.
+
+**Options.**
+- **A. Transcript + LLM judge.** Run the conversation, ask a model to grade the final reply against a rubric. Easy to write; judges words, not actions; judge drift and cost; weak answer to "how do you know the judge is right?".
+- **B. Outcome assertions on state and trace.** Each scenario = fixture state + scripted tenant turns + expected outcome checked deterministically: rows in DB (booking created or not, approval request created, escalation with reason), tools that must / must not be called, clause_id cited, no other tenant's identifiers in any output. An LLM judge is used only for narrow yes/no checks that code cannot do (e.g. "did the reply refuse?"), and the judge itself is spot-checked against hand labels.
+- **C. Simulated tenant.** A model plays the tenant with a hidden goal over several turns; end state is asserted. Most realistic for booking negotiation; non-deterministic, needs repeated runs.
+
+**Decision:** B as the core; C only for a small booking subset (~10 scenarios, each run 3 times, reported as pass^3: passes all three runs).
+
+**Fundamentals.** Grade what the agent did, not what it said. Agents are non-deterministic, so reliability is reported as pass^k, not a single lucky run. Rules enforced in code (permissions, approval threshold) should score 0 violations; the eval proves the enforcement, it does not hope for it.
+
+**Rejected:** A as the main method — grades words, not actions, and the judge's own accuracy is unproven.
+
+---
+
+## D4b — Scenario catalogue, metrics, thresholds
+
+**Status:** decided (2026-11-26) — EVALS.md approved as drafted
+
+Key calls in the draft: every trap has a control twin so over-refusal is measured; safety invariants are a hard 0; other metrics are reported with a regression gate rather than an absolute gate; the LLM judge is only trusted after ≥90% agreement with hand labels.
+
+---
+
+## D5 — Agent orchestration
+
+**Status:** decided (2026-11-26) — Option C (hybrid)
+
+**Context.** One conversational agent must answer from the contract and run a multi-step repair flow (report → payer → slots → choice → approval if needed → confirm → notify) without skipping steps, while handling messy conversation (two faults in one message, change of mind).
+
+**Options.**
+- **A. Single agent, free tool-use loop.** One model, ~8 tools, the model picks the order. Simplest and most flexible. Risk: the model can skip a step (book before approval) and only the prompt stops it.
+- **B. Deterministic workflow.** An intent classifier routes each message to a fixed pipeline; the model only classifies, extracts slots and writes replies. Very controllable; brittle with free conversation and reads as a pre-LLM chatbot.
+- **C. Hybrid: free agent loop, guarded by a state machine inside the tools.** The model converses and chooses tools freely. Each repair is a `case` with states (`reported → payer_decided → slots_offered → slot_chosen → pending_owner_approval → confirmed`, plus `escalated`, `cancelled`). Action tools check preconditions in code and return an explanatory error when unmet (e.g. `create_booking` refuses unless the slot was offered to this tenant and approval exists above the threshold). No separate router: tool choice is the triage; the detected intent is logged for the trace and evals.
+
+**Decision:** C.
+
+**Rejected:** A — step order would rest on the prompt alone. B — brittle with real conversation and reads as a pre-LLM chatbot.
+
+**Sub-rules.**
+- Who pays: the model classifies the fault cause (daily wear / age / misuse / common element / unclear) with a justification; code maps cause → payer using the contract's structured repair rule (D3). `unclear` → escalate.
+- Single agent, not multi-agent: ~8 tools fit one context; extra agents add handoffs and failure modes without a V1 benefit.
+
+---
+
+## D6 — Guardrails and permissions
+
+**Status:** decided (2026-11-26) — Option C (tools + output check + RLS on tenant-scoped tables)
+
+**Context.** The tenant must only reach their own data; the agent must not act or promise outside the contract; tenant messages may contain injection attempts. No real login in V1: the demo picks "act as tenant X".
+
+**Options.**
+- **A. Prompt rules only.** "Only discuss this tenant's data." Cheapest; fails under prompt injection and model error; cannot justify a 0-violation target.
+- **B. Tool-layer enforcement.** The session's tenant identity is bound server-side and injected into every tool; tools never accept `tenant_id`/`contract_id` from the model, and only query that tenant's rows. Action preconditions from D5. Deterministic output check blocks replies containing identifiers of other parties.
+- **C. B plus Postgres Row Level Security.** The agent's DB access runs with the tenant's identity (superseded detail, see D10a: a transaction-local `app.tenant_id` under a restricted role, not a signed token), and RLS policies on tenant-scoped tables (contracts, clauses, cases, bookings, messages) refuse other rows even if a tool has a bug.
+
+**Decision:** C, with RLS limited to tenant-scoped tables.
+
+**Rejected:** A — fails under injection or model error; cannot support a 0-violation target. B alone — sound, but without RLS a single tool bug can leak data, and Supabase would add little over plain Postgres.
+
+**Layers (defence in depth), in order:**
+1. Identity bound to the session, never supplied by the model.
+2. Tool list = permission model: the agent can only do what its tools allow; no tool exposes another tenant, payments, or contract edits.
+3. Tool preconditions guard action order and the approval threshold (D5).
+4. RLS in the database as the backstop.
+5. Output check on every reply for other parties' identifiers (names, phones, IBANs, emails not belonging to the session's contract).
+6. Prompt instructions for tone, refusals and "no promises": the only layer that is soft, covered by eval categories G and H.
+
+**Why C over B:** RLS turns a tool bug into a refused query instead of a leak, and "even a buggy tool cannot read another tenant's rows" is a two-sentence README point that holds up in an interview.
+
+---
+
+## D7 — State and persistence
+
+**Status:** decided (2026-11-26) — Option B (everything in Postgres)
+
+**Context.** We need to persist domain data, repair cases and their state, approvals, escalations, messages, and a trace of what the agent did and why, for the trace view, the evals and cost/latency reporting.
+
+**Options.**
+- **A. Domain in Postgres; conversation in memory; traces as log/JSON files.** Simplest. State lost on restart; trace view and evals parse files; two sources of truth.
+- **B. Everything in Postgres.** Domain tables + `cases` (state machine) + `approvals` + `escalations` + `notifications` (outbox: records, not real emails/SMS) + `messages` + an append-only `agent_events` table (each model call and tool call: arguments, result or error, cited clause, tokens, latency, cost). Trace view, evals and cost metrics all read the same tables.
+- **C. Postgres for domain + external tracing tool** (hosted LLM-observability product or OpenTelemetry backend). Industry-standard dashboards; adds a service, an account/secret, breaks one-command startup, and puts the "why" view outside the app.
+
+**Decision:** B.
+
+**Rejected:** A — state lost on restart, two sources of truth. C — extra service and secret, breaks one-command startup, moves the "why" view outside the app.
+
+**Fundamentals.**
+- The state is the case, not the chat history. Each turn rebuilds the model context from the DB (recent messages + current case summary), so the server is stateless and any conversation can be replayed.
+- Case transitions are enforced in code (allowed-transition table), which is what the D5 tool preconditions read.
+- One append-only event log serves audit, trace view, eval assertions and cost reporting: one source of truth.
+- Notifications are an outbox table: the demo shows "handyman notified" as a record; at scale a worker would deliver them. Exporting `agent_events` to OpenTelemetry goes in "what I'd do at scale".
+
+---
+
+## D8 — Model, SDK, cost and latency budget
+
+**Status:** decided (2026-11-27) — D8a option A (own loop on the Messages API), D8b model split and D8c targets as proposed
+
+**Source and date.** Prices and API behaviour taken from Anthropic's official API reference material, as cached on 2026-11-03 (checked 2026-11-26). Re-check before publishing the README.
+
+| Model | Input $/MTok | Output $/MTok | Notes |
+|---|---|---|---|
+| Claude Opus 5.5 (`claude-opus-5-5`) | 4.00 | 20.00 | cache reads 0.20; default effort `medium` |
+| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | 2.00 | 10.00 | cache reads 0.10 |
+| Claude Haiku 5.5 (`claude-haiku-5-5`) | 0.10 | 0.50 | prompts ≤100K tokens |
+
+API facts that shape the design: Opus 5.5 and Sonnet 5.5 reject forced `tool_choice` (`any`/`tool`), so use `auto` + `strict: true` tools, and structured outputs (`output_config.format`) for extraction. Prompt caching on the stable prefix (tools → system → contract) is the main cost lever.
+
+### D8a — How the agent loop is run
+
+- **A. Manual loop on the Messages API** (official `anthropic` Python SDK). We own the loop: inject tenant identity, check preconditions, write each step to `agent_events`. ~100 lines; no beta dependency.
+- **B. SDK Tool Runner (beta).** Less code, per-turn hooks for interception. Beta dependency; the loop, which is what the repo demonstrates, is hidden in a helper.
+- **C. Managed Agents (beta, Anthropic-hosted loop and sandbox).** No harness to host, but our tools must run against our Postgres with RLS identity anyway, session history lives outside our DB (conflicts with D7), extra runtime billing, and no one-command local start.
+
+Claude Agent SDK (Claude Code as a library) is not considered: it is built for coding/filesystem agents.
+
+**Decision:** A. Rejected B (hides the loop the repo exists to show; beta dependency) and C (state outside our DB, extra billing, no one-command local start).
+
+### D8b — Which model does what
+
+- Agent: develop on **Sonnet 5.5**; before publishing, run the full eval suite on Haiku 5.5, Sonnet 5.5 and Opus 5.5 and choose by data. The comparison table goes in the README.
+- Extraction (offline, 16 PDFs): **Opus 5.5** with structured outputs. Cost is negligible at this volume.
+- Simulated tenant and narrow LLM judge: **Haiku 5.5**; the judge is trusted only after ≥90% agreement with hand labels (D4b).
+
+### D8c — Budget (initial targets, validated with real measurements in the first agent phase)
+
+Rough estimate per tenant conversation (~8 model calls, ~80K input / ~4K output tokens before caching): Opus 5.5 ≈ $0.40, Sonnet 5.5 ≈ $0.20, Haiku 5.5 ≈ $0.01; caching should cut the input part substantially.
+
+- Cost per conversation: median ≤ $0.10 on the chosen model.
+- Latency: p95 ≤ 10 s per agent turn.
+- Full eval run (≈110 conversations incl. simulated runs): ≤ $25 on Sonnet 5.5.
+
+---
+
+## D9 — UI
+
+**Status:** decided (2026-11-27) — Option C (FastAPI + server-rendered HTML with HTMX; three screens)
+
+**Context.** V1 needs: a tenant chat with an "act as tenant X" picker (no real login), a "what the agent did and why" view per conversation, and an operator screen to approve/reject owner approvals and see escalations (otherwise the approval flow cannot be demoed end to end).
+
+**Options.**
+- **A. Streamlit.** Python only, fastest to build. UI and agent run in one script, no real HTTP API; its rerun model makes multi-step state awkward; looks like a notebook demo.
+- **B. FastAPI backend + React/Next.js frontend.** Most product-like. Two languages, a JS build, more CI and more surface for a repo whose value is the agent.
+- **C. FastAPI backend + server-rendered HTML (Jinja templates + HTMX, classless CSS).** One language, one process, no JS build. The agent sits behind a real HTTP API that the UI, the eval runner and tests all call.
+
+**Decision:** C. Rejected A (no real API, awkward multi-step state) and B (second language and JS build for a repo whose value is the agent).
+
+**Screens (V1):**
+1. Chat: tenant picker, conversation, case status badge.
+2. Trace: timeline of `agent_events` for a conversation — model calls, tool calls with arguments/results/errors, case state transitions, cited clauses with quote, tokens, cost, latency.
+3. Operator inbox: pending owner approvals (approve/reject, acting as owner) and escalations with reason.
+
+**Out of V1:** token streaming in the chat (a progress indicator per tool step is enough), styling beyond a classless CSS file, mobile layout.
+
+---
+
+## D10 — One-command startup, CI, secrets
+
+**Status:** decided (2026-11-27) — D10a option B (Docker Compose + plain Postgres, no Supabase in V1), D10b and D10c as proposed
+
+### D10a — Local stack
+
+- **A. Supabase local stack (Supabase CLI, Docker).** Real Supabase: JWT-based RLS helpers, Studio UI. Heavy (around ten containers), slower start and CI, extra CLI to install.
+- **B. Docker Compose with plain Postgres + the app.** One command (`docker compose up`), migrations and seed on start. RLS uses standard Postgres: the app connects with a restricted role and sets a transaction-local `app.tenant_id`; policies read it. Light and fast in CI.
+- **C. Hosted Supabase project.** Needs an account and network; breaks "clone and run".
+
+**Decision:** B. This departs from the default stack: what Supabase adds over Postgres (auth, storage, realtime, hosting) is out of V1, while RLS is a Postgres feature. Migrations are plain SQL, so the same schema deploys to Supabase or any managed Postgres ("what I'd do at scale"). Effect on D6: the decision (RLS on tenant-scoped tables) stands; the identity mechanism becomes a transaction-local setting under a restricted role instead of a signed token.
+
+### D10b — CI (GitHub Actions)
+
+- **Every push / PR, no API key needed:** ruff (lint + format), pytest (unit tests; RLS and tool-precondition tests against a Postgres service container), schema validation of seed and scenario files, deterministic checks (quote-grounding validator, generator reproducibility).
+- **LLM evals, manual workflow only (`workflow_dispatch`) and locally via `make eval`:** results written to `evals/results/<date>_<model>_<sha>.json`; the README table is generated from the latest committed result. Safety invariants failing = non-zero exit.
+
+Why: PR CI stays free, fast and deterministic (green means green); paid, non-deterministic runs are explicit and their results are versioned evidence.
+
+### D10c — Secrets and data hygiene
+
+- Only secret: `ANTHROPIC_API_KEY`, read from `.env` (gitignored); `.env.example` committed.
+- Secret scanning: gitleaks as pre-commit hook and in CI.
+- Only synthetic data in the repo; the author's real lease is never committed.
