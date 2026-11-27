@@ -10,4 +10,5 @@ Authored clause wordings the generator renders into contracts (D2 option C).
 - `[[field]]...[[/field]]` marks the verbatim quote that supports a field. A marker must stay
   inside one paragraph. Markers are removed from the rendered text.
 - Context: `owner`, `tenants`, `prop`, `signed`, `annex_signed`, `t` (the seed terms).
-  Filters: `words`, `eur`, `eur_words`, `ordinal`, `date_long`, `date_us`, `date_num`, `names`.
+  Filters: `words`, `eur`, `eur_words`, `date_long`, `date_num`, `date_words`, `names`.
+- Wordings are in Spanish (D12): the parties are always "PARTE ARRENDADORA" and "PARTE ARRENDATARIA".

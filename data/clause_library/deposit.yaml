@@ -3,26 +3,26 @@ variants:
   only:
     wordings:
       a:
-        title: Deposit
+        title: Fianza
         text: |
-          [[deposit_eur]]On signing this contract the TENANT delivers to the LANDLORD the sum of {{ t.deposit_eur|eur_words }} ({{ t.deposit_eur|eur }}), equal to one month's rent, as the legal deposit[[/deposit_eur]], which the LANDLORD shall lodge with the competent regional body.
+          [[deposit_eur]]En el momento de la firma, la PARTE ARRENDATARIA entrega a la PARTE ARRENDADORA la cantidad de {{ t.deposit_eur|eur_words }} ({{ t.deposit_eur|eur }}), equivalente a una mensualidad de renta, en concepto de fianza legal[[/deposit_eur]], que la PARTE ARRENDADORA depositará en el organismo autonómico competente.
 
-          The deposit shall be returned at the end of the lease after checking the condition of the Property, less any amounts owed by the TENANT.
+          La fianza se devolverá a la finalización del arrendamiento, previa comprobación del estado de la Vivienda, descontando las cantidades que en su caso adeude la PARTE ARRENDATARIA.
       b:
-        title: Security Deposit
+        title: Fianza
         text: |
-          [[deposit_eur]]The Tenant pays a security deposit of {{ t.deposit_eur|eur }}[[/deposit_eur]]. This deposit does not cover rent and may not be applied by the Tenant to the last month of rent.
+          [[deposit_eur]]La PARTE ARRENDATARIA entrega una fianza de {{ t.deposit_eur|eur }}[[/deposit_eur]]. La fianza no servirá para cubrir rentas y la PARTE ARRENDATARIA no podrá aplicarla al pago de la última mensualidad.
   with_guarantee:
     wordings:
       a:
-        title: Deposit and Additional Guarantee
+        title: Fianza y garantía adicional
         text: |
-          [[deposit_eur]]The TENANT hands over {{ t.deposit_eur|eur_words }} ({{ t.deposit_eur|eur }}) as the legal deposit[[/deposit_eur]].
+          [[deposit_eur]]La PARTE ARRENDATARIA entrega {{ t.deposit_eur|eur_words }} ({{ t.deposit_eur|eur }}) en concepto de fianza legal[[/deposit_eur]].
 
-          [[extra_guarantee_eur]]In addition, as a guarantee of the fulfilment of the TENANT's obligations, the TENANT delivers {{ t.extra_guarantee_eur|eur_words }} ({{ t.extra_guarantee_eur|eur }}) as an additional guarantee[[/extra_guarantee_eur]], which shall be returned together with the legal deposit when the lease ends, after deduction of any sums owed.
+          [[extra_guarantee_eur]]Además, en garantía del cumplimiento de sus obligaciones, la PARTE ARRENDATARIA entrega {{ t.extra_guarantee_eur|eur_words }} ({{ t.extra_guarantee_eur|eur }}) como garantía adicional[[/extra_guarantee_eur]], que se devolverá junto con la fianza legal a la finalización del arrendamiento, una vez descontadas las cantidades que se adeuden.
       b:
-        title: Guarantees
+        title: Garantías
         text: |
-          The Tenant provides the following guarantees: (i) [[deposit_eur]]a legal deposit of {{ t.deposit_eur|eur }}[[/deposit_eur]]; and (ii) [[extra_guarantee_eur]]an additional cash guarantee of {{ t.extra_guarantee_eur|eur }}[[/extra_guarantee_eur]].
+          La PARTE ARRENDATARIA presta las siguientes garantías: (i) [[deposit_eur]]una fianza legal de {{ t.deposit_eur|eur }}[[/deposit_eur]]; y (ii) [[extra_guarantee_eur]]una garantía adicional en metálico de {{ t.extra_guarantee_eur|eur }}[[/extra_guarantee_eur]].
 
-          Neither amount earns interest. Both shall be returned at the end of the lease, less any amounts due under this contract.
+          Ninguna de las dos cantidades devengará intereses. Ambas se devolverán al término del arrendamiento, descontadas las cantidades que se deban conforme a este contrato.

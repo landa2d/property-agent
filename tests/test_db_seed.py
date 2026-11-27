@@ -55,4 +55,4 @@ def test_annex_supersedes_original_clause(seeded):
         "SELECT t.value, c.number, c.supersedes_clause_id FROM contract_terms t "
         "JOIN clauses c ON c.id = t.clause_id WHERE t.contract_id = 'c_08' AND t.field = 'rent_eur'"
     ).fetchone()
-    assert row == (1500, "Annex 1", "c_08_02")
+    assert row == (1500, "Anexo 1", "c_08_02")

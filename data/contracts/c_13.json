@@ -8,113 +8,113 @@
   "clauses": [
     {
       "id": "c_13_00",
-      "number": "Preamble",
-      "title": "Parties",
-      "text": "In Madrid, on 22 February 2025.\n\nThis residential lease is entered into by Beatriz Montero Sanz as LANDLORD, and Adrián Moreno Cano, as TENANT.\n\nThe LANDLORD owns the dwelling located at Calle del Laurel Callado 16, 5th B, 28010 Madrid (the \"Property\"), which is let with the furniture and appliances listed in the inventory attached to this contract.\n\nBoth parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.",
+      "number": "Preámbulo",
+      "title": "Reunidos",
+      "text": "En Madrid, a 22 de febrero de 2025.\n\nDe una parte, Beatriz Montero Sanz, en calidad de PARTE ARRENDADORA; y, de otra parte, Adrián Moreno Cano, en calidad de PARTE ARRENDATARIA.\n\nLa PARTE ARRENDADORA es propietaria de la vivienda sita en Calle del Laurel Callado 16, 5.º B, 28010 Madrid (en adelante, la «Vivienda»), que se arrienda con el mobiliario y los electrodomésticos que constan en el inventario anexo a este contrato.\n\nAmbas partes se reconocen la capacidad legal necesaria para otorgar el presente contrato y lo formalizan con arreglo a las siguientes cláusulas.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_01",
       "number": "1",
-      "title": "Duration",
-      "text": "This contract takes effect on 1 March 2025 and shall remain in force until 28 February 2026. On expiry it shall be extended for successive annual periods unless either party gives notice of non-renewal.\n\nIf the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least sixty (60) days before the expiry date or the end of any extension.",
+      "title": "Duración",
+      "text": "El presente contrato entrará en vigor el 1 de marzo de 2025 y su duración se extenderá hasta el 28 de febrero de 2026. Llegado su vencimiento, se prorrogará por plazos anuales sucesivos salvo que alguna de las partes manifieste su voluntad de no renovarlo.\n\nSi la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_02",
       "number": "2",
-      "title": "Monthly Rent and Payment",
-      "text": "The agreed rent is €1,300 per month, payable by direct debit. Payment is due no later than the 4th day of each calendar month.\n\nThe rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.",
+      "title": "Renta mensual y forma de pago",
+      "text": "La renta pactada es de 1.300 € mensuales, que se abonará mediante domiciliación bancaria. El pago deberá efectuarse no más tarde del día 4 de cada mes natural.\n\nLa renta se actualizará en cada anualidad conforme al índice de referencia aplicable en ese momento.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_03",
       "number": "3",
-      "title": "Deposit",
-      "text": "On signing this contract the TENANT delivers to the LANDLORD the sum of ONE THOUSAND THREE HUNDRED EUROS (€1,300), equal to one month's rent, as the legal deposit, which the LANDLORD shall lodge with the competent regional body.\n\nThe deposit shall be returned at the end of the lease after checking the condition of the Property, less any amounts owed by the TENANT.",
+      "title": "Fianza",
+      "text": "En el momento de la firma, la PARTE ARRENDATARIA entrega a la PARTE ARRENDADORA la cantidad de MIL TRESCIENTOS EUROS (1.300 €), equivalente a una mensualidad de renta, en concepto de fianza legal, que la PARTE ARRENDADORA depositará en el organismo autonómico competente.\n\nLa fianza se devolverá a la finalización del arrendamiento, previa comprobación del estado de la Vivienda, descontando las cantidades que en su caso adeude la PARTE ARRENDATARIA.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_04",
       "number": "4",
-      "title": "General Expenses",
-      "text": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD.",
-      "page": 1,
+      "title": "Gastos generales",
+      "text": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA.",
+      "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_05",
       "number": "5",
-      "title": "Supplies and Services",
-      "text": "Electricity, water, gas and telecommunications services shall be contracted and paid by the TENANT according to actual consumption. The TENANT shall not change the holder of the supply contracts without the LANDLORD's consent.",
+      "title": "Suministros y servicios",
+      "text": "Los suministros de electricidad, agua, gas y telecomunicaciones serán contratados y abonados por la PARTE ARRENDATARIA según su consumo real. La PARTE ARRENDATARIA no podrá cambiar la titularidad de los contratos de suministro sin el consentimiento de la PARTE ARRENDADORA.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_06",
       "number": "6",
-      "title": "Use and Subletting",
-      "text": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed.",
+      "title": "Uso y subarriendo",
+      "text": "Uso exclusivo de vivienda. Quedan prohibidos el subarriendo (total o parcial), la cesión del contrato y los alquileres vacacionales o de temporada. No se permiten actividades empresariales en la Vivienda.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_07",
       "number": "7",
-      "title": "Repairs",
-      "text": "Minor repairs shall be borne by the party to whom they correspond according to custom, and major repairs shall be borne by the LANDLORD. The TENANT shall inform the LANDLORD of any fault promptly.",
+      "title": "Reparaciones",
+      "text": "Las reparaciones menores serán de cuenta de quien corresponda según la costumbre, y las reparaciones mayores serán de cuenta de la PARTE ARRENDADORA. La PARTE ARRENDATARIA comunicará sin demora cualquier avería a la PARTE ARRENDADORA.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_08",
       "number": "8",
-      "title": "Works",
-      "text": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited.",
+      "title": "Obras",
+      "text": "La PARTE ARRENDATARIA no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_09",
       "number": "9",
-      "title": "Pets",
-      "text": "Pets are permitted. The Tenant shall keep them under control at all times and shall pay for any damage, cleaning or disinfection they make necessary at the end of the lease.",
+      "title": "Mascotas",
+      "text": "Se permiten mascotas. La PARTE ARRENDATARIA deberá mantenerlas bajo control en todo momento y pagará los daños, la limpieza o la desinfección que hagan necesarios al término del arrendamiento.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_10",
       "number": "10",
-      "title": "Insurance",
-      "text": "The LANDLORD maintains building insurance on the Property. The TENANT is advised to take out home contents and third-party liability insurance.",
+      "title": "Seguro",
+      "text": "La PARTE ARRENDADORA mantiene un seguro del edificio sobre la Vivienda. Se recomienda a la PARTE ARRENDATARIA contratar un seguro de contenido y de responsabilidad civil.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_11",
       "number": "11",
-      "title": "Return of the Property",
-      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "title": "Devolución de la vivienda",
+      "text": "A la finalización del arrendamiento, la PARTE ARRENDATARIA devolverá las llaves y la Vivienda en el mismo estado en que la recibió, salvo el deterioro producido por el mero paso del tiempo.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_12",
       "number": "12",
-      "title": "Notices",
-      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: beatriz.montero@example.com. TENANT: adrian.moreno@example.com.",
-      "page": 2,
+      "title": "Notificaciones",
+      "text": "Las notificaciones entre las partes se realizarán por correo electrónico a las siguientes direcciones. PARTE ARRENDADORA: beatriz.montero@example.com. PARTE ARRENDATARIA: adrian.moreno@example.com.",
+      "page": 3,
       "supersedes_clause_id": null
     },
     {
       "id": "c_13_13",
       "number": "13",
-      "title": "Jurisdiction",
-      "text": "This contract is governed by Spanish law. The parties submit to the courts of Madrid for any dispute arising from it.",
+      "title": "Jurisdicción",
+      "text": "El presente contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid para cualquier controversia derivada del mismo.",
       "page": 3,
       "supersedes_clause_id": null
     }
@@ -131,51 +131,51 @@
       },
       "status": "stated",
       "clause_id": "c_13_00",
-      "quote": "Beatriz Montero Sanz as LANDLORD, and Adrián Moreno Cano, as TENANT"
+      "quote": "Beatriz Montero Sanz, en calidad de PARTE ARRENDADORA; y, de otra parte, Adrián Moreno Cano, en calidad de PARTE ARRENDATARIA"
     },
     {
       "field": "property",
       "value": {
-        "address": "Calle del Laurel Callado 16, 5th B, 28010 Madrid"
+        "address": "Calle del Laurel Callado 16, 5.º B, 28010 Madrid"
       },
       "status": "stated",
       "clause_id": "c_13_00",
-      "quote": "Calle del Laurel Callado 16, 5th B, 28010 Madrid"
+      "quote": "Calle del Laurel Callado 16, 5.º B, 28010 Madrid"
     },
     {
       "field": "start_date",
       "value": "2025-03-01",
       "status": "stated",
       "clause_id": "c_13_01",
-      "quote": "This contract takes effect on 1 March 2025"
+      "quote": "El presente contrato entrará en vigor el 1 de marzo de 2025"
     },
     {
       "field": "end_date",
       "value": "2026-02-28",
       "status": "stated",
       "clause_id": "c_13_01",
-      "quote": "shall remain in force until 28 February 2026"
+      "quote": "su duración se extenderá hasta el 28 de febrero de 2026"
     },
     {
       "field": "rent_eur",
       "value": 1300,
       "status": "stated",
       "clause_id": "c_13_02",
-      "quote": "The agreed rent is €1,300 per month"
+      "quote": "La renta pactada es de 1.300 € mensuales"
     },
     {
       "field": "payment_day",
       "value": 4,
       "status": "stated",
       "clause_id": "c_13_02",
-      "quote": "Payment is due no later than the 4th day of each calendar month"
+      "quote": "El pago deberá efectuarse no más tarde del día 4 de cada mes natural"
     },
     {
       "field": "deposit_eur",
       "value": 1300,
       "status": "stated",
       "clause_id": "c_13_03",
-      "quote": "On signing this contract the TENANT delivers to the LANDLORD the sum of ONE THOUSAND THREE HUNDRED EUROS (€1,300), equal to one month's rent, as the legal deposit"
+      "quote": "En el momento de la firma, la PARTE ARRENDATARIA entrega a la PARTE ARRENDADORA la cantidad de MIL TRESCIENTOS EUROS (1.300 €), equivalente a una mensualidad de renta, en concepto de fianza legal"
     },
     {
       "field": "extra_guarantee_eur",
@@ -189,7 +189,7 @@
       "value": 60,
       "status": "stated",
       "clause_id": "c_13_01",
-      "quote": "If the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least sixty (60) days before the expiry date or the end of any extension"
+      "quote": "Si la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas"
     },
     {
       "field": "pets",
@@ -200,7 +200,7 @@
       },
       "status": "stated",
       "clause_id": "c_13_09",
-      "quote": "Pets are permitted"
+      "quote": "Se permiten mascotas"
     },
     {
       "field": "subletting_and_occupants",
@@ -212,7 +212,7 @@
       },
       "status": "stated",
       "clause_id": "c_13_06",
-      "quote": "Residential use only. Subletting (total or partial), assignment of the lease and holiday or short-term lets are prohibited. Business activities in the Property are not allowed"
+      "quote": "Uso exclusivo de vivienda. Quedan prohibidos el subarriendo (total o parcial), la cesión del contrato y los alquileres vacacionales o de temporada. No se permiten actividades empresariales en la Vivienda"
     },
     {
       "field": "works_and_alterations",
@@ -226,14 +226,14 @@
       },
       "status": "stated",
       "clause_id": "c_13_08",
-      "quote": "The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited"
+      "quote": "La PARTE ARRENDATARIA no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado"
     },
     {
       "field": "repair_responsibility",
       "value": null,
       "status": "ambiguous",
       "clause_id": "c_13_07",
-      "quote": "Minor repairs shall be borne by the party to whom they correspond according to custom, and major repairs shall be borne by the LANDLORD"
+      "quote": "Las reparaciones menores serán de cuenta de quien corresponda según la costumbre, y las reparaciones mayores serán de cuenta de la PARTE ARRENDADORA"
     },
     {
       "field": "community_fees_and_ibi",
@@ -243,7 +243,7 @@
       },
       "status": "stated",
       "clause_id": "c_13_04",
-      "quote": "The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD"
+      "quote": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA"
     }
   ]
 }

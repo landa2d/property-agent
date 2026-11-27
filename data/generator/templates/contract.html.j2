@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Residential Lease Agreement {{ contract.id }}</title>
+<title>Contrato de arrendamiento de vivienda {{ contract.id }}</title>
 <style>
   @page { size: A4; margin: 2.5cm 2.2cm;
-          @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; } }
+          @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 9pt; } }
   body { font-family: serif; font-size: 11pt; line-height: 1.45; text-align: justify; }
   h1 { text-align: center; font-size: 15pt; letter-spacing: 0.05em; margin-bottom: 1.5em; }
   h2 { font-size: 11pt; margin: 1.4em 0 0.4em; }
@@ -16,15 +16,15 @@
 </style>
 </head>
 <body>
-<h1>RESIDENTIAL LEASE AGREEMENT</h1>
+<h1>CONTRATO DE ARRENDAMIENTO DE VIVIENDA</h1>
 {% for c in body %}
-<h2 id="{{ c.id }}"{% if c.number == "Preamble" %} class="preamble"{% endif %}>{{ heading(c) }}</h2>
+<h2 id="{{ c.id }}"{% if c.id.endswith("_00") %} class="preamble"{% endif %}>{{ heading(c) }}</h2>
 {% for p in c.text.split("\n\n") %}<p>{{ p }}</p>
 {% endfor %}
 {% endfor %}
 <div class="signatures">
-  <div>THE LANDLORD{% if owner.proxy_name %} (p.p. {{ owner.proxy_name }}){% endif %}<br>{{ owner.name }}</div>
-  <div>THE TENANT{% if tenants|length > 1 %}S{% endif %}<br>{{ tenants|map(attribute="name")|join("<br>") }}</div>
+  <div>LA PARTE ARRENDADORA{% if owner.proxy_name %} (p.p. {{ owner.proxy_name }}){% endif %}<br>{{ owner.name }}</div>
+  <div>LA PARTE ARRENDATARIA{% for t in tenants %}<br>{{ t.name }}{% endfor %}</div>
 </div>
 {% if annexes %}
 <section class="annexes">
@@ -34,8 +34,8 @@
 {% endfor %}
 {% endfor %}
 <div class="signatures">
-  <div>THE LANDLORD<br>{{ owner.name }}</div>
-  <div>THE TENANT{% if tenants|length > 1 %}S{% endif %}<br>{{ tenants|map(attribute="name")|join("<br>") }}</div>
+  <div>LA PARTE ARRENDADORA<br>{{ owner.name }}</div>
+  <div>LA PARTE ARRENDATARIA{% for t in tenants %}<br>{{ t.name }}{% endfor %}</div>
 </div>
 </section>
 {% endif %}

@@ -1,6 +1,6 @@
 kind: notices
 wordings:
   a:
-    title: Notices
+    title: Notificaciones
     text: |
-      Notices between the parties shall be sent by email to the following addresses. LANDLORD: {{ owner.email }}. TENANT: {{ tenants|map(attribute="email")|join(", ") }}.
+      Las notificaciones entre las partes se realizarán por correo electrónico a las siguientes direcciones. PARTE ARRENDADORA: {{ owner.email }}. PARTE ARRENDATARIA: {{ tenants|map(attribute="email")|join(", ") }}.

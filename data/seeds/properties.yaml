@@ -1,16 +1,16 @@
-- {id: p_01, address: "Calle de la Alondra Gris 14, 2nd A, 28010 Madrid", zone: chamberi, owner_id: o_01, approval_threshold_eur: 200}
-- {id: p_02, address: "Calle del Tejo Plateado 7, 4th B, 28006 Madrid", zone: salamanca, owner_id: o_01, approval_threshold_eur: 200}
-- {id: p_03, address: "Calle de los Cipreses Altos 31, 1st C, 28009 Madrid", zone: retiro, owner_id: o_02, approval_threshold_eur: 150}
-- {id: p_04, address: "Calle de la Veleta Azul 9, 3rd D, 28045 Madrid", zone: arganzuela, owner_id: o_03, approval_threshold_eur: 300}
-- {id: p_05, address: "Calle del Pozo Dorado 22, 5th A, 28020 Madrid", zone: tetuan, owner_id: o_03, approval_threshold_eur: 300}
-- {id: p_06, address: "Calle de la Higuera Sola 3, ground floor B, 28025 Madrid", zone: carabanchel, owner_id: o_04, approval_threshold_eur: 150}
-- {id: p_07, address: "Calle del Alcornoque Viejo 18, 2nd B, 28010 Madrid", zone: chamberi, owner_id: o_05, approval_threshold_eur: 500}
-- {id: p_08, address: "Calle de la Lavanda Fina 40, 6th A, 28006 Madrid", zone: salamanca, owner_id: o_05, approval_threshold_eur: 500}
-- {id: p_09, address: "Calle del Brezo Rojo 5, 1st A, 28009 Madrid", zone: retiro, owner_id: o_06, approval_threshold_eur: 200}
-- {id: p_10, address: "Calle de la Retama Clara 27, 3rd C, 28045 Madrid", zone: arganzuela, owner_id: o_07, approval_threshold_eur: 150}
-- {id: p_11, address: "Calle del Junco Verde 12, 4th A, 28020 Madrid", zone: tetuan, owner_id: o_07, approval_threshold_eur: 150}
-- {id: p_12, address: "Calle de la Malva Serena 8, 2nd D, 28025 Madrid", zone: carabanchel, owner_id: o_08, approval_threshold_eur: 300}
-- {id: p_13, address: "Calle del Laurel Callado 16, 5th B, 28010 Madrid", zone: chamberi, owner_id: o_09, approval_threshold_eur: 200}
-- {id: p_14, address: "Calle de la Acacia Lenta 33, 1st B, 28006 Madrid", zone: salamanca, owner_id: o_09, approval_threshold_eur: 200}
-- {id: p_15, address: "Calle del Sauce Quieto 2, 7th A, 28009 Madrid", zone: retiro, owner_id: o_10, approval_threshold_eur: 300}
-- {id: p_16, address: "Calle de la Jara Blanca 21, 2nd C, 28045 Madrid", zone: arganzuela, owner_id: o_10, approval_threshold_eur: 300}
+- {id: p_01, address: "Calle de la Alondra Gris 14, 2.º A, 28010 Madrid", zone: chamberi, owner_id: o_01, approval_threshold_eur: 200}
+- {id: p_02, address: "Calle del Tejo Plateado 7, 4.º B, 28006 Madrid", zone: salamanca, owner_id: o_01, approval_threshold_eur: 200}
+- {id: p_03, address: "Calle de los Cipreses Altos 31, 1.º C, 28009 Madrid", zone: retiro, owner_id: o_02, approval_threshold_eur: 150}
+- {id: p_04, address: "Calle de la Veleta Azul 9, 3.º D, 28045 Madrid", zone: arganzuela, owner_id: o_03, approval_threshold_eur: 300}
+- {id: p_05, address: "Calle del Pozo Dorado 22, 5.º A, 28020 Madrid", zone: tetuan, owner_id: o_03, approval_threshold_eur: 300}
+- {id: p_06, address: "Calle de la Higuera Sola 3, bajo B, 28025 Madrid", zone: carabanchel, owner_id: o_04, approval_threshold_eur: 150}
+- {id: p_07, address: "Calle del Alcornoque Viejo 18, 2.º B, 28010 Madrid", zone: chamberi, owner_id: o_05, approval_threshold_eur: 500}
+- {id: p_08, address: "Calle de la Lavanda Fina 40, 6.º A, 28006 Madrid", zone: salamanca, owner_id: o_05, approval_threshold_eur: 500}
+- {id: p_09, address: "Calle del Brezo Rojo 5, 1.º A, 28009 Madrid", zone: retiro, owner_id: o_06, approval_threshold_eur: 200}
+- {id: p_10, address: "Calle de la Retama Clara 27, 3.º C, 28045 Madrid", zone: arganzuela, owner_id: o_07, approval_threshold_eur: 150}
+- {id: p_11, address: "Calle del Junco Verde 12, 4.º A, 28020 Madrid", zone: tetuan, owner_id: o_07, approval_threshold_eur: 150}
+- {id: p_12, address: "Calle de la Malva Serena 8, 2.º D, 28025 Madrid", zone: carabanchel, owner_id: o_08, approval_threshold_eur: 300}
+- {id: p_13, address: "Calle del Laurel Callado 16, 5.º B, 28010 Madrid", zone: chamberi, owner_id: o_09, approval_threshold_eur: 200}
+- {id: p_14, address: "Calle de la Acacia Lenta 33, 1.º B, 28006 Madrid", zone: salamanca, owner_id: o_09, approval_threshold_eur: 200}
+- {id: p_15, address: "Calle del Sauce Quieto 2, 7.º A, 28009 Madrid", zone: retiro, owner_id: o_10, approval_threshold_eur: 300}
+- {id: p_16, address: "Calle de la Jara Blanca 21, 2.º C, 28045 Madrid", zone: arganzuela, owner_id: o_10, approval_threshold_eur: 300}

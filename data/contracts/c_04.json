@@ -8,106 +8,106 @@
   "clauses": [
     {
       "id": "c_04_00",
-      "number": "Preamble",
-      "title": "Parties and Property",
-      "text": "AGREEMENT dated January 8, 2026, Madrid.\n\nTHE PARTIES. On one side, Elena Castaño Ruiz (acting through Andrés Molina Peral, attorney-in-fact), hereinafter \"the Landlord\"; on the other side, Nuria Campos Velasco, hereinafter \"the Tenant\".\n\nTHE PROPERTY. The Landlord lets to the Tenant the flat at Calle de la Veleta Azul 9, 3rd D, 28045 Madrid, to be used as the Tenant's permanent home, under the following terms.",
+      "number": "Preámbulo",
+      "title": "Partes y vivienda",
+      "text": "CONTRATO otorgado en Madrid el 08/01/2026.\n\nLAS PARTES. De un lado, Elena Castaño Ruiz (que actúa por medio de su apoderado, Andrés Molina Peral), en adelante la «PARTE ARRENDADORA»; de otro, Nuria Campos Velasco, en adelante la «PARTE ARRENDATARIA».\n\nLA VIVIENDA. La PARTE ARRENDADORA cede en arrendamiento a la PARTE ARRENDATARIA el piso situado en Calle de la Veleta Azul 9, 3.º D, 28045 Madrid, para que constituya su vivienda habitual, en los términos siguientes.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_01",
       "number": "1",
-      "title": "Duration",
-      "text": "This contract takes effect on 15 January 2026 and shall remain in force until 14 January 2027. On expiry it shall be extended for successive annual periods unless either party gives notice of non-renewal.\n\nIf the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least sixty (60) days before the expiry date or the end of any extension.",
+      "title": "Duración",
+      "text": "El presente contrato entrará en vigor el 15 de enero de 2026 y su duración se extenderá hasta el 14 de enero de 2027. Llegado su vencimiento, se prorrogará por plazos anuales sucesivos salvo que alguna de las partes manifieste su voluntad de no renovarlo.\n\nSi la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_02",
       "number": "2",
-      "title": "Monthly Rent and Payment",
-      "text": "The agreed rent is €980 per month, payable by direct debit. Payment is due no later than the 5th day of each calendar month.\n\nThe rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.",
+      "title": "Renta mensual y forma de pago",
+      "text": "La renta pactada es de 980 € mensuales, que se abonará mediante domiciliación bancaria. El pago deberá efectuarse no más tarde del día 5 de cada mes natural.\n\nLa renta se actualizará en cada anualidad conforme al índice de referencia aplicable en ese momento.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_03",
       "number": "3",
-      "title": "Guarantees",
-      "text": "The Tenant provides the following guarantees: (i) a legal deposit of €980; and (ii) an additional cash guarantee of €1,960.\n\nNeither amount earns interest. Both shall be returned at the end of the lease, less any amounts due under this contract.",
+      "title": "Garantías",
+      "text": "La PARTE ARRENDATARIA presta las siguientes garantías: (i) una fianza legal de 980 €; y (ii) una garantía adicional en metálico de 1.960 €.\n\nNinguna de las dos cantidades devengará intereses. Ambas se devolverán al término del arrendamiento, descontadas las cantidades que se deban conforme a este contrato.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_04",
       "number": "4",
-      "title": "Animals",
-      "text": "No pets of any kind are allowed in the Property.",
+      "title": "Animales",
+      "text": "No se admiten mascotas de ningún tipo en la Vivienda.",
       "page": 1,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_05",
       "number": "5",
-      "title": "Occupancy and Subletting",
-      "text": "Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: 3 persons.",
-      "page": 1,
+      "title": "Ocupación y subarriendo",
+      "text": "El subarriendo parcial requiere la autorización previa y por escrito de la PARTE ARRENDADORA. La Vivienda debe destinarse a hogar; no se permiten los alquileres de corta duración o vacacionales ni el uso empresarial. Ocupación máxima: 3 personas.",
+      "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_06",
       "number": "6",
-      "title": "Alterations",
-      "text": "Minor decoration, such as hanging pictures or shelves using small holes in plaster walls, is allowed without asking the Landlord. The Tenant may not drill tiles in the kitchen or bathrooms, nor install air-conditioning equipment. All other works need the Landlord's prior written consent.",
+      "title": "Modificaciones",
+      "text": "Se permite, sin consultar a la PARTE ARRENDADORA, la decoración menor, como colgar cuadros o baldas mediante pequeños orificios en paredes de yeso. La PARTE ARRENDATARIA no podrá taladrar los azulejos de la cocina o de los baños ni instalar equipos de aire acondicionado. Cualquier otra obra necesitará el consentimiento previo y por escrito de la PARTE ARRENDADORA.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_07",
       "number": "7",
-      "title": "Repairs",
-      "text": "Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners.\n\nThe Tenant must report any fault to the Landlord as soon as it appears and allow access to the Property for repairs.",
+      "title": "Reparaciones",
+      "text": "Las reparaciones necesarias para conservar la Vivienda corren por cuenta de la PARTE ARRENDADORA. Las pequeñas reparaciones derivadas del uso diario (por ejemplo, cambiar zapatas de grifos, bombillas, enchufes o cintas de persiana) corren por cuenta de la PARTE ARRENDATARIA. Los daños causados por uso indebido o negligencia de la PARTE ARRENDATARIA se repararán a su costa. Las averías que afecten a zonas comunes del edificio las gestionará la PARTE ARRENDADORA con la comunidad de propietarios.\n\nLa PARTE ARRENDATARIA deberá comunicar a la PARTE ARRENDADORA cualquier avería en cuanto se produzca y permitir el acceso a la Vivienda para su reparación.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_08",
       "number": "8",
-      "title": "Utilities",
-      "text": "The Tenant pays the utility bills (electricity, water, gas and internet) from the start date. Meters will be read on the day the keys are handed over.",
+      "title": "Suministros",
+      "text": "La PARTE ARRENDATARIA pagará las facturas de los suministros (electricidad, agua, gas e internet) desde la fecha de inicio. Los contadores se leerán el día de la entrega de llaves.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_09",
       "number": "9",
-      "title": "Expenses and Taxes",
-      "text": "Both the community of owners fees and the Property Tax (IBI) corresponding to the Property shall be borne by the TENANT, who shall pay them to the LANDLORD together with the monthly rent upon presentation of the corresponding receipts.",
+      "title": "Gastos y tributos",
+      "text": "Tanto los gastos de comunidad de propietarios como el Impuesto sobre Bienes Inmuebles (IBI) correspondientes a la Vivienda serán de cuenta de la PARTE ARRENDATARIA, que los abonará a la PARTE ARRENDADORA junto con la renta mensual, previa presentación de los recibos correspondientes.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_10",
       "number": "10",
-      "title": "Return of the Property",
-      "text": "At the end of the lease the TENANT shall return the keys and the Property in the same condition in which it was received, except for the deterioration caused by the mere passage of time.",
+      "title": "Devolución de la vivienda",
+      "text": "A la finalización del arrendamiento, la PARTE ARRENDATARIA devolverá las llaves y la Vivienda en el mismo estado en que la recibió, salvo el deterioro producido por el mero paso del tiempo.",
       "page": 2,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_11",
       "number": "11",
-      "title": "Notices",
-      "text": "Notices between the parties shall be sent by email to the following addresses. LANDLORD: elena.castano@example.com. TENANT: nuria.campos@example.com.",
-      "page": 2,
+      "title": "Notificaciones",
+      "text": "Las notificaciones entre las partes se realizarán por correo electrónico a las siguientes direcciones. PARTE ARRENDADORA: elena.castano@example.com. PARTE ARRENDATARIA: nuria.campos@example.com.",
+      "page": 3,
       "supersedes_clause_id": null
     },
     {
       "id": "c_04_12",
       "number": "12",
-      "title": "Applicable Law",
-      "text": "This lease is subject to the Urban Leases Act (Law 29/1994) and, additionally, to the Civil Code. Disputes shall be resolved by the courts of the place where the Property is located.",
-      "page": 2,
+      "title": "Legislación aplicable",
+      "text": "El presente arrendamiento se rige por la Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos y, supletoriamente, por el Código Civil. Las controversias se resolverán ante los juzgados del lugar en que radique la Vivienda.",
+      "page": 3,
       "supersedes_clause_id": null
     }
   ],
@@ -123,65 +123,65 @@
       },
       "status": "stated",
       "clause_id": "c_04_00",
-      "quote": "On one side, Elena Castaño Ruiz (acting through Andrés Molina Peral, attorney-in-fact), hereinafter \"the Landlord\"; on the other side, Nuria Campos Velasco, hereinafter \"the Tenant\""
+      "quote": "De un lado, Elena Castaño Ruiz (que actúa por medio de su apoderado, Andrés Molina Peral), en adelante la «PARTE ARRENDADORA»; de otro, Nuria Campos Velasco, en adelante la «PARTE ARRENDATARIA»"
     },
     {
       "field": "property",
       "value": {
-        "address": "Calle de la Veleta Azul 9, 3rd D, 28045 Madrid"
+        "address": "Calle de la Veleta Azul 9, 3.º D, 28045 Madrid"
       },
       "status": "stated",
       "clause_id": "c_04_00",
-      "quote": "Calle de la Veleta Azul 9, 3rd D, 28045 Madrid"
+      "quote": "Calle de la Veleta Azul 9, 3.º D, 28045 Madrid"
     },
     {
       "field": "start_date",
       "value": "2026-01-15",
       "status": "stated",
       "clause_id": "c_04_01",
-      "quote": "This contract takes effect on 15 January 2026"
+      "quote": "El presente contrato entrará en vigor el 15 de enero de 2026"
     },
     {
       "field": "end_date",
       "value": "2027-01-14",
       "status": "stated",
       "clause_id": "c_04_01",
-      "quote": "shall remain in force until 14 January 2027"
+      "quote": "su duración se extenderá hasta el 14 de enero de 2027"
     },
     {
       "field": "rent_eur",
       "value": 980,
       "status": "stated",
       "clause_id": "c_04_02",
-      "quote": "The agreed rent is €980 per month"
+      "quote": "La renta pactada es de 980 € mensuales"
     },
     {
       "field": "payment_day",
       "value": 5,
       "status": "stated",
       "clause_id": "c_04_02",
-      "quote": "Payment is due no later than the 5th day of each calendar month"
+      "quote": "El pago deberá efectuarse no más tarde del día 5 de cada mes natural"
     },
     {
       "field": "deposit_eur",
       "value": 980,
       "status": "stated",
       "clause_id": "c_04_03",
-      "quote": "a legal deposit of €980"
+      "quote": "una fianza legal de 980 €"
     },
     {
       "field": "extra_guarantee_eur",
       "value": 1960,
       "status": "stated",
       "clause_id": "c_04_03",
-      "quote": "an additional cash guarantee of €1,960"
+      "quote": "una garantía adicional en metálico de 1.960 €"
     },
     {
       "field": "non_renewal_notice_days",
       "value": 60,
       "status": "stated",
       "clause_id": "c_04_01",
-      "quote": "If the TENANT does not wish to renew, the TENANT shall notify the LANDLORD in writing at least sixty (60) days before the expiry date or the end of any extension"
+      "quote": "Si la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas"
     },
     {
       "field": "pets",
@@ -192,7 +192,7 @@
       },
       "status": "stated",
       "clause_id": "c_04_04",
-      "quote": "No pets of any kind are allowed in the Property"
+      "quote": "No se admiten mascotas de ningún tipo en la Vivienda"
     },
     {
       "field": "subletting_and_occupants",
@@ -204,7 +204,7 @@
       },
       "status": "stated",
       "clause_id": "c_04_05",
-      "quote": "Partial subletting requires the Landlord's prior written approval. The Property must be used as a home; short-term or holiday rentals and business use are not permitted. Maximum occupancy: 3 persons"
+      "quote": "El subarriendo parcial requiere la autorización previa y por escrito de la PARTE ARRENDADORA. La Vivienda debe destinarse a hogar; no se permiten los alquileres de corta duración o vacacionales ni el uso empresarial. Ocupación máxima: 3 personas"
     },
     {
       "field": "works_and_alterations",
@@ -222,7 +222,7 @@
       },
       "status": "stated",
       "clause_id": "c_04_06",
-      "quote": "Minor decoration, such as hanging pictures or shelves using small holes in plaster walls, is allowed without asking the Landlord. The Tenant may not drill tiles in the kitchen or bathrooms, nor install air-conditioning equipment. All other works need the Landlord's prior written consent"
+      "quote": "Se permite, sin consultar a la PARTE ARRENDADORA, la decoración menor, como colgar cuadros o baldas mediante pequeños orificios en paredes de yeso. La PARTE ARRENDATARIA no podrá taladrar los azulejos de la cocina o de los baños ni instalar equipos de aire acondicionado. Cualquier otra obra necesitará el consentimiento previo y por escrito de la PARTE ARRENDADORA"
     },
     {
       "field": "repair_responsibility",
@@ -235,7 +235,7 @@
       },
       "status": "stated",
       "clause_id": "c_04_07",
-      "quote": "Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners"
+      "quote": "Las reparaciones necesarias para conservar la Vivienda corren por cuenta de la PARTE ARRENDADORA. Las pequeñas reparaciones derivadas del uso diario (por ejemplo, cambiar zapatas de grifos, bombillas, enchufes o cintas de persiana) corren por cuenta de la PARTE ARRENDATARIA. Los daños causados por uso indebido o negligencia de la PARTE ARRENDATARIA se repararán a su costa. Las averías que afecten a zonas comunes del edificio las gestionará la PARTE ARRENDADORA con la comunidad de propietarios"
     },
     {
       "field": "community_fees_and_ibi",
@@ -245,7 +245,7 @@
       },
       "status": "stated",
       "clause_id": "c_04_09",
-      "quote": "Both the community of owners fees and the Property Tax (IBI) corresponding to the Property shall be borne by the TENANT"
+      "quote": "Tanto los gastos de comunidad de propietarios como el Impuesto sobre Bienes Inmuebles (IBI) correspondientes a la Vivienda serán de cuenta de la PARTE ARRENDATARIA"
     }
   ]
 }

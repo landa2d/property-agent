@@ -2,20 +2,20 @@ kind: parties
 preamble: true
 wordings:
   a:
-    title: Parties
+    title: Reunidos
     text: |
-      In Madrid, on {{ signed|date_long }}.
+      En Madrid, a {{ signed|date_long }}.
 
-      This residential lease is entered into by [[parties]]{{ owner.name }}{% if owner.proxy_name %}, represented by {{ owner.proxy_name }} under a power of attorney,{% endif %} as LANDLORD, and {{ tenants|names }}, as TENANT{% if tenants|length > 1 %}S, jointly and severally liable{% endif %}[[/parties]].
+      De una parte, [[parties]]{{ owner.name }}{% if owner.proxy_name %}, quien interviene por medio de su apoderado, {{ owner.proxy_name }}, en virtud de poder notarial{% endif %}, en calidad de PARTE ARRENDADORA; y, de otra parte, {{ tenants|names }}, en calidad de PARTE ARRENDATARIA{% if tenants|length > 1 %}, con carácter solidario{% endif %}[[/parties]].
 
-      The LANDLORD owns the dwelling located at [[property]]{{ prop.address }}[[/property]] (the "Property"), which is let with the furniture and appliances listed in the inventory attached to this contract.
+      La PARTE ARRENDADORA es propietaria de la vivienda sita en [[property]]{{ prop.address }}[[/property]] (en adelante, la «Vivienda»), que se arrienda con el mobiliario y los electrodomésticos que constan en el inventario anexo a este contrato.
 
-      Both parties acknowledge each other's legal capacity to enter into this contract and agree to the following clauses.
+      Ambas partes se reconocen la capacidad legal necesaria para otorgar el presente contrato y lo formalizan con arreglo a las siguientes cláusulas.
   b:
-    title: Parties and Property
+    title: Partes y vivienda
     text: |
-      AGREEMENT dated {{ signed|date_us }}, Madrid.
+      CONTRATO otorgado en Madrid el {{ signed|date_num }}.
 
-      THE PARTIES. [[parties]]On one side, {{ owner.name }}{% if owner.proxy_name %} (acting through {{ owner.proxy_name }}, attorney-in-fact){% endif %}, hereinafter "the Landlord"; on the other side, {{ tenants|names }}, hereinafter {% if tenants|length > 1 %}jointly "the Tenant", each of them jointly and severally bound{% else %}"the Tenant"{% endif %}[[/parties]].
+      LAS PARTES. [[parties]]De un lado, {{ owner.name }}{% if owner.proxy_name %} (que actúa por medio de su apoderado, {{ owner.proxy_name }}){% endif %}, en adelante la «PARTE ARRENDADORA»; de otro, {{ tenants|names }}, en adelante la «PARTE ARRENDATARIA»{% if tenants|length > 1 %}, que se obligan solidariamente{% endif %}[[/parties]].
 
-      THE PROPERTY. The Landlord lets to the Tenant the flat at [[property]]{{ prop.address }}[[/property]], to be used as the Tenant's permanent home, under the following terms.
+      LA VIVIENDA. La PARTE ARRENDADORA cede en arrendamiento a la PARTE ARRENDATARIA el piso situado en [[property]]{{ prop.address }}[[/property]], para que constituya su vivienda habitual, en los términos siguientes.

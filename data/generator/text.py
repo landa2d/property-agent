@@ -1,95 +1,63 @@
-"""Deterministic text helpers used as Jinja filters by the clause library."""
+"""Deterministic Spanish text helpers used as Jinja filters by the clause library (D12)."""
 
 import datetime as dt
 
-_ONES = [
-    "zero",
-    "one",
-    "two",
-    "three",
-    "four",
-    "five",
-    "six",
-    "seven",
-    "eight",
-    "nine",
-    "ten",
-    "eleven",
-    "twelve",
-    "thirteen",
-    "fourteen",
-    "fifteen",
-    "sixteen",
-    "seventeen",
-    "eighteen",
-    "nineteen",
-]
-_TENS = ["_", "_", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+_UNITS = [
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+    "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete",
+    "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés",
+    "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve",
+]  # fmt: skip
+_TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"]
+_HUNDREDS = [
+    "", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos",
+    "seiscientos", "setecientos", "ochocientos", "novecientos",
+]  # fmt: skip
 _ORDINAL_WORDS = [
-    "First",
-    "Second",
-    "Third",
-    "Fourth",
-    "Fifth",
-    "Sixth",
-    "Seventh",
-    "Eighth",
-    "Ninth",
-    "Tenth",
-    "Eleventh",
-    "Twelfth",
-    "Thirteenth",
-    "Fourteenth",
-    "Fifteenth",
-    "Sixteenth",
-    "Seventeenth",
-    "Eighteenth",
-    "Nineteenth",
-    "Twentieth",
-]
+    "PRIMERA", "SEGUNDA", "TERCERA", "CUARTA", "QUINTA", "SEXTA", "SÉPTIMA", "OCTAVA",
+    "NOVENA", "DÉCIMA", "UNDÉCIMA", "DUODÉCIMA", "DECIMOTERCERA", "DECIMOCUARTA",
+    "DECIMOQUINTA", "DECIMOSEXTA", "DECIMOSÉPTIMA", "DECIMOCTAVA", "DECIMONOVENA", "VIGÉSIMA",
+]  # fmt: skip
 _MONTHS = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-]
+    "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre",
+]  # fmt: skip
+
+
+def _apocope(w: str) -> str:
+    """'uno' -> 'un' before a noun or 'mil': veintiún euros, treinta y un mil."""
+    if w.endswith("veintiuno"):
+        return w[: -len("veintiuno")] + "veintiún"
+    if w.endswith("uno"):
+        return w[:-3] + "un"
+    return w
 
 
 def words(n: int) -> str:
-    """0 <= n < 1,000,000 in English words: 1150 -> 'one thousand one hundred fifty'."""
+    """0 <= n < 1,000,000 in Spanish words: 1150 -> 'mil ciento cincuenta'."""
     if not 0 <= n < 1_000_000:
         raise ValueError(f"out of range: {n}")
-    if n < 20:
-        return _ONES[n]
+    if n < 30:
+        return _UNITS[n]
     if n < 100:
         tens, rest = divmod(n, 10)
-        return _TENS[tens] + (f"-{_ONES[rest]}" if rest else "")
+        return _TENS[tens] + (f" y {_UNITS[rest]}" if rest else "")
     if n < 1000:
+        if n == 100:
+            return "cien"
         hundreds, rest = divmod(n, 100)
-        return f"{_ONES[hundreds]} hundred" + (f" {words(rest)}" if rest else "")
+        return _HUNDREDS[hundreds] + (f" {words(rest)}" if rest else "")
     thousands, rest = divmod(n, 1000)
-    return f"{words(thousands)} thousand" + (f" {words(rest)}" if rest else "")
+    head = "mil" if thousands == 1 else f"{_apocope(words(thousands))} mil"
+    return head + (f" {words(rest)}" if rest else "")
 
 
 def eur(n: int) -> str:
-    return f"€{n:,}"
+    return f"{n:,}".replace(",", ".") + " €"
 
 
 def eur_words(n: int) -> str:
-    return f"{words(n)} euros".upper()
-
-
-def ordinal(n: int) -> str:
-    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suffix}"
+    return f"{_apocope(words(n))} euros".upper()
 
 
 def ordinal_word(n: int) -> str:
@@ -106,29 +74,29 @@ def roman(n: int) -> str:
 
 
 def date_long(d: dt.date) -> str:
-    return f"{d.day} {_MONTHS[d.month - 1]} {d.year}"
-
-
-def date_us(d: dt.date) -> str:
-    return f"{_MONTHS[d.month - 1]} {d.day}, {d.year}"
+    return f"{d.day} de {_MONTHS[d.month - 1]} de {d.year}"
 
 
 def date_num(d: dt.date) -> str:
     return f"{d.day:02d}/{d.month:02d}/{d.year}"
 
 
+def date_words(d: dt.date) -> str:
+    """Notarial style: 'uno de noviembre de dos mil veinticuatro'."""
+    return f"{words(d.day)} de {_MONTHS[d.month - 1]} de {words(d.year)}"
+
+
 def names(people: list) -> str:
     items = [p.name for p in people]
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " y " + items[-1]
 
 
 FILTERS = {
     "words": words,
     "eur": eur,
     "eur_words": eur_words,
-    "ordinal": ordinal,
     "date_long": date_long,
-    "date_us": date_us,
     "date_num": date_num,
+    "date_words": date_words,
     "names": names,
 }

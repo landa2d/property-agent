@@ -4,50 +4,50 @@ variants:
     value: {policy: prohibited, max_pets: null, species: null}
     wordings:
       a:
-        title: Pets
+        title: Animales domésticos
         text: |
-          [[pets]]The TENANT may not keep any animal in the Property, whether domestic or otherwise, not even temporarily[[/pets]]. Breach of this clause shall be grounds for termination of the contract.
+          [[pets]]La PARTE ARRENDATARIA no podrá tener en la Vivienda ningún animal, doméstico o de otro tipo, ni siquiera de forma temporal[[/pets]]. El incumplimiento de esta cláusula será causa de resolución del contrato.
       b:
-        title: Animals
+        title: Animales
         text: |
-          [[pets]]No pets of any kind are allowed in the Property[[/pets]].
+          [[pets]]No se admiten mascotas de ningún tipo en la Vivienda[[/pets]].
       c:
-        title: Animals and Pets
+        title: Animales y mascotas
         text: |
-          [[pets]]Keeping animals of any species in the dwelling is expressly prohibited[[/pets]], with the sole exception of assistance dogs as provided by law.
+          [[pets]]Queda expresamente prohibida la tenencia de animales de cualquier especie en la Vivienda[[/pets]], con la única excepción de los perros de asistencia previstos por la ley.
   allowed:
     value: {policy: allowed, species: null}
     wordings:
       a:
-        title: Pets
+        title: Mascotas
         text: |
-          [[pets]]The TENANT may keep domestic pets in the Property, up to a maximum of {{ t.pets.max_pets|words }} ({{ t.pets.max_pets }}) animals[[/pets]], provided they do not disturb the neighbours. The TENANT shall be liable for any damage they cause to the Property.
+          [[pets]]La PARTE ARRENDATARIA podrá tener animales de compañía en la Vivienda, hasta un máximo de {% if t.pets.max_pets == 1 %}un (1) animal{% else %}{{ t.pets.max_pets|words }} ({{ t.pets.max_pets }}) animales{% endif %}[[/pets]], siempre que no causen molestias a los vecinos. La PARTE ARRENDATARIA responderá de los daños que causen en la Vivienda.
       b:
-        title: Pets
+        title: Mascotas
         text: |
-          [[pets]]Pets are permitted[[/pets]]. The Tenant shall keep them under control at all times and shall pay for any damage, cleaning or disinfection they make necessary at the end of the lease.
+          [[pets]]Se permiten mascotas[[/pets]]. La PARTE ARRENDATARIA deberá mantenerlas bajo control en todo momento y pagará los daños, la limpieza o la desinfección que hagan necesarios al término del arrendamiento.
   consent:
     value: {policy: owner_written_consent, max_pets: null, species: null}
     wordings:
       a:
-        title: Animals
+        title: Animales
         text: |
-          [[pets]]The TENANT may not keep animals in the Property without the prior written consent of the LANDLORD[[/pets]].
+          [[pets]]La PARTE ARRENDATARIA no podrá tener animales en la Vivienda sin el consentimiento previo y por escrito de la PARTE ARRENDADORA[[/pets]].
       b:
-        title: Pets
+        title: Mascotas
         text: |
-          [[pets]]Pets require the Landlord's express authorisation in writing before they are brought into the Property[[/pets]]. The Landlord may make such authorisation subject to an increase of the guarantees.
+          [[pets]]Las mascotas requieren la autorización expresa y por escrito de la PARTE ARRENDADORA antes de entrar en la Vivienda[[/pets]]. La PARTE ARRENDADORA podrá condicionar dicha autorización a un aumento de las garantías.
   ambiguous:
     status: ambiguous
     wordings:
       a:
-        title: Animals
+        title: Animales
         text: |
-          [[pets]]Small domestic animals are tolerated, provided they do not cause nuisance[[/pets]].
+          [[pets]]Se toleran animales domésticos de pequeño tamaño, siempre que no causen molestias[[/pets]].
   one_cat:
     value: {policy: allowed, max_pets: 1, species: [cat]}
     wordings:
       a:
-        title: Pets
+        title: Mascotas
         text: |
-          By agreement dated {{ annex_signed|date_long }}, the parties amend the pets clause of the contract as follows: [[pets]]the TENANT is authorised to keep one (1) cat in the Property. No other animal is permitted[[/pets]].
+          Por acuerdo de fecha {{ annex_signed|date_long }}, las partes modifican la cláusula de animales del contrato en los siguientes términos: [[pets]]se autoriza a la PARTE ARRENDATARIA a tener un (1) gato en la Vivienda. No se permite ningún otro animal[[/pets]].

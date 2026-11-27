@@ -105,9 +105,7 @@ def render_text(template: str, ctx: dict) -> tuple[str, dict[str, str]]:
 
 
 def number_label(style: str, n: int) -> str:
-    return {"arabic": str(n), "clause": str(n), "roman": roman(n)}.get(
-        style, ordinal_word(n).upper()
-    )
+    return {"arabic": str(n), "clause": str(n), "roman": roman(n)}.get(style, ordinal_word(n))
 
 
 def _json(value):
@@ -142,7 +140,7 @@ def resolve(seed: ContractSeed, ref: Reference, lib: dict[str, Wording]) -> Reso
         if w.kind in kind_to_clause:
             raise ValueError(f"{cid}: two clauses of kind {w.kind!r}")
         if w.preamble:
-            clause_id, number = f"{cid}_00", "Preamble"
+            clause_id, number = f"{cid}_00", "Preámbulo"
         else:
             numbered += 1
             clause_id, number = f"{cid}_{numbered:02d}", number_label(seed.numbering, numbered)
@@ -164,7 +162,7 @@ def resolve(seed: ContractSeed, ref: Reference, lib: dict[str, Wording]) -> Reso
         clauses.append(
             Clause(
                 id=clause_id,
-                number=f"Annex {i}",
+                number=f"Anexo {i}",
                 title=w.title,
                 text=text,
                 supersedes_clause_id=kind_to_clause[w.kind],

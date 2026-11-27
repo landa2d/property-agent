@@ -1,26 +1,26 @@
 kind: rent
 wordings:
   a:
-    title: Rent
+    title: Renta
     text: |
-      [[rent_eur]]The TENANT shall pay the LANDLORD a monthly rent of {{ t.rent_eur|eur_words }} ({{ t.rent_eur|eur }})[[/rent_eur]].
+      [[rent_eur]]La PARTE ARRENDATARIA abonará a la PARTE ARRENDADORA una renta mensual de {{ t.rent_eur|eur_words }} ({{ t.rent_eur|eur }})[[/rent_eur]].
 
-      [[payment_day]]Rent shall be paid in advance within the first {{ t.payment_day|words }} ({{ t.payment_day }}) days of each month[[/payment_day]], by bank transfer to the account designated by the LANDLORD.
+      [[payment_day]]La renta se pagará por meses anticipados dentro de los {{ t.payment_day|words }} ({{ t.payment_day }}) primeros días de cada mes[[/payment_day]], mediante transferencia bancaria a la cuenta que designe la PARTE ARRENDADORA.
   b:
-    title: Monthly Rent and Payment
+    title: Renta mensual y forma de pago
     text: |
-      [[rent_eur]]The agreed rent is {{ t.rent_eur|eur }} per month[[/rent_eur]], payable by direct debit. [[payment_day]]Payment is due no later than the {{ t.payment_day|ordinal }} day of each calendar month[[/payment_day]].
+      [[rent_eur]]La renta pactada es de {{ t.rent_eur|eur }} mensuales[[/rent_eur]], que se abonará mediante domiciliación bancaria. [[payment_day]]El pago deberá efectuarse no más tarde del día {{ t.payment_day }} de cada mes natural[[/payment_day]].
 
-      The rent shall be updated on each anniversary of the contract according to the reference index applicable at that time.
+      La renta se actualizará en cada anualidad conforme al índice de referencia aplicable en ese momento.
   c:
-    title: Price
+    title: Precio
     text: |
-      The parties set the rent at [[rent_eur]]{{ t.rent_eur|eur_words|lower }} per month ({{ t.rent_eur|eur }}/month)[[/rent_eur]]. Payments are monthly and in advance.
+      Las partes fijan la renta en [[rent_eur]]{{ t.rent_eur|eur_words|lower }} mensuales ({{ t.rent_eur|eur }}/mes)[[/rent_eur]]. Los pagos serán mensuales y por anticipado.
 
-      [[payment_day]]Each monthly payment must reach the LANDLORD's account on or before day {{ t.payment_day }} of the month to which it relates[[/payment_day]]. Late payment entitles the LANDLORD to claim the amounts owed together with any bank charges incurred.
+      [[payment_day]]Cada mensualidad deberá ingresarse en la cuenta de la PARTE ARRENDADORA como máximo el día {{ t.payment_day }} del mes al que corresponda[[/payment_day]]. El retraso en el pago facultará a la PARTE ARRENDADORA para reclamar las cantidades adeudadas junto con los gastos bancarios ocasionados.
   annex1:
-    title: Rent Update
+    title: Actualización de la renta
     text: |
-      By mutual agreement dated {{ annex_signed|date_long }}, the parties amend the rent clause of the contract: [[rent_eur]]with effect from that date the monthly rent shall be {{ t.rent_eur|eur_words }} ({{ t.rent_eur|eur }})[[/rent_eur]].
+      Por acuerdo de fecha {{ annex_signed|date_long }}, las partes modifican la cláusula de renta del contrato: [[rent_eur]]con efectos desde dicha fecha, la renta mensual será de {{ t.rent_eur|eur_words }} ({{ t.rent_eur|eur }})[[/rent_eur]].
 
-      All other terms of the rent clause, including the payment date, remain unchanged.
+      Los demás términos de la cláusula de renta, incluida la fecha de pago, permanecen sin cambios.

@@ -4,28 +4,28 @@ variants:
     value: {minor_works_without_consent: false, allowed_without_consent: [], expressly_prohibited: [air_conditioning], other_works: owner_written_consent}
     wordings:
       a:
-        title: Works
+        title: Obras
         text: |
-          [[works_and_alterations]]The TENANT may not carry out any works or alterations in the Property, including drilling walls or tiled surfaces, without the prior written consent of the LANDLORD. The installation of air-conditioning units is expressly prohibited[[/works_and_alterations]].
+          [[works_and_alterations]]La PARTE ARRENDATARIA no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado[[/works_and_alterations]].
       b:
-        title: Works and Alterations
+        title: Obras y modificaciones
         text: |
-          [[works_and_alterations]]No works, however minor, may be done in the Property without the Landlord's written permission. Air-conditioning units may not be installed under any circumstances[[/works_and_alterations]].
+          [[works_and_alterations]]No podrá realizarse en la Vivienda obra alguna, por pequeña que sea, sin la autorización escrita de la PARTE ARRENDADORA. No podrán instalarse aparatos de aire acondicionado en ningún caso[[/works_and_alterations]].
   minor_allowed:
     value: {minor_works_without_consent: true, allowed_without_consent: [hanging_pictures, small_holes_in_plaster], expressly_prohibited: [drilling_tiles, air_conditioning], other_works: owner_written_consent}
     wordings:
       a:
-        title: Works
+        title: Obras
         text: |
-          [[works_and_alterations]]The TENANT may, without consent, hang pictures and make small holes in plastered walls, which shall be filled in at the end of the lease. Drilling tiled surfaces and installing air-conditioning units are prohibited. Any other works require the prior written consent of the LANDLORD[[/works_and_alterations]].
+          [[works_and_alterations]]La PARTE ARRENDATARIA podrá, sin necesidad de consentimiento, colgar cuadros y realizar pequeños orificios en paredes de yeso, que deberá tapar al finalizar el arrendamiento. Se prohíbe taladrar superficies alicatadas e instalar aparatos de aire acondicionado. Cualquier otra obra requerirá el consentimiento previo y por escrito de la PARTE ARRENDADORA[[/works_and_alterations]].
       b:
-        title: Alterations
+        title: Modificaciones
         text: |
-          [[works_and_alterations]]Minor decoration, such as hanging pictures or shelves using small holes in plaster walls, is allowed without asking the Landlord. The Tenant may not drill tiles in the kitchen or bathrooms, nor install air-conditioning equipment. All other works need the Landlord's prior written consent[[/works_and_alterations]].
+          [[works_and_alterations]]Se permite, sin consultar a la PARTE ARRENDADORA, la decoración menor, como colgar cuadros o baldas mediante pequeños orificios en paredes de yeso. La PARTE ARRENDATARIA no podrá taladrar los azulejos de la cocina o de los baños ni instalar equipos de aire acondicionado. Cualquier otra obra necesitará el consentimiento previo y por escrito de la PARTE ARRENDADORA[[/works_and_alterations]].
   ambiguous:
     status: ambiguous
     wordings:
       a:
-        title: Works
+        title: Obras
         text: |
-          [[works_and_alterations]]The TENANT may carry out minor works of a decorative nature that do not affect the structure, provided that the Property is returned in its original condition[[/works_and_alterations]].
+          [[works_and_alterations]]La PARTE ARRENDATARIA podrá realizar obras menores de carácter decorativo que no afecten a la estructura, siempre que la Vivienda se devuelva en su estado original[[/works_and_alterations]].

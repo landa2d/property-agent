@@ -22,6 +22,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D9 | UI: chat + "what the agent did and why" view | decided (C) |
 | D10 | One-command startup, CI, secrets hygiene | decided (B + two-tier CI) |
 | D11 | Seed pipeline details (Phase 1) | decided |
+| D12 | Contract and conversation language: Spanish | decided |
 
 ---
 
@@ -288,7 +289,7 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 
 **Status:** decided (2026-11-27), implements D2 and D3 in Phase 1
 
-- **Language.** Contracts, clause wordings and seeds are in English (repo rule), modelled on the structure of a Madrid lease.
+- ~~**Language.** Contracts, clause wordings and seeds are in English (repo rule), modelled on the structure of a Madrid lease.~~ Superseded by D12.
 - **Quotes by construction.** Each clause wording marks the span that supports a field with `[[field]]...[[/field]]`. The generator renders the wording, records the span as the quote and strips the markers, so every seed quote is verbatim by construction. Mismatches between a seed and its wordings (value contradicts the variant, field stated without a clause, ambiguous field without an ambiguous wording) fail generation.
 - **Effective clause.** Annexes come after the body; the last clause that marks a field is the one cited. An annex supersedes the body clause of the same kind; fields the annex does not mark keep the original clause.
 - **Committed outputs.** `make data` writes `data/contracts/c_NN.pdf` and `c_NN.json` (resolved clauses with page numbers, and terms). The DB loader reads the JSON, so the app container needs no PDF libraries.
@@ -297,3 +298,24 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 - **Sequencing.** Reference-data and contract tables (`0001_reference_data.sql`) and the migration runner land in Phase 1 so the seed loader has somewhere to load; Phase 2 adds the operational tables, RLS and the `agent_app` role.
 
 **Rejected:** loading contracts by re-rendering PDFs at startup (needs pango in the container, slower); bundling a font to make PDFs byte-identical across OSes (extra binary asset, and ground truth does not depend on layout).
+
+---
+
+## D12 — Contract and conversation language: Spanish
+
+**Status:** decided (2026-11-27), supersedes the language bullet of D11
+
+**Context.** The target users are property managers and tenants in Spain. Their leases are in Spanish, and tenants write in Spanish. English contracts made the demo less realistic and would hide a real difficulty: the agent must quote Spanish legal text verbatim and explain it.
+
+**Options.**
+- **A. Spanish only.** Clause library, generated PDFs and tenant conversations in Spanish. Code, comments, docs, commits, field names and enum values stay in English.
+- **B. Spanish and English.** Every wording in both languages, two PDFs per contract with the same values. Doubles wording, quotes, extraction eval and part of the scenarios, and still needs a rule for which version the agent cites.
+- **C. English only** (as first built).
+
+**Decision:** A. Rejected B (twice the authoring and eval surface for no product benefit) and C (unrealistic for the use case).
+
+**Consequences.**
+- Clause text uses "PARTE ARRENDADORA" / "PARTE ARRENDATARIA" throughout; numbering in Spanish style ("PRIMERA.-"); amounts as "MIL CIENTO CINCUENTA EUROS (1.150 €)"; one wording writes dates in words ("uno de junio de dos mil veinticinco").
+- Quotes stay verbatim, so they are Spanish. The agent replies in the tenant's language (Spanish in all scenarios) and cites the Spanish quote.
+- Eval scenario tenant turns are written in Spanish (Phase 3). Ground-truth values are language-neutral (numbers, dates, enums), so extraction is still scored field by field.
+- The README shows one contract excerpt with an English gloss for readers who do not read Spanish.

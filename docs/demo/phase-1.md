@@ -7,11 +7,11 @@ make test                       # coverage matrix, seed validation, reproducibil
 docker compose up               # migrates, loads 16 contracts, serves /health
 ```
 
-What to look at:
+Contracts are in Spanish (D12). What to look at:
 
 | Contract | Hard case |
 |---|---|
-| c_03 | two co-tenants, jointly and severally liable |
+| c_03 | two co-tenants, jointly and severally liable; dates written in words |
 | c_04 | owner represented by a proxy |
 | c_06 | annex overrides "no pets" with "one cat only" (`pets.clause_id = c_06_a1`) |
 | c_08 | annex raises the rent; payment day still cites the original clause |

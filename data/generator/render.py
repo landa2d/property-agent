@@ -13,13 +13,13 @@ TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 def _heading(style: str):
     def heading(c: Clause) -> str:
-        if c.number == "Preamble":
+        if c.id.endswith("_00"):  # preamble
             return c.title.upper()
         return {
             "arabic": f"{c.number}. {c.title.upper()}",
-            "ordinal": f"{c.number}. — {c.title}",
+            "ordinal": f"{c.number}.- {c.title}",
             "roman": f"{c.number}. {c.title}",
-            "clause": f"Clause {c.number} — {c.title}",
+            "clause": f"Cláusula {c.number} — {c.title}",
         }[style]
 
     return heading

@@ -4,28 +4,28 @@ variants:
     value: {community_fees: owner, ibi: owner}
     wordings:
       a:
-        title: General Expenses
+        title: Gastos generales
         text: |
-          [[community_fees_and_ibi]]The community of owners fees and the Property Tax (IBI) shall be paid by the LANDLORD[[/community_fees_and_ibi]].
+          [[community_fees_and_ibi]]Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA[[/community_fees_and_ibi]].
       b:
-        title: Community Charges and IBI
+        title: Gastos de comunidad e IBI
         text: |
-          [[community_fees_and_ibi]]The Landlord bears the ordinary community fees of the building and the annual real estate tax (IBI) on the Property[[/community_fees_and_ibi]]. Any extraordinary community levy shall likewise be borne by the Landlord.
+          [[community_fees_and_ibi]]La PARTE ARRENDADORA asume las cuotas ordinarias de la comunidad de propietarios del edificio y el impuesto anual sobre bienes inmuebles (IBI) de la Vivienda[[/community_fees_and_ibi]]. Las derramas extraordinarias de la comunidad serán igualmente a cargo de la PARTE ARRENDADORA.
   tenant_community:
     value: {community_fees: tenant, ibi: owner}
     wordings:
       a:
-        title: General Expenses
+        title: Gastos generales
         text: |
-          [[community_fees_and_ibi]]The ordinary community of owners fees shall be paid by the TENANT, while the Property Tax (IBI) shall be paid by the LANDLORD[[/community_fees_and_ibi]]. The TENANT shall pay the community fees to the LANDLORD together with the rent.
+          [[community_fees_and_ibi]]Las cuotas ordinarias de la comunidad de propietarios serán abonadas por la PARTE ARRENDATARIA, mientras que el Impuesto sobre Bienes Inmuebles (IBI) correrá a cargo de la PARTE ARRENDADORA[[/community_fees_and_ibi]]. La PARTE ARRENDATARIA abonará las cuotas de comunidad a la PARTE ARRENDADORA junto con la renta.
       b:
-        title: Building Costs
+        title: Gastos del edificio
         text: |
-          [[community_fees_and_ibi]]The Tenant shall reimburse the Landlord for the monthly community fees of the building. The real estate tax (IBI) remains the responsibility of the Landlord[[/community_fees_and_ibi]].
+          [[community_fees_and_ibi]]La PARTE ARRENDATARIA reembolsará a la PARTE ARRENDADORA las cuotas mensuales de comunidad del edificio. El impuesto sobre bienes inmuebles (IBI) seguirá a cargo de la PARTE ARRENDADORA[[/community_fees_and_ibi]].
   tenant_both:
     value: {community_fees: tenant, ibi: tenant}
     wordings:
       a:
-        title: Expenses and Taxes
+        title: Gastos y tributos
         text: |
-          [[community_fees_and_ibi]]Both the community of owners fees and the Property Tax (IBI) corresponding to the Property shall be borne by the TENANT[[/community_fees_and_ibi]], who shall pay them to the LANDLORD together with the monthly rent upon presentation of the corresponding receipts.
+          [[community_fees_and_ibi]]Tanto los gastos de comunidad de propietarios como el Impuesto sobre Bienes Inmuebles (IBI) correspondientes a la Vivienda serán de cuenta de la PARTE ARRENDATARIA[[/community_fees_and_ibi]], que los abonará a la PARTE ARRENDADORA junto con la renta mensual, previa presentación de los recibos correspondientes.

@@ -160,7 +160,7 @@ PDF → text per page (deterministic) → Claude Opus 5.5 with structured output
 - Designed coverage: every variant (pets, subletting/occupants, repair split and cap, notice, works) appears in ≥2 contracts; hard cases: 1–2 annexes overriding a clause, 2–3 deliberately ambiguous clauses, amounts in words and digits, varied clause order and numbering.
 - Edge cases: two co-tenants on one contract; owner represented by a proxy; one handyman fully booked; one zone with a single handyman.
 - Renderer: Jinja HTML → PDF (WeasyPrint). Deterministic: same seeds → byte-stable text.
-- Structure modelled on a real Madrid lease; no real names, IDs, accounts or addresses.
+- Structure modelled on a real Madrid lease, written in Spanish (D12); no real names, IDs, accounts or addresses.
 
 ## 9. API and screens (D9)
 | Method | Path | Purpose |

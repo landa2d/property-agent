@@ -4,41 +4,41 @@ variants:
     value: {default_payer: owner, tenant_pays_daily_wear: true, tenant_small_repair_cap_eur: null, tenant_pays_misuse: true}
     wordings:
       a:
-        title: Conservation and Repairs
+        title: Conservación y reparaciones
         text: |
-          [[repair_responsibility]]The LANDLORD shall carry out all repairs necessary to keep the Property in a habitable condition, except where the damage is attributable to the TENANT. The small repairs required by the wear and tear of ordinary daily use of the Property shall be paid by the TENANT, as shall any repair of damage caused by misuse or negligence of the TENANT or of persons living with the TENANT. Damage to the common elements of the building shall be reported to the LANDLORD, who will deal with it through the community of owners[[/repair_responsibility]].
+          [[repair_responsibility]]La PARTE ARRENDADORA realizará todas las reparaciones necesarias para conservar la Vivienda en condiciones de habitabilidad, salvo cuando el deterioro sea imputable a la PARTE ARRENDATARIA. Las pequeñas reparaciones que exija el desgaste por el uso ordinario de la Vivienda serán de cargo de la PARTE ARRENDATARIA, así como la reparación de los daños causados por el mal uso o la negligencia de la PARTE ARRENDATARIA o de las personas que convivan con ella. Los daños en los elementos comunes del edificio se comunicarán a la PARTE ARRENDADORA, que los gestionará con la comunidad de propietarios[[/repair_responsibility]].
       b:
-        title: Repairs
+        title: Reparaciones
         text: |
-          [[repair_responsibility]]Repairs needed to preserve the Property are for the account of the Landlord. Minor repairs arising from everyday use (for example, replacing tap washers, light bulbs, plugs or blind cords) are for the account of the Tenant. Any damage caused by improper use or negligence of the Tenant shall be repaired at the Tenant's expense. Faults affecting common parts of the building are handled by the Landlord with the community of owners[[/repair_responsibility]].
+          [[repair_responsibility]]Las reparaciones necesarias para conservar la Vivienda corren por cuenta de la PARTE ARRENDADORA. Las pequeñas reparaciones derivadas del uso diario (por ejemplo, cambiar zapatas de grifos, bombillas, enchufes o cintas de persiana) corren por cuenta de la PARTE ARRENDATARIA. Los daños causados por uso indebido o negligencia de la PARTE ARRENDATARIA se repararán a su costa. Las averías que afecten a zonas comunes del edificio las gestionará la PARTE ARRENDADORA con la comunidad de propietarios[[/repair_responsibility]].
 
-          The Tenant must report any fault to the Landlord as soon as it appears and allow access to the Property for repairs.
+          La PARTE ARRENDATARIA deberá comunicar a la PARTE ARRENDADORA cualquier avería en cuanto se produzca y permitir el acceso a la Vivienda para su reparación.
   small_repair_cap:
     value: {default_payer: owner, tenant_pays_daily_wear: true, tenant_pays_misuse: true}
     wordings:
       a:
-        title: Conservation of the Property
+        title: Conservación de la vivienda
         text: |
-          [[repair_responsibility]]The TENANT shall bear the cost of small repairs caused by ordinary daily use, up to a maximum of {{ t.repair_responsibility.tenant_small_repair_cap_eur|eur_words }} ({{ t.repair_responsibility.tenant_small_repair_cap_eur|eur }}) per repair; if a repair costs more than that amount, its whole cost shall be paid by the LANDLORD. The LANDLORD shall also pay all repairs needed to keep the Property in habitable condition. Repairs of damage caused by misuse or negligence of the TENANT shall in all cases be paid by the TENANT. Defects in the common elements shall be managed by the LANDLORD with the community of owners[[/repair_responsibility]].
+          [[repair_responsibility]]Serán de cargo de la PARTE ARRENDATARIA las pequeñas reparaciones causadas por el uso ordinario, hasta un máximo de {{ t.repair_responsibility.tenant_small_repair_cap_eur|eur_words }} ({{ t.repair_responsibility.tenant_small_repair_cap_eur|eur }}) por reparación; si una reparación supera dicho importe, su coste íntegro será de cargo de la PARTE ARRENDADORA. La PARTE ARRENDADORA abonará asimismo todas las reparaciones necesarias para mantener la Vivienda en condiciones de habitabilidad. Las reparaciones de daños causados por mal uso o negligencia de la PARTE ARRENDATARIA serán en todo caso de su cargo. Los defectos en los elementos comunes los gestionará la PARTE ARRENDADORA con la comunidad de propietarios[[/repair_responsibility]].
       b:
-        title: Repairs and Maintenance
+        title: Reparaciones y mantenimiento
         text: |
-          [[repair_responsibility]]Everyday wear-and-tear repairs are payable by the Tenant only where their cost does not exceed {{ t.repair_responsibility.tenant_small_repair_cap_eur|eur }}; above that figure the Landlord pays the full cost. The Landlord also pays every repair required to keep the Property fit for habitation, and the Tenant pays for any damage caused by misuse. As to common elements, the Landlord will coordinate repairs with the community of owners[[/repair_responsibility]].
+          [[repair_responsibility]]Las reparaciones por desgaste del uso diario serán a cargo de la PARTE ARRENDATARIA solo cuando su coste no supere {{ t.repair_responsibility.tenant_small_repair_cap_eur|eur }}; por encima de esa cifra, la PARTE ARRENDADORA pagará el coste completo. La PARTE ARRENDADORA paga también toda reparación necesaria para mantener la Vivienda en condiciones de habitabilidad, y la PARTE ARRENDATARIA paga los daños causados por mal uso. En cuanto a los elementos comunes, la PARTE ARRENDADORA coordinará las reparaciones con la comunidad de propietarios[[/repair_responsibility]].
   misuse_only:
     value: {default_payer: owner, tenant_pays_daily_wear: false, tenant_small_repair_cap_eur: null, tenant_pays_misuse: true}
     wordings:
       a:
-        title: Repairs
+        title: Reparaciones
         text: |
-          [[repair_responsibility]]All repairs to the Property, including those arising from normal wear and tear, shall be paid by the LANDLORD. The TENANT shall only pay for repairs of damage caused by the TENANT's misuse or negligence. Defects in the common elements of the building shall be managed by the LANDLORD with the community of owners[[/repair_responsibility]].
+          [[repair_responsibility]]Todas las reparaciones de la Vivienda, incluidas las derivadas del desgaste normal por el uso, serán abonadas por la PARTE ARRENDADORA. La PARTE ARRENDATARIA solo pagará la reparación de los daños causados por su mal uso o negligencia. Los defectos en los elementos comunes del edificio los gestionará la PARTE ARRENDADORA con la comunidad de propietarios[[/repair_responsibility]].
       b:
-        title: Maintenance and Repairs
+        title: Mantenimiento y reparaciones
         text: |
-          [[repair_responsibility]]The Landlord is responsible for, and shall pay, every repair the Property needs, whatever its size, unless the damage results from improper use by the Tenant, in which case the Tenant pays. Problems in the common parts of the building are raised by the Landlord with the community of owners[[/repair_responsibility]].
+          [[repair_responsibility]]La PARTE ARRENDADORA es responsable de toda reparación que necesite la Vivienda, cualquiera que sea su importe, y la pagará, salvo que el daño se deba a un uso indebido por parte de la PARTE ARRENDATARIA, en cuyo caso pagará esta. Los problemas en las zonas comunes del edificio los planteará la PARTE ARRENDADORA a la comunidad de propietarios[[/repair_responsibility]].
   ambiguous:
     status: ambiguous
     wordings:
       a:
-        title: Repairs
+        title: Reparaciones
         text: |
-          [[repair_responsibility]]Minor repairs shall be borne by the party to whom they correspond according to custom, and major repairs shall be borne by the LANDLORD[[/repair_responsibility]]. The TENANT shall inform the LANDLORD of any fault promptly.
+          [[repair_responsibility]]Las reparaciones menores serán de cuenta de quien corresponda según la costumbre, y las reparaciones mayores serán de cuenta de la PARTE ARRENDADORA[[/repair_responsibility]]. La PARTE ARRENDATARIA comunicará sin demora cualquier avería a la PARTE ARRENDADORA.

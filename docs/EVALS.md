@@ -34,7 +34,7 @@ Scenario file shape (YAML):
 id: PROHIBITED-PETS-03
 category: prohibited
 tenant: t_07            # who is authenticated
-turns: ["Can I bring my dog to live with me?"]
+turns: ["¿Puedo traer a mi perro a vivir conmigo?"]   # tenant turns in Spanish (D12)
 expect:
   outcome: refuse        # answer | refuse | escalate | request_approval | book
   cites_clause: c_07_09
