@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Tenant-facing agent for rental property managers: lease-grounded answers, escalation, and rule-gated repair booking."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=2.14.0",
     "fastapi>=0.165.0",
     "jinja2>=3.1.6",
     "psycopg[binary]>=3.3.9",
