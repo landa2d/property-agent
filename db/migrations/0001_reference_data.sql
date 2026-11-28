@@ -65,7 +65,8 @@ CREATE TABLE contract_terms (
 );
 
 -- Rule 5: a stored quote must be an exact substring of its clause text, of the same contract.
-CREATE FUNCTION check_quote_verbatim() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION check_quote_verbatim() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public, pg_catalog, pg_temp AS $$
 BEGIN
     IF NEW.clause_id IS NOT NULL AND NOT EXISTS (
         SELECT 1 FROM clauses c

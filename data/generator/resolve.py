@@ -79,15 +79,20 @@ class Resolution:
     seed: ContractSeed
 
 
-def _env() -> jinja2.Environment:
-    env = jinja2.Environment(undefined=jinja2.StrictUndefined, autoescape=False)
-    env.filters.update(FILTERS)
-    return env
+def _no_none(value):
+    """A template that prints a missing (None) value is a seed/wording mismatch."""
+    if value is None:
+        raise ValueError("clause template printed a missing value (None)")
+    return value
+
+
+_ENV = jinja2.Environment(undefined=jinja2.StrictUndefined, autoescape=False, finalize=_no_none)
+_ENV.filters.update(FILTERS)
 
 
 def render_text(template: str, ctx: dict) -> tuple[str, dict[str, str]]:
     """Render a clause template; return (clean text, {field: verbatim quote})."""
-    raw = _env().from_string(template).render(ctx)
+    raw = _ENV.from_string(template).render(ctx)
     paragraphs = []
     quotes: dict[str, str] = {}
     for para in _PARAGRAPH_BREAK.split(raw.strip()):
@@ -99,8 +104,8 @@ def render_text(template: str, ctx: dict) -> tuple[str, dict[str, str]]:
             quotes[field] = quote
         paragraphs.append(_ANY_MARKER.sub("", line))
     text = "\n\n".join(paragraphs)
-    if "[[" in text or "None" in text:
-        raise ValueError(f"unbalanced marker or missing value in: {text[:80]}...")
+    if "[[" in text:
+        raise ValueError(f"unbalanced marker in: {text[:80]}...")
     return text, quotes
 
 

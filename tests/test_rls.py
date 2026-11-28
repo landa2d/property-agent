@@ -8,8 +8,6 @@ import psycopg
 import pytest
 
 from app.config import get_settings
-from data.seeds import load_reference
-from db.seed import load_contracts, seed
 from db.session import connect_agent, tenant_transaction
 from tests.db_helpers import FREE_SLOT_FOR_CASE, act_as, book, decide, new_case, offer
 
@@ -18,9 +16,9 @@ WORLD = {"t_01": "c_01", "t_02": "c_02", "t_03": "c_03", "t_04": "c_03"}
 
 
 @pytest.fixture
-def world(conn):
-    """Seed, then give every tenant in WORLD a conversation with one of everything."""
-    seed(conn, load_reference(), load_contracts(), reset=True)
+def world(seeded):
+    """Give every tenant in WORLD a conversation with one of everything."""
+    conn = seeded
     with conn.transaction():
         for tenant, contract in WORLD.items():
             conv, case = new_case(conn, tenant, contract)

@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Id = Annotated[str, Field(pattern=r"^[a-z]+_[a-z0-9_]+$")]
 Money = Annotated[int, Field(ge=0)]
+WordingPath = Annotated[str, Field(pattern=r"^[a-z_]+(/[a-z_]+)?/[a-z0-9]+$")]  # kind[/variant]/id
 
 
 class Strict(BaseModel):
@@ -230,7 +231,7 @@ Numbering = Literal["arabic", "ordinal", "roman", "clause"]
 class ClauseRef(Strict):
     """One clause of a seed: which library wording renders it, in document order."""
 
-    wording: str = Field(pattern=r"^[a-z_]+(/[a-z_]+)?/[a-z0-9]+$")  # kind[/variant]/id
+    wording: WordingPath
 
 
 class Annex(Strict):
@@ -239,7 +240,7 @@ class Annex(Strict):
     `previous` holds the values the superseded clause still shows (e.g. the old rent).
     """
 
-    wording: str = Field(pattern=r"^[a-z_]+(/[a-z_]+)?/[a-z0-9]+$")
+    wording: WordingPath
     signed: dt.date
     previous: dict[str, object] = {}
 

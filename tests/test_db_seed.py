@@ -7,12 +7,6 @@ from data.seeds import load_reference
 from db.seed import load_contracts, seed
 
 
-@pytest.fixture
-def seeded(conn):
-    seed(conn, load_reference(), load_contracts(), reset=True)
-    return conn
-
-
 def test_seed_loads_everything_and_is_idempotent(seeded):
     seed(seeded, load_reference(), load_contracts())  # second load: same result
     counts = seeded.execute(

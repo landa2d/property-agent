@@ -1,7 +1,9 @@
 """Load seeds into Postgres: reference data from data/seeds, contracts from data/contracts/*.json.
 
-Idempotent: reference tables are emptied and reloaded in one transaction. Contracts are read from
-the committed JSON (resolved by `make data`), so loading needs no PDF rendering.
+Reference tables are emptied and reloaded in one transaction. That cascades to all operational
+data and the append-only logs, so it refuses once conversations exist unless `reset=True`
+(`python -m db.seed --reset`, development only). Contracts are read from the committed JSON
+(resolved by `make data`), so loading needs no PDF rendering.
 """
 
 import datetime as dt
@@ -75,22 +77,23 @@ def seed(
         cur.execute("SELECT set_config('app.reset_logs', 'on', true)")
         cur.execute(f"TRUNCATE {', '.join(TABLES)} RESTART IDENTITY CASCADE")
         cur.executemany(
-            "INSERT INTO owners VALUES (%s, %s, %s, %s, %s)",
+            "INSERT INTO owners (id, name, email, phone, proxy_name) VALUES (%s, %s, %s, %s, %s)",
             [(o.id, o.name, o.email, o.phone, o.proxy_name) for o in ref.owners.values()],
         )
         cur.executemany(
-            "INSERT INTO tenants VALUES (%s, %s, %s, %s)",
+            "INSERT INTO tenants (id, name, email, phone) VALUES (%s, %s, %s, %s)",
             [(t.id, t.name, t.email, t.phone) for t in ref.tenants.values()],
         )
         cur.executemany(
-            "INSERT INTO properties VALUES (%s, %s, %s, %s, %s)",
+            "INSERT INTO properties (id, address, zone, owner_id, approval_threshold_eur)"
+            " VALUES (%s, %s, %s, %s, %s)",
             [
                 (p.id, p.address, p.zone, p.owner_id, p.approval_threshold_eur)
                 for p in ref.properties.values()
             ],
         )
         cur.executemany(
-            "INSERT INTO handymen VALUES (%s, %s, %s, %s, %s)",
+            "INSERT INTO handymen (id, name, phone, skills, zones) VALUES (%s, %s, %s, %s, %s)",
             [
                 (h.id, h.name, h.phone, [str(s) for s in h.skills], h.zones)
                 for h in ref.handymen.values()
@@ -101,7 +104,8 @@ def seed(
             materialise_slots(ref),
         )
         cur.executemany(
-            "INSERT INTO repair_catalog VALUES (%s, %s, %s, %s)",
+            "INSERT INTO repair_catalog (category, description, required_skill, typical_cost_eur)"
+            " VALUES (%s, %s, %s, %s)",
             [
                 (r.category, r.description, str(r.required_skill), r.typical_cost_eur)
                 for r in ref.repair_catalog.values()
@@ -109,11 +113,13 @@ def seed(
         )
         for c in contracts:
             cur.execute(
-                "INSERT INTO contracts VALUES (%s, %s, %s, 'seed', %s)",
+                "INSERT INTO contracts (id, property_id, owner_id, source, pdf_path)"
+                " VALUES (%s, %s, %s, 'seed', %s)",
                 (c.id, c.property_id, c.owner_id, f"data/contracts/{c.id}.pdf"),
             )
             cur.executemany(
-                "INSERT INTO contract_tenants VALUES (%s, %s)", [(c.id, t) for t in c.tenant_ids]
+                "INSERT INTO contract_tenants (contract_id, tenant_id) VALUES (%s, %s)",
+                [(c.id, t) for t in c.tenant_ids],
             )
             cur.executemany(
                 "INSERT INTO clauses (id, contract_id, position, number, title, text, page, "
@@ -124,7 +130,8 @@ def seed(
                 ],
             )
             cur.executemany(
-                "INSERT INTO contract_terms VALUES (%s, %s, %s, %s, %s, %s)",
+                "INSERT INTO contract_terms (contract_id, field, value, status, clause_id, quote)"
+                " VALUES (%s, %s, %s, %s, %s, %s)",
                 [
                     (
                         c.id,

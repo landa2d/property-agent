@@ -62,28 +62,22 @@ def test_only_owner_or_operator_decides_an_approval():
 
 
 @pytest.fixture
-def fresh(conn):
-    seed(conn, load_reference(), load_contracts(), reset=True)
-    return conn
-
-
-@pytest.fixture
-def boiler(fresh):
+def boiler(seeded):
     """t_01 (c_01, threshold 200): boiler fault, catalogue cost 280, owner pays -> approval."""
-    with fresh.transaction():
-        _, case = new_case(fresh, "t_01", "c_01", "boiler_fault")
-        decide(fresh, case, payer="owner", cause="age")
-        (slot,) = offer(fresh, case)
+    with seeded.transaction():
+        _, case = new_case(seeded, "t_01", "c_01", "boiler_fault")
+        decide(seeded, case, payer="owner", cause="age")
+        (slot,) = offer(seeded, case)
     return case, slot
 
 
 @pytest.fixture
-def tap(fresh):
+def tap(seeded):
     """t_01: dripping tap, cost 60, tenant pays -> no approval needed."""
-    with fresh.transaction():
-        _, case = new_case(fresh, "t_01", "c_01", "dripping_tap")
-        decide(fresh, case, payer="tenant")
-        (slot,) = offer(fresh, case)
+    with seeded.transaction():
+        _, case = new_case(seeded, "t_01", "c_01", "dripping_tap")
+        decide(seeded, case, payer="tenant")
+        (slot,) = offer(seeded, case)
     return case, slot
 
 
@@ -100,16 +94,16 @@ def test_db_table_equals_domain_table(conn):
     assert db == TRANSITIONS
 
 
-def test_creation_is_logged_and_must_start_reported(fresh):
-    with fresh.transaction():
-        _, case = new_case(fresh, "t_01", "c_01")
-    log = fresh.execute(
+def test_creation_is_logged_and_must_start_reported(seeded):
+    with seeded.transaction():
+        _, case = new_case(seeded, "t_01", "c_01")
+    log = seeded.execute(
         "SELECT from_state, to_state, actor FROM case_transitions WHERE case_id = %s", (case,)
     ).fetchall()
     assert log == [(None, "reported", "agent")]
-    with pytest.raises(RaiseException, match="start in state reported"), fresh.transaction():
-        act_as(fresh, "operator")
-        fresh.execute(
+    with pytest.raises(RaiseException, match="start in state reported"), seeded.transaction():
+        act_as(seeded, "operator")
+        seeded.execute(
             "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
             " state) SELECT conversation_id, contract_id, tenant_id, category, description,"
             " 'confirmed' FROM cases WHERE id = %s",
@@ -117,27 +111,27 @@ def test_creation_is_logged_and_must_start_reported(fresh):
         )
 
 
-def test_trigger_rejects_disallowed_transition_for_any_role(fresh, tap):
+def test_trigger_rejects_disallowed_transition_for_any_role(seeded, tap):
     case, _ = tap
     with (
         pytest.raises(RaiseException, match="slots_offered -> payer_decided"),
-        fresh.transaction(),
+        seeded.transaction(),
     ):
-        act_as(fresh, "operator")
-        fresh.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (case,))
+        act_as(seeded, "operator")
+        seeded.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (case,))
 
 
 # ---------------------------------------------------------------- code decides (rule 2)
 
 
-def test_estimate_comes_from_the_catalogue(fresh):
-    with fresh.transaction():
-        act_as(fresh, "agent")
-        conv = fresh.execute(
+def test_estimate_comes_from_the_catalogue(seeded):
+    with seeded.transaction():
+        act_as(seeded, "agent")
+        conv = seeded.execute(
             "INSERT INTO conversations (tenant_id, contract_id) VALUES ('t_01', 'c_01')"
             " RETURNING id"
         ).fetchone()[0]
-        cost = fresh.execute(
+        cost = seeded.execute(
             "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
             " estimated_cost_eur) VALUES (%s, 'c_01', 't_01', 'boiler_fault', 'x', 1)"
             " RETURNING estimated_cost_eur",
@@ -146,84 +140,84 @@ def test_estimate_comes_from_the_catalogue(fresh):
     assert cost == 280
 
 
-def test_payer_needs_cause_and_is_frozen_once_decided(fresh, boiler):
+def test_payer_needs_cause_and_is_frozen_once_decided(seeded, boiler):
     case, _ = boiler
-    with pytest.raises(RaiseException, match="fixed once decided"), fresh.transaction():
-        act_as(fresh, "agent")
-        fresh.execute("UPDATE cases SET payer = 'tenant' WHERE id = %s", (case,))
-    with fresh.transaction():
-        _, other = new_case(fresh, "t_01", "c_01")
-    with pytest.raises(RaiseException, match="payer and cause must be set"), fresh.transaction():
-        act_as(fresh, "agent")
-        fresh.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (other,))
+    with pytest.raises(RaiseException, match="fixed once decided"), seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute("UPDATE cases SET payer = 'tenant' WHERE id = %s", (case,))
+    with seeded.transaction():
+        _, other = new_case(seeded, "t_01", "c_01")
+    with pytest.raises(RaiseException, match="payer and cause must be set"), seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (other,))
 
 
 # ---------------------------------------------------------------- approval rule (review finding 2)
 
 
 @pytest.mark.parametrize("actor", ["agent", "owner", "operator"])
-def test_cannot_confirm_above_threshold_without_approval(fresh, boiler, actor):
+def test_cannot_confirm_above_threshold_without_approval(seeded, boiler, actor):
     case, _ = boiler
-    with pytest.raises(RaiseException), fresh.transaction():
-        act_as(fresh, actor)
-        fresh.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
+    with pytest.raises(RaiseException), seeded.transaction():
+        act_as(seeded, actor)
+        seeded.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
 
 
-def test_pending_requires_an_approval_request(fresh, boiler):
+def test_pending_requires_an_approval_request(seeded, boiler):
     case, _ = boiler
-    with pytest.raises(RaiseException, match="no pending approval"), fresh.transaction():
-        act_as(fresh, "agent")
-        fresh.execute("UPDATE cases SET state = 'pending_owner_approval' WHERE id = %s", (case,))
+    with pytest.raises(RaiseException, match="no pending approval"), seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute("UPDATE cases SET state = 'pending_owner_approval' WHERE id = %s", (case,))
 
 
-def test_owner_approval_flow(fresh, boiler):
+def test_owner_approval_flow(seeded, boiler):
     case, slot = boiler
-    with fresh.transaction():
-        approval = request_approval(fresh, case, slot)
-    assert slot_status(fresh, slot) == "held"
+    with seeded.transaction():
+        approval = request_approval(seeded, case, slot)
+    assert slot_status(seeded, slot) == "held"
     # Not approved yet: even the owner cannot confirm.
-    with pytest.raises(RaiseException, match="owner approval required"), fresh.transaction():
-        transition_case(fresh, case, S.confirmed, A.owner)
-    with fresh.transaction():
-        fresh.execute(
+    with pytest.raises(RaiseException, match="owner approval required"), seeded.transaction():
+        transition_case(seeded, case, S.confirmed, A.owner)
+    with seeded.transaction():
+        seeded.execute(
             "UPDATE approvals SET status = 'approved', decided_at = now() WHERE id = %s",
             (approval,),
         )
-        transition_case(fresh, case, S.confirmed, A.owner)
-        fresh.execute("UPDATE bookings SET status = 'confirmed' WHERE case_id = %s", (case,))
-    assert slot_status(fresh, slot) == "booked"
-    log = fresh.execute(
+        transition_case(seeded, case, S.confirmed, A.owner)
+        seeded.execute("UPDATE bookings SET status = 'confirmed' WHERE case_id = %s", (case,))
+    assert slot_status(seeded, slot) == "booked"
+    log = seeded.execute(
         "SELECT to_state, actor FROM case_transitions WHERE case_id = %s ORDER BY id", (case,)
     ).fetchall()
     assert log[-1] == ("confirmed", "owner")
 
 
-def test_approval_for_less_than_the_estimate_is_not_enough(fresh, boiler):
+def test_approval_for_less_than_the_estimate_is_not_enough(seeded, boiler):
     case, slot = boiler
-    with fresh.transaction():
-        approval = request_approval(fresh, case, slot)
-        fresh.execute(
+    with seeded.transaction():
+        approval = request_approval(seeded, case, slot)
+        seeded.execute(
             "UPDATE approvals SET status = 'approved', decided_at = now(), amount_eur = 100"
             " WHERE id = %s",
             (approval,),
         )
-    with pytest.raises(RaiseException, match="owner approval required"), fresh.transaction():
-        transition_case(fresh, case, S.confirmed, A.owner)
+    with pytest.raises(RaiseException, match="owner approval required"), seeded.transaction():
+        transition_case(seeded, case, S.confirmed, A.owner)
 
 
-def test_no_approval_needed_when_tenant_pays(fresh, tap):
+def test_no_approval_needed_when_tenant_pays(seeded, tap):
     case, slot = tap
-    with fresh.transaction():
-        book(fresh, case, slot)
-    assert _state(fresh, case) == "confirmed"
-    assert slot_status(fresh, slot) == "booked"
+    with seeded.transaction():
+        book(seeded, case, slot)
+    assert _state(seeded, case) == "confirmed"
+    assert slot_status(seeded, slot) == "booked"
 
 
-def test_agent_cannot_approve_even_writing_sql(fresh, boiler):
+def test_agent_cannot_approve_even_writing_sql(seeded, boiler):
     """A bug that skips check_transition still cannot confirm a pending approval."""
     case, slot = boiler
-    with fresh.transaction():
-        request_approval(fresh, case, slot)
+    with seeded.transaction():
+        request_approval(seeded, case, slot)
     with connect_agent() as agent:
         with (
             pytest.raises(RaiseException, match="not allowed for agent"),
@@ -243,20 +237,20 @@ def test_agent_cannot_approve_even_writing_sql(fresh, boiler):
 # ---------------------------------------------------------------- bookings (review finding 3)
 
 
-def test_booking_needs_an_offered_free_slot(fresh, tap):
+def test_booking_needs_an_offered_free_slot(seeded, tap):
     case, offered = tap
-    other = fresh.execute(
+    other = seeded.execute(
         "SELECT id FROM slots WHERE status = 'free' AND id <> %s LIMIT 1", (offered,)
     ).fetchone()[0]
-    with pytest.raises(RaiseException, match="was not offered"), fresh.transaction():
-        book(fresh, case, other)
+    with pytest.raises(RaiseException, match="was not offered"), seeded.transaction():
+        book(seeded, case, other)
 
 
-def test_booking_handyman_is_derived_from_the_slot(fresh, tap):
+def test_booking_handyman_is_derived_from_the_slot(seeded, tap):
     case, slot = tap
-    with fresh.transaction():
-        booking = book(fresh, case, slot)
-    handyman, slot_handyman = fresh.execute(
+    with seeded.transaction():
+        booking = book(seeded, case, slot)
+    handyman, slot_handyman = seeded.execute(
         "SELECT b.handyman_id, s.handyman_id FROM bookings b JOIN slots s ON s.id = b.slot_id"
         " WHERE b.id = %s",
         (booking,),
@@ -264,58 +258,58 @@ def test_booking_handyman_is_derived_from_the_slot(fresh, tap):
     assert handyman == slot_handyman != "ignored"
 
 
-def test_booking_status_must_match_case_state(fresh, tap):
+def test_booking_status_must_match_case_state(seeded, tap):
     case, slot = tap
-    with pytest.raises(RaiseException, match="needs a confirmed case"), fresh.transaction():
-        act_as(fresh, "agent")
-        fresh.execute(
+    with pytest.raises(RaiseException, match="needs a confirmed case"), seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute(
             "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
             " VALUES (%s, %s, 'x', 'confirmed')",
             (case, slot),
         )
 
 
-def test_cannot_offer_wrong_skill_or_booked_slot(fresh, tap):
+def test_cannot_offer_wrong_skill_or_booked_slot(seeded, tap):
     case, _ = tap  # dripping tap in chamberi: needs plumbing
-    wrong_skill = fresh.execute(
+    wrong_skill = seeded.execute(
         "SELECT id FROM slots WHERE handyman_id = 'h_03' AND status = 'free' LIMIT 1"
     ).fetchone()[0]  # h_03: electrical/appliances
-    booked = fresh.execute("SELECT id FROM slots WHERE status = 'booked' LIMIT 1").fetchone()[0]
+    booked = seeded.execute("SELECT id FROM slots WHERE status = 'booked' LIMIT 1").fetchone()[0]
     for slot in (wrong_skill, booked):
-        with pytest.raises(RaiseException, match="not a free slot"), fresh.transaction():
-            fresh.execute(
+        with pytest.raises(RaiseException, match="not a free slot"), seeded.transaction():
+            seeded.execute(
                 "INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, slot)
             )
 
 
-def test_cancelling_frees_the_slot_and_no_double_booking(fresh, tap):
+def test_cancelling_frees_the_slot_and_no_double_booking(seeded, tap):
     case, slot = tap
-    with fresh.transaction():
-        book(fresh, case, slot)
-    with fresh.transaction():
-        _, second = new_case(fresh, "t_01", "c_01")
-        decide(fresh, second, payer="tenant")
-    with pytest.raises(RaiseException, match="not a free slot"), fresh.transaction():
-        fresh.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (second, slot))
-    with fresh.transaction():
-        act_as(fresh, "agent")
-        fresh.execute("UPDATE bookings SET status = 'cancelled' WHERE case_id = %s", (case,))
-    assert slot_status(fresh, slot) == "free"
+    with seeded.transaction():
+        book(seeded, case, slot)
+    with seeded.transaction():
+        _, second = new_case(seeded, "t_01", "c_01")
+        decide(seeded, second, payer="tenant")
+    with pytest.raises(RaiseException, match="not a free slot"), seeded.transaction():
+        seeded.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (second, slot))
+    with seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute("UPDATE bookings SET status = 'cancelled' WHERE case_id = %s", (case,))
+    assert slot_status(seeded, slot) == "free"
 
 
 # ---------------------------------------------------------------- transition_case and actors
 
 
-def test_transition_case_raises_domain_error_before_touching_db(fresh, tap):
+def test_transition_case_raises_domain_error_before_touching_db(seeded, tap):
     case, _ = tap
-    with pytest.raises(InvalidTransition), fresh.transaction():
-        transition_case(fresh, case, S.reported, A.agent)
+    with pytest.raises(InvalidTransition), seeded.transaction():
+        transition_case(seeded, case, S.reported, A.agent)
 
 
-def test_transition_case_requires_a_transaction(fresh, tap):
+def test_transition_case_requires_a_transaction(seeded, tap):
     case, _ = tap
     with pytest.raises(RuntimeError, match="inside a transaction"):
-        transition_case(fresh, case, S.escalated, A.operator)
+        transition_case(seeded, case, S.escalated, A.operator)
 
 
 def test_agent_cannot_transition_another_tenants_case(tap):
@@ -332,10 +326,10 @@ def test_agent_cannot_transition_another_tenants_case(tap):
 
 
 @pytest.mark.parametrize("table", ["case_transitions", "agent_events"])
-def test_logs_are_append_only_for_admin_too(fresh, tap, table):
+def test_logs_are_append_only_for_admin_too(seeded, tap, table):
     case, _ = tap
-    with fresh.transaction():
-        fresh.execute(
+    with seeded.transaction():
+        seeded.execute(
             "INSERT INTO agent_events (conversation_id, turn, seq, kind)"
             " SELECT conversation_id, 1, 1, 'state_change' FROM cases WHERE id = %s",
             (case,),
@@ -346,73 +340,73 @@ def test_logs_are_append_only_for_admin_too(fresh, tap, table):
         f"DELETE FROM {table}",
         f"TRUNCATE {table} CASCADE",
     ):
-        with pytest.raises(RaiseException, match="append-only"), fresh.transaction():
-            fresh.execute(statement)
+        with pytest.raises(RaiseException, match="append-only"), seeded.transaction():
+            seeded.execute(statement)
 
 
-def test_seed_refuses_to_erase_live_data(fresh, tap):
+def test_seed_refuses_to_erase_live_data(seeded, tap):
     with pytest.raises(LiveDataError, match="conversation"):
-        seed(fresh, load_reference(), load_contracts())
-    assert fresh.execute("SELECT count(*) FROM case_transitions").fetchone()[0] > 0
+        seed(seeded, load_reference(), load_contracts())
+    assert seeded.execute("SELECT count(*) FROM case_transitions").fetchone()[0] > 0
 
 
 # ---------------------------------------------------------------- re-review findings (D14 N2-N4)
 
 
 @pytest.mark.parametrize("final", ["cancelled", "escalated"])
-def test_closing_a_case_releases_its_slot(fresh, tap, final):
+def test_closing_a_case_releases_its_slot(seeded, tap, final):
     case, slot = tap
-    with fresh.transaction():
-        book(fresh, case, slot)
-        act_as(fresh, "agent")
-        fresh.execute("UPDATE cases SET state = %s WHERE id = %s", (final, case))
-    assert slot_status(fresh, slot) == "free"
-    assert fresh.execute("SELECT status FROM bookings WHERE case_id = %s", (case,)).fetchone() == (
+    with seeded.transaction():
+        book(seeded, case, slot)
+        act_as(seeded, "agent")
+        seeded.execute("UPDATE cases SET state = %s WHERE id = %s", (final, case))
+    assert slot_status(seeded, slot) == "free"
+    assert seeded.execute("SELECT status FROM bookings WHERE case_id = %s", (case,)).fetchone() == (
         "cancelled",
     )
 
 
-def test_owner_rejection_releases_the_held_slot(fresh, boiler):
+def test_owner_rejection_releases_the_held_slot(seeded, boiler):
     case, slot = boiler
-    with fresh.transaction():
-        approval = request_approval(fresh, case, slot)
-        fresh.execute(
+    with seeded.transaction():
+        approval = request_approval(seeded, case, slot)
+        seeded.execute(
             "UPDATE approvals SET status = 'rejected', decided_at = now() WHERE id = %s",
             (approval,),
         )
-        transition_case(fresh, case, S.closed_rejected, A.owner)
-    assert slot_status(fresh, slot) == "free"
+        transition_case(seeded, case, S.closed_rejected, A.owner)
+    assert slot_status(seeded, slot) == "free"
 
 
-def test_at_most_three_open_cases_per_tenant(fresh):
-    with fresh.transaction():
+def test_at_most_three_open_cases_per_tenant(seeded):
+    with seeded.transaction():
         for _ in range(3):
-            new_case(fresh, "t_01", "c_01")
-    with pytest.raises(RaiseException, match="3 open repair cases"), fresh.transaction():
-        new_case(fresh, "t_01", "c_01")
+            new_case(seeded, "t_01", "c_01")
+    with pytest.raises(RaiseException, match="3 open repair cases"), seeded.transaction():
+        new_case(seeded, "t_01", "c_01")
 
 
-def test_booking_cannot_be_created_cancelled(fresh, tap):
+def test_booking_cannot_be_created_cancelled(seeded, tap):
     case, slot = tap
-    with pytest.raises(RaiseException, match="created as cancelled"), fresh.transaction():
-        fresh.execute(
+    with pytest.raises(RaiseException, match="created as cancelled"), seeded.transaction():
+        seeded.execute(
             "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
             " VALUES (%s, %s, 'h_05', 'cancelled')",
             (case, slot),
         )
 
 
-def test_closed_case_cannot_receive_offers(fresh, tap):
+def test_closed_case_cannot_receive_offers(seeded, tap):
     case, _ = tap
-    with fresh.transaction():
-        act_as(fresh, "agent")
-        fresh.execute("UPDATE cases SET state = 'cancelled' WHERE id = %s", (case,))
-    slot = fresh.execute(FREE_SLOT_FOR_CASE, {"case": case, "n": 1}).fetchone()[0]
-    with pytest.raises(RaiseException, match="cannot receive slot offers"), fresh.transaction():
-        fresh.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, slot))
+    with seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute("UPDATE cases SET state = 'cancelled' WHERE id = %s", (case,))
+    slot = seeded.execute(FREE_SLOT_FOR_CASE, {"case": case, "n": 1}).fetchone()[0]
+    with pytest.raises(RaiseException, match="cannot receive slot offers"), seeded.transaction():
+        seeded.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, slot))
 
 
-def test_reset_flag_allows_wiping_but_not_rewriting_logs(fresh, tap):
-    with pytest.raises(RaiseException, match="append-only"), fresh.transaction():
-        fresh.execute("SELECT set_config('app.reset_logs', 'on', true)")
-        fresh.execute("UPDATE case_transitions SET actor = 'owner'")
+def test_reset_flag_allows_wiping_but_not_rewriting_logs(seeded, tap):
+    with pytest.raises(RaiseException, match="append-only"), seeded.transaction():
+        seeded.execute("SELECT set_config('app.reset_logs', 'on', true)")
+        seeded.execute("UPDATE case_transitions SET actor = 'owner'")

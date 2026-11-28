@@ -30,7 +30,7 @@ Sanity check done while building: making the `bookings` policy `USING (true)` fa
 
 An independent review found a critical hole (temp tables shadowing tables inside SECURITY DEFINER
 functions gave the agent role every contract and superuser code execution) and several medium
-ones. All are fixed in `0004_hardening.sql` and covered by tests, including:
+ones. All are fixed (now in `0002_operational.sql` / `0003_rls.sql`, D15) and covered by tests, including:
 
 - the agent cannot create temp tables, tables or large objects; definer functions ignore shadow
   tables, have a pinned `search_path` and are owned by a non-superuser role;
@@ -42,5 +42,5 @@ ones. All are fixed in `0004_hardening.sql` and covered by tests, including:
 
 A second review pass (re-review of 0004) confirmed the critical hole closed and found that the new
 triggers leaked other tenants' case states through error messages, and that closing a case did not
-free its slot. Both fixed in `0005_hardening_followup.sql`: a foreign case now errors exactly like a
+free its slot. Both fixed: a foreign case now errors exactly like a
 nonexistent one, and closing a case releases its booking.

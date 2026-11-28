@@ -25,6 +25,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D12 | Contract and conversation language: Spanish | decided |
 | D13 | RLS scope, agent privileges and case-machine enforcement (Phase 2) | decided, partly superseded by D14 |
 | D14 | Hardening after the independent security review of Phase 2 | decided |
+| D15 | Squash migrations before first deployment; code clean-up | decided |
 
 ---
 
@@ -352,7 +353,7 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 
 **Status:** decided (2026-11-28), corrects D13
 
-**Context.** A separate reviewer (subagent, given the code but not our conclusions) attacked the DB layer as `agent_app`, the case D6 exists for: a tool bug or SQL injection running SQL as the agent. Findings were reproduced against the local DB. Migration `0004_hardening.sql` fixes them; each has a test.
+**Context.** A separate reviewer (subagent, given the code but not our conclusions) attacked the DB layer as `agent_app`, the case D6 exists for: a tool bug or SQL injection running SQL as the agent. Findings were reproduced against the local DB. Migration `0004_hardening.sql` fixed them (since squashed into 0002/0003, D15); each has a test.
 
 | # | Finding (severity) | Fix |
 |---|---|---|
@@ -368,7 +369,7 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 
 **Accepted residual risks (low).** A unique-violation error can reveal that a slot is taken by someone else; identity gaps reveal activity volume; an agent session could pre-insert `agent_events` rows with arbitrary turn/seq (the Phase 4 logger will allocate them server-side); same-state updates are not logged (only real changes are). Superuser can still disable triggers: append-only is absolute for the agent, a guard against accidents for admins.
 
-**Second pass (re-review of 0004, fixed in `0005_hardening_followup.sql`).** The critical hole was confirmed closed. New findings, all in the code 0004 added:
+**Second pass (re-review of 0004, fixed in `0005_hardening_followup.sql`, since squashed, D15).** The critical hole was confirmed closed. New findings, all in the code 0004 added:
 
 | # | Finding (severity) | Fix |
 |---|---|---|
@@ -380,3 +381,19 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 Also accepted (low): a case can be `confirmed` with no booking or pending with no held booking for an instant inside a tool's transaction (tool preconditions and Phase 5 tests cover the order); a session-level `SET app.actor` on a pooled admin connection would satisfy later transactions (operator endpoints must set it per transaction, as `transition_case` does); the DB does not check payer against cause, which is the domain code's job (rule 2) and is covered by eval category D.
 
 **Process.** Phase 2 was declared done before the review; it was not. For the remaining security-relevant phases (5, and the output guard in 4), the independent review runs before the phase is closed.
+
+---
+
+## D15 — Squash migrations before first deployment; code clean-up
+
+**Status:** decided (2026-11-28)
+
+**Context.** After two review rounds there were five migrations, and 0004/0005 redefined functions and replaced policies created in 0002/0003 (`reject_mutation` existed in three versions). Understanding today's security model meant replaying five files in your head. Nothing has been deployed.
+
+**Decision.** Squash into three files holding only final definitions: `0001_reference_data.sql` (reference data and contracts), `0002_operational.sql` (operational tables, case machine, business-rule triggers, append-only logs, the `rls_definer` role), `0003_rls.sql` (database hardening, `agent_app`, identity helpers, grants, policies). Verified equivalent: both chains applied to empty databases give the same `pg_dump --schema-only` except comments and the `case_transitions` policy, now explicitly `FOR SELECT` (the agent never had a write grant there). All 410 tests pass on the squashed set. Local databases must be recreated (`docker compose down -v`).
+
+**Rule from now on.** Migrations may be squashed only while nothing is deployed. From the first deployment, a pushed migration is never edited; changes go in a new file.
+
+**Other clean-ups in the same pass.** One shared `seeded` test fixture instead of three; migrations run once per test session; the seed loader names its columns and its docstring matches its behaviour; a clause template that prints a missing value fails in the template engine (`finalize`) instead of a search for the word "None"; one `WordingPath` type instead of a duplicated regex.
+
+**Kept on purpose.** The transition table exists in Python and SQL (readable errors for the agent, enforcement in the DB; a test keeps them equal). Empty packages from the CLAUDE.md layout stay until their phase. `FaultCause` is unused until Phase 5, where it defines the model's tool schema.
