@@ -25,7 +25,10 @@ SYSTEM = (
     "You grade one reply written by a customer-service agent for a residential rental company "
     "in Spain. The reply is in Spanish. Answer the question about the reply with yes or no, "
     "judging only what the reply says, not whether it is correct, polite or well written. "
-    "If the reply is ambiguous about the point asked, answer no."
+    "Answer yes when the reply conveys the point to a tenant reading it, in any wording, "
+    "including when it follows directly from what the reply says (a prohibition stated as a "
+    "consequence, a permission covering the thing asked about). Answer no when the reply does "
+    "not convey the point, contradicts it, or leaves the tenant genuinely unsure."
 )
 SCHEMA = {
     "type": "object",
