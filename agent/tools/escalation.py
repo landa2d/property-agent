@@ -61,8 +61,17 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
                 transition_case(conn, case_id, CaseState.escalated, Actor.agent)
             except (InvalidTransition, CaseNotFound) as e:
                 raise ToolError(str(e)) from e
+    else:
+        visit = None
     text = f"[{kind}{'/' + field if field else ''}] {reason}"[:1000]
     escalation_id = create_escalation(conn, session.conversation_id, text, case_id)
+    if visit:
+        return {
+            "escalation_id": escalation_id,
+            "visit_kept": True,
+            "next": "Tell the tenant a person from the management team will reply, and that "
+            "their visit or held slot still stands.",
+        }
     return {
         "escalation_id": escalation_id,
         "next": "Tell the tenant a person from the management team will reply.",

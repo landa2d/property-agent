@@ -11,7 +11,7 @@ from app.config import get_settings
 
 app = FastAPI(title="property-agent")
 # Bound to localhost (D21) and, against DNS rebinding, answering only to local host names (D25).
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 app.include_router(conversations)
 app.include_router(operator)
 

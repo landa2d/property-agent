@@ -37,7 +37,10 @@ def decide_approval(
         ).fetchone()
         tomorrow = get_settings().today + dt.timedelta(days=1)
         if held and held[0].astimezone(MADRID).date() < tomorrow:
-            raise ValueError("the held slot has passed; the tenant must choose a new one")
+            raise ValueError(
+                "the held slot has passed: reject this request, or ask the tenant to cancel"
+                " the case and report the fault again for a new slot"
+            )
     conn.execute(
         "UPDATE approvals SET status = %s, decided_at = now() WHERE id = %s",
         (decision, approval_id),

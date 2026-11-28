@@ -201,11 +201,13 @@ class ClaudeAgent:
         try:
             if tool is None:
                 raise ToolError(f"There is no tool called {name!r}.")
-            if refuse:  # one escalation per turn: injected text cannot flood the queue
+            if refuse and name == "set_fault_cause":  # it might escalate: wait a turn
                 raise ToolError(
-                    "Already escalated in this turn: a person will handle it. Now reply to the "
-                    "tenant; continue with other repairs in a later turn."
+                    "This turn already escalated. Classify this case's cause in the next turn;"
+                    " no person has this case yet. Now reply to the tenant."
                 )
+            if refuse:  # one escalation per turn: injected text cannot flood the queue
+                raise ToolError("Already escalated in this turn. Now reply to the tenant.")
             with tx():
                 result = tool.run(conn, session, args)
                 log.log(conn, "tool_call", {"tool": name, "input": args, "result": result})

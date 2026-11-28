@@ -14,7 +14,7 @@ NOWHERE = "00000000-0000-4000-8000-000000000000"
 @pytest.fixture
 def client(seeded):
     app.dependency_overrides[get_agent] = StubAgent
-    yield TestClient(app)
+    yield TestClient(app, base_url="http://localhost")
     app.dependency_overrides.clear()
 
 
