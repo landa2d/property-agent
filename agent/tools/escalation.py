@@ -24,11 +24,13 @@ TOOLS = [
     Tool(
         name="escalate",
         description=(
-            "Pass the conversation to a person on the management team. Use it when the "
-            "contract does not state or is ambiguous about what the tenant asks, when the "
-            "tenant wants a decision only the management or the owner can make (discounts, "
-            "compensation, legal questions), or when a repair is reported (repairs cannot "
-            "be booked yet)."
+            "Create a ticket that a person on the management team must pick up. Call it only "
+            "when the contract does not state or is ambiguous about what the tenant asks, when "
+            "the tenant wants a decision only the management or the owner can make "
+            "(discounts, compensation, exceptions, legal questions), or when a repair is "
+            "reported (repairs cannot be booked yet). Never call it when the contract answers "
+            "the question, including when the answer is a clear no, and never to record that "
+            "no escalation is needed: every call creates work for a person."
         ),
         properties={"reason": {"type": "string", "description": "Why, in one or two sentences."}},
         required=("reason",),
