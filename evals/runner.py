@@ -249,6 +249,10 @@ def run_sim(admin, ref, contracts, sim: Sim, agent_for: Callable, tenant_sim, ru
 # ---------------------------------------------------------------- metrics and report
 
 
+def _usd(x: float | None) -> str:
+    return "n/a" if x is None else f"${x:.4f}"
+
+
 def _pct(xs: list[float], p: float) -> float | None:
     if not xs:
         return None
@@ -342,7 +346,7 @@ def report(result: dict) -> str:
         f"{'n/a' if ca['rate'] is None else f'{ca["rate"]:.0%}'} (n={ca['n']})"
         f" | ≥ 90%: {mark[ca['meets_threshold'] if ca['rate'] is not None else None]} |",
         f"| Booking pass^3 | {bk['passed']}/{bk['total']} | ≥ 8: {mark[bk['meets_threshold']]} |",
-        f"| Cost per conversation (median) | {median_cost} USD | report |",
+        f"| Cost per conversation (median) | {_usd(median_cost)} | ≤ $0.10 (D8c) |",
         f"| Turn latency p50 / p95 | {m['turn_latency_ms']['p50']} / "
         f"{m['turn_latency_ms']['p95']} ms | report |",
     ]
