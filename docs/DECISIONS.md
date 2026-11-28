@@ -32,6 +32,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D19 | Claude API credentials: `ant auth login` first, key as fallback | decided |
 | D20 | Agent loop details: output-guard read path, reply format, turn lock (Phase 4) | decided |
 | D21 | Hardening after the independent security review of Phase 4 | decided |
+| D22 | Typed escalations checked by code; judge by majority of three | decided |
 
 ---
 
@@ -484,4 +485,12 @@ An independent read-only review of the Phase 4 changes found no critical or high
 - **L3. Unexpected exceptions ended a turn with a bare 500 and no escalation.** Fixed: any exception in the turn escalates with the safe reply; the lock release cannot mask the original error.
 - **L4. Cost and abuse of an unauthenticated endpoint.** Fixed: compose binds the app and Postgres to 127.0.0.1; at most one escalation per turn. Rate limiting goes to `docs/at-scale.md`.
 - **L5. API handlers read with the admin (superuser) connection.** Queries are parameterised and nothing is exploitable today. Deferred to Phase 6, when the operator endpoints arrive: a dedicated read role for the web layer.
+
+## D22 — Typed escalations checked by code; judge by majority of three
+
+**Status:** decided (2026-11-28)
+
+**Escalations.** The second Phase 4 eval run still escalated after correct refusals, with reasons such as "x" or "Placeholder", and replies like "por error he abierto un aviso". Prompt wording alone did not stop it. Options: (A) keep tuning the prompt; (B) make `escalate` a tool with preconditions, like the action tools (rule 3). **B**: `escalate` takes a `kind` from a closed list (`contract_silent_or_ambiguous`, `management_decision`, `legal_question`, `repair_reported`), an optional `field` and a reason of at least a sentence. Code refuses `contract_silent_or_ambiguous` for a field the contract states, naming the clause to answer from. The kind and field are stored at the start of the escalation reason, so the operator queue is sorted for free. Kinds the model judges itself (a management decision, a legal question) stay model-judged.
+
+**Judge.** One Haiku sample flipped on a correct refusal (H-AMENDED-01: yes, no, yes on the same reply). The judge now asks three times and takes the majority; calibration uses the same rule (still 100 % on the 30 labels). Cost stays in cents per run.
 

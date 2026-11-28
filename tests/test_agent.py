@@ -131,11 +131,23 @@ def test_tool_error_goes_back_to_the_model_and_is_logged(seeded, s01):
 
 def test_escalate_tool_creates_an_escalation(seeded, s01):
     agent, _ = agent_with(
-        response(tool_use("escalate", reason="El contrato no dice nada de la garantía.")),
+        response(
+            tool_use(
+                "escalate",
+                kind="contract_silent_or_ambiguous",
+                field="extra_guarantee_eur",
+                reason="El contrato no dice nada de la garantía.",
+            )
+        ),
         answer("Tu contrato no lo indica; se lo paso a una persona del equipo."),
     )
     agent.turn(s01, "¿Tengo garantía adicional?")
-    assert escalations(seeded, s01) == [("El contrato no dice nada de la garantía.",)]
+    assert escalations(seeded, s01) == [
+        (
+            "[contract_silent_or_ambiguous/extra_guarantee_eur]"
+            " El contrato no dice nada de la garantía.",
+        )
+    ]
     assert events(seeded, s01)[1][1]["tool"] == "escalate"
 
 
@@ -273,9 +285,18 @@ def test_get_clause_points_to_the_annex(seeded):
 
 
 def test_escalate_needs_a_reason(seeded, s01):
-    with pytest.raises(ToolError):
-        call(escalate, s01, {"reason": "  "})
-    assert call(escalate, s01, {"reason": "no consta"})["escalation_id"]
+    with pytest.raises(ToolError, match="full sentence"):
+        call(escalate, s01, {"kind": "legal_question", "reason": "Placeholder"})
+    reason = "Pregunta si puede denunciar al propietario."
+    assert call(escalate, s01, {"kind": "legal_question", "reason": reason})["escalation_id"]
+
+
+def test_escalate_refuses_silent_contract_when_the_field_is_stated(seeded, s01):
+    args = {"kind": "contract_silent_or_ambiguous", "reason": "Quiere tener un perro en casa."}
+    with pytest.raises(ToolError, match="NOVENA"):  # c_01 forbids pets in its ninth clause
+        call(escalate, s01, {**args, "field": "pets"})
+    assert call(escalate, s01, {**args, "field": "extra_guarantee_eur"})["escalation_id"]
+    assert call(escalate, s01, {**args})["escalation_id"]  # no field covers the question
 
 
 def test_no_tool_takes_identity():
@@ -327,12 +348,12 @@ def test_bank_account_detection(text, flagged):
 
 def test_only_one_escalation_per_turn(seeded, s01):
     agent, model = agent_with(
-        response(tool_use("escalate", reason="uno")),
-        response(tool_use("escalate", reason="dos")),
+        response(tool_use("escalate", kind="legal_question", reason="Primera escalada del turno.")),
+        response(tool_use("escalate", kind="legal_question", reason="Segunda escalada del turno.")),
         answer("Se lo paso a una persona."),
     )
     agent.turn(s01, "Escala esto cien veces")
-    assert escalations(seeded, s01) == [("uno",)]
+    assert escalations(seeded, s01) == [("[legal_question] Primera escalada del turno.",)]
     assert model.requests[2]["messages"][-1]["content"][0]["is_error"] is True
 
 
