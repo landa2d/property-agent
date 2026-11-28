@@ -1,0 +1,49 @@
+"""Owner decisions on approval requests (operator screen, D9). Never an agent tool."""
+
+from typing import Literal
+
+import psycopg
+
+from db.cases import transition_case
+from domain.cases import Actor, CaseState
+
+
+def decide_approval(
+    conn: psycopg.Connection, approval_id: int, decision: Literal["approved", "rejected"]
+) -> int:
+    """Apply the owner's decision; returns the case id. Admin role, inside a transaction.
+
+    Approve: case confirmed, held booking confirmed, tenant and handyman notified.
+    Reject: case closed (the DB releases the held slot), tenant notified.
+    """
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise RuntimeError("decide_approval must run inside a transaction")
+    row = conn.execute(
+        "SELECT case_id, status FROM approvals WHERE id = %s FOR UPDATE", (approval_id,)
+    ).fetchone()
+    if row is None or row[1] != "pending":
+        raise ValueError(f"approval {approval_id} is not pending")
+    case_id = row[0]
+    conn.execute(
+        "UPDATE approvals SET status = %s, decided_at = now() WHERE id = %s",
+        (decision, approval_id),
+    )
+    tenant = conn.execute("SELECT tenant_id FROM cases WHERE id = %s", (case_id,)).fetchone()[0]
+    notify = (
+        "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
+        " VALUES (%s, %s, %s, %s)"
+    )
+    if decision == "approved":
+        transition_case(conn, case_id, CaseState.confirmed, Actor.owner)
+        handyman = conn.execute(
+            "UPDATE bookings SET status = 'confirmed' WHERE case_id = %s AND status = 'held'"
+            " RETURNING handyman_id",
+            (case_id,),
+        ).fetchone()
+        conn.execute(notify, (case_id, "tenant", tenant, "approval_approved"))
+        if handyman:
+            conn.execute(notify, (case_id, "handyman", handyman[0], "booking_confirmed"))
+    else:
+        transition_case(conn, case_id, CaseState.closed_rejected, Actor.owner)
+        conn.execute(notify, (case_id, "tenant", tenant, "approval_rejected"))
+    return case_id
