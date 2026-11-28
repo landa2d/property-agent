@@ -173,7 +173,7 @@ def test_set_fault_cause_decides_the_payer(seeded, s01):
 
 @pytest.mark.parametrize(
     ("tenant", "contract", "cause"),
-    [("t_01", "c_01", "unclear"), ("t_01", "c_01", "common_element"), (None, "c_13", "age")],
+    [("t_01", "c_01", "unclear"), ("t_01", "c_01", "common_element")],
 )
 def test_set_fault_cause_escalates_when_a_person_must_decide(seeded, tenant, contract, cause):
     tenant = (
@@ -409,3 +409,13 @@ def test_only_local_hosts_are_served(seeded):
     client = TestClient(app, base_url="http://localhost")
     assert client.get("/health").status_code == 200
     assert client.get("/health", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_open_case_escalates_when_the_contract_does_not_settle_repairs(seeded):
+    tenant = seeded.execute(
+        "SELECT tenant_id FROM contract_tenants WHERE contract_id = 'c_13'"
+    ).fetchone()[0]  # c_13's repair clause is ambiguous: no cause would decide the payer
+    session = session_for(tenant, "c_13")
+    result = call(open_case, session, category="roller_blind", description="Se rompió la cinta")
+    assert result["escalated"] is True and "Do not ask for the cause" in result["next"]
+    assert state(seeded, result["case_id"]) == "escalated"

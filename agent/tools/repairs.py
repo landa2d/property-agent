@@ -155,6 +155,28 @@ def open_case(conn: psycopg.Connection, session: Session, args: dict) -> dict:
             " or escalate (repair_needs_person)."
         ) from e
     case_id, estimate = row
+    status, clause_id, number, title, quote = conn.execute(
+        "SELECT t.status, c.id, c.number, c.title, t.quote FROM contract_terms t"
+        " LEFT JOIN clauses c ON c.id = t.clause_id"
+        " WHERE t.contract_id = %s AND t.field = 'repair_responsibility'",
+        (session.contract_id,),
+    ).fetchone()
+    if status != TermStatus.stated:  # no cause would settle the payer: a person decides now
+        rule = "The contract does not settle who pays repairs."
+        create_escalation(
+            conn, session.conversation_id, f"[repair_needs_person] case {case_id}: {rule}", case_id
+        )
+        _move(conn, case_id, S.escalated)
+        return {
+            "case_id": case_id,
+            "escalated": True,
+            "rule": rule,
+            "clause": {"id": clause_id, "number": number, "title": title} if clause_id else None,
+            "quote": quote,
+            "next": "Do not ask for the cause. Tell the tenant the contract does not settle who "
+            "pays (quote it if useful) and that a person from the management team will contact "
+            "them.",
+        }
     return {
         "case_id": case_id,
         "category": args["category"],
@@ -433,7 +455,9 @@ TOOLS = [
     Tool(
         name="set_fault_cause",
         description=(
-            "Classify why the fault happened, from what the tenant said: daily_wear (worn by "
+            "Classify why the fault happened, from what the tenant said. If the tenant already "
+            "said they do not know what happened, call it now with unclear; do not ask again. "
+            "Causes: daily_wear (worn by "
             "normal use), age (old or deteriorated), misuse (damage caused by the occupants), "
             "common_element (comes from the building or another flat), unclear (the tenant "
             "does not know or it cannot be told). Code then decides who pays from the "

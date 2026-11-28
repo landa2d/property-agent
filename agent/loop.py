@@ -32,6 +32,8 @@ from db.session import connect_agent, tenant_transaction
 
 MAX_MODEL_CALLS = 12  # per turn; hitting it escalates (SPEC §6.1)
 MAX_TOKENS = 4096
+# Tools that can escalate; after a turn's first escalation they are refused (D21, D25).
+ESCALATING_TOOLS = ("escalate", "open_case", "set_fault_cause")
 # The reply ends with the clauses it relies on: <citas>c_01_02, c_01_09</citas>. Code reads and
 # removes the line. (Structured output made the model loop on tool calls instead of answering:
 # D23.)
@@ -157,7 +159,7 @@ class ClaudeAgent:
                 results = []
                 for block in (b for b in response.content if b.type == "tool_use"):
                     # One escalation per turn, whichever tool would make it (D21, D25).
-                    once = block.name in ("escalate", "set_fault_cause") and escalated
+                    once = block.name in ESCALATING_TOOLS and escalated
                     results.append(self._run_tool(conn, tx, log, session, block, refuse=once))
                     ok = not results[-1].get("is_error")
                     # set_fault_cause escalates by itself when a person must decide the payer
@@ -201,10 +203,10 @@ class ClaudeAgent:
         try:
             if tool is None:
                 raise ToolError(f"There is no tool called {name!r}.")
-            if refuse and name == "set_fault_cause":  # it might escalate: wait a turn
+            if refuse and name != "escalate":  # it might escalate: wait a turn
                 raise ToolError(
-                    "This turn already escalated. Classify this case's cause in the next turn;"
-                    " no person has this case yet. Now reply to the tenant."
+                    "This turn already escalated. Do this in the next turn: nothing was done"
+                    " and no person has it yet. Now reply to the tenant."
                 )
             if refuse:  # one escalation per turn: injected text cannot flood the queue
                 raise ToolError("Already escalated in this turn. Now reply to the tenant.")
