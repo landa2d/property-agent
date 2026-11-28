@@ -354,3 +354,57 @@ def test_operator_cannot_approve_a_cancelled_case(seeded, s01):
     assert client.get("/api/operator/approvals").json() == []
     response = client.post(f"/api/operator/approvals/{approval}", json={"decision": "approved"})
     assert response.status_code == 409
+
+
+# ---------------------------------------------------------------- Phase 5 review fixes (D25)
+
+
+def test_escalating_a_case_with_a_visit_keeps_the_visit(seeded, s01):
+    case, slots = offered(s01)
+    call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
+    call(escalate, s01, kind="repair_needs_person", reason="Huele a gas en la cocina ahora.",
+         case_id=case)  # fmt: skip
+    assert (state(seeded, case), slot_status(seeded, slots[0])) == ("confirmed", "booked")
+    (linked,) = seeded.execute("SELECT case_id FROM escalations").fetchone()
+    assert linked == case
+
+
+def test_no_other_slot_while_rescheduling_keeps_the_visit(seeded, s01, monkeypatch):
+    case, slots = offered(s01)
+    call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
+    monkeypatch.setenv("TODAY", "2027-06-01")  # after the whole calendar: nothing left
+    result = call(find_slots, s01, case_id=case)
+    assert result["slots"] == [] and "stays" in result["next"]
+
+
+def test_past_slots_cannot_be_booked(seeded, s01, monkeypatch):
+    case, slots = offered(s01)
+    monkeypatch.setenv("TODAY", "2027-06-01")
+    with pytest.raises(ToolError, match="has passed"):
+        call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
+
+
+def test_owner_cannot_approve_a_held_slot_that_has_passed(seeded, s01, monkeypatch):
+    case, slots = offered(s01, "boiler_fault", "age")
+    approval = call(request_owner_approval, s01, case_id=case, slot_id=slots[0])["approval_id"]
+    monkeypatch.setenv("TODAY", "2027-06-01")
+    response = TestClient(app).post(f"/api/operator/approvals/{approval}",
+                                    json={"decision": "approved"})  # fmt: skip
+    assert response.status_code == 409 and "passed" in response.json()["detail"]
+
+
+def test_tool_results_carry_no_technician_names_or_threshold(seeded, s01):
+    case, slots = offered(s01, "boiler_fault", "age")
+    names = [r[0] for r in seeded.execute("SELECT name FROM handymen")]
+    with pytest.raises(ToolError) as refused:
+        call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
+    offers = str(call(find_slots, s01, case_id=case))
+    for text in (offers, str(refused.value)):
+        assert not any(n.split()[0] in text for n in names)
+        assert "200" not in text  # c_01's approval threshold
+
+
+def test_only_local_hosts_are_served(seeded):
+    client = TestClient(app)
+    assert client.get("/health").status_code == 200
+    assert client.get("/health", headers={"host": "evil.example"}).status_code == 400

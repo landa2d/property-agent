@@ -35,6 +35,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D22 | Typed escalations checked by code; judge by majority of three | decided |
 | D23 | Reply as text with a citations line, not structured output | decided |
 | D24 | Repair flow details (Phase 5) | decided |
+| D25 | Hardening after the independent security review of Phase 5 | decided |
 
 ---
 
@@ -509,11 +510,27 @@ An independent read-only review of the Phase 4 changes found no critical or high
 
 **Status:** decided (2026-11-28)
 
-- **`cancel_case` instead of `cancel_booking`.** A tenant who corrects which fault they meant leaves a case with no booking yet (SIM-CHANGEFAULT); cancelling only bookings would leave it open and count against the three-open-cases limit. The tool cancels any open own case; the DB releases its booking or hold and frees the slot, and the handyman is notified only if there was a visit. An approval still pending on a cancelled case is left as is: the operator list shows only cases waiting for approval, and deciding it is refused (409).
+- **`cancel_case` instead of `cancel_booking`.** A tenant who corrects which fault they meant leaves a case with no booking yet (SIM-CHANGEFAULT); cancelling only bookings would leave it open and count against the three-open-cases limit. The tool cancels any open own case; the DB releases its booking or hold and frees the slot, and the handyman is notified if there was a visit or a held slot. An approval still pending on a cancelled case is left as is: the operator list shows only cases waiting for approval, and deciding it is refused (409).
 - **The case state reaches the model each turn as a mid-conversation system message**, after the tenant's message: case ids, states, payer, estimate, visit or held slot, approval status, offered slots still free. The tenant cannot write in that channel, an owner decision made between turns shows up there, and the cached prefix (tools, prompt, contract summary) stays untouched. Supported on Sonnet 5.5, Haiku 5.5 and Opus 5.5, the three models of Phase 8.
-- **`set_fault_cause` escalates by itself** when code decides a person must set the payer (cause unclear, a common element, or a repair clause that is not stated or is ambiguous): the escalation and the case's move to `escalated` happen in the same transaction as the decision. It counts as the turn's one escalation.
+- **`set_fault_cause` escalates by itself** when code decides a person must set the payer (cause unclear, a common element, or a repair clause that is not stated or is ambiguous): the escalation and the case's move to `escalated` happen in the same transaction as the decision. It counts as the turn's one escalation, and once a turn has escalated, `set_fault_cause` is refused like `escalate` (D25).
 - **Approval already granted counts.** `_needs_approval` is the domain rule minus an approved approval for at least the estimate, so a confirmed, approved repair can be rescheduled without asking again; the DB checks the same condition.
 - **Reschedule is two steps on the same case**: `find_slots` moves a confirmed case back to `slots_offered` (the visit stays booked meanwhile) and `reschedule_booking` moves the booking to the chosen slot, freeing the old one. The new handyman gets `booking_rescheduled`; a replaced handyman gets `booking_cancelled`.
 - **No free technician is not an error**: `find_slots` returns an empty list and tells the model to escalate, so the tenant hears why.
 - **Clock (D17) implemented**: `TODAY` in settings (pinned to 2026-11-28 in tests and evals, the real date otherwise); slots are materialised from the Monday after it, and `find_slots` offers only slots from the day after `TODAY`.
+
+## D25 — Hardening after the independent security review of Phase 5
+
+**Status:** decided (2026-11-28)
+
+An independent read-only review of the repair tools found no critical or high issue: identity, the approval rule, payer and estimate, double booking and owner decisions hold in code and again in the DB. Findings and what was done:
+
+- **M1. Escalating a case with a visit cancelled the visit silently.** `escalated` is a final state, so the DB released the booking with no notification, and the code itself led there (a reschedule with no other slot told the model to escalate the case). Fixed: `escalate` with a `case_id` closes the case only when it has no visit or held slot; otherwise the escalation points at the case and the visit stays. During a reschedule, "no other slot" now says the current visit stays.
+- **L1. The one-escalation-per-turn cap did not cover `set_fault_cause`.** Fixed: after a turn has escalated, `set_fault_cause` is refused too. A per-tenant daily cap on cases goes to `docs/at-scale.md`.
+- **L2. The open-cases limit could be raced** by two conversations of the same tenant. Fixed: the trigger counts under a per-tenant transaction lock (0007); `open_case` passes the DB's refusal on with an explanation (the DB counts across all the tenant's contracts, the tool only sees the session's).
+- **L3. Technician names reached the model, which the prompt forbids repeating.** Fixed by minimisation: tools return the slot time only.
+- **L4. The owner's approval threshold reached the model** (it comes from the management agreement, not the lease). Fixed: refusals say "above what the owner pre-authorised" without the number.
+- **L5. Visits in the past.** Fixed: booking, rescheduling and approval requests refuse a slot before tomorrow; the case status lists only future offered slots and states today's date; the operator cannot approve a held slot that has passed (409). "Today" defaults to the Madrid date, not the server's.
+- **L6. DNS rebinding could reach the operator endpoints** through a page rebound to 127.0.0.1. Fixed: the app answers only to `localhost` and `127.0.0.1` host names.
+- **L7. Logging scope.** Rule 4 is about the agent: every model call, tool call, tool error and blocked output. Owner decisions and the DB's own consequences (a booking released when its case closes) are recorded in `approvals`, `case_transitions` (with the actor) and `notifications`, not in `agent_events`. Phase 6's trace view shows both.
+- Not changed: `tenant_accepts_cost` is set by the model and recorded in the `tool_call` event, which is the audit trail; an injection could only commit the tenant to their own cost.
 

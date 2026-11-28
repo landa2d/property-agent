@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 import psycopg
 
 from agent.interface import Session
+from app.config import get_settings
 from domain.models import FIELDS
 
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / "system.md").read_text(encoding="utf-8")
@@ -98,7 +99,10 @@ def case_status(conn: psycopg.Connection, session: Session) -> str:
     ).fetchall()
     if not cases:
         return "Repair cases of this tenant: none."
-    lines = ["Repair cases of this tenant, as they stand now (newest first):"]
+    today = get_settings().today
+    tomorrow = dt.datetime.combine(today + dt.timedelta(days=1), dt.time(), MADRID)
+    lines = [f"Today is {today:%d/%m/%Y}. Repair cases of this tenant, as they stand now"
+             " (newest first):"]  # fmt: skip
     for case_id, category, state, payer, estimate in cases:
         lines.append(
             f"- Case {case_id}: {category}, state {state}, payer {payer or 'not decided'},"
@@ -120,8 +124,9 @@ def case_status(conn: psycopg.Connection, session: Session) -> str:
         if state == "slots_offered":
             offered = conn.execute(
                 "SELECT s.id, s.starts_at FROM slot_offers o JOIN slots s ON s.id = o.slot_id"
-                " WHERE o.case_id = %s AND s.status = 'free' ORDER BY s.starts_at",
-                (case_id,),
+                " WHERE o.case_id = %s AND s.status = 'free' AND s.starts_at >= %s"
+                " ORDER BY s.starts_at",
+                (case_id, tomorrow),
             ).fetchall()
             if offered:
                 slots = "; ".join(f"slot {sid} {when(t)}" for sid, t in offered)

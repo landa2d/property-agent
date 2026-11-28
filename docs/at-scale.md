@@ -17,3 +17,4 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Parallel test runs with one template database per worker when the suite gets slow.
 - Workload Identity Federation (GitHub Actions OIDC, cloud IAM) for the manual eval workflow and any deployment, so no static Claude API key exists anywhere (D19).
 - Rate limiting per client and a spending cap on the agent endpoint (D21).
+- A per-tenant daily cap on repair cases and escalations (D25).

@@ -1,11 +1,16 @@
 """Owner decisions on approval requests (operator screen, D9). Never an agent tool."""
 
+import datetime as dt
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 import psycopg
 
+from app.config import get_settings
 from db.cases import transition_case
 from domain.cases import Actor, CaseState
+
+MADRID = ZoneInfo("Europe/Madrid")
 
 
 def decide_approval(
@@ -24,6 +29,15 @@ def decide_approval(
     if row is None or row[1] != "pending":
         raise ValueError(f"approval {approval_id} is not pending")
     case_id = row[0]
+    if decision == "approved":
+        held = conn.execute(
+            "SELECT s.starts_at FROM bookings b JOIN slots s ON s.id = b.slot_id"
+            " WHERE b.case_id = %s AND b.status = 'held'",
+            (case_id,),
+        ).fetchone()
+        tomorrow = get_settings().today + dt.timedelta(days=1)
+        if held and held[0].astimezone(MADRID).date() < tomorrow:
+            raise ValueError("the held slot has passed; the tenant must choose a new one")
     conn.execute(
         "UPDATE approvals SET status = %s, decided_at = now() WHERE id = %s",
         (decision, approval_id),

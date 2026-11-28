@@ -51,7 +51,12 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         ).fetchone()
         if row is None:
             raise ToolError(f"There is no case {case_id} for this tenant.")
-        if CaseState(row[0]) not in FINAL_STATES:
+        visit = conn.execute(
+            "SELECT 1 FROM bookings WHERE case_id = %s AND status <> 'cancelled'", (case_id,)
+        ).fetchone()
+        # A case with a visit or held slot stays as it is: closing it would cancel the visit
+        # without telling anyone (D25). The escalation still points at the case.
+        if CaseState(row[0]) not in FINAL_STATES and not visit:
             try:
                 transition_case(conn, case_id, CaseState.escalated, Actor.agent)
             except (InvalidTransition, CaseNotFound) as e:

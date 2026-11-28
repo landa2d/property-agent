@@ -369,3 +369,24 @@ def test_unexpected_error_still_escalates(seeded, s01):
     reply = agent.turn(s01, "¿Cláusula?")
     assert reply.text == FALLBACK_REPLY
     assert "agent error (KeyError)" in escalations(seeded, s01)[0][0]
+
+
+def test_set_fault_cause_cannot_escalate_twice_in_a_turn(seeded, s01):
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+        cases = [
+            conn.execute(
+                "INSERT INTO cases (conversation_id, contract_id, tenant_id, category,"
+                " description) VALUES (%s, 'c_01', 't_01', 'dripping_tap', 'gotea') RETURNING id",
+                (s01.conversation_id,),
+            ).fetchone()[0]
+            for _ in range(2)
+        ]
+    unclear = {"cause": "unclear", "justification": "No sabe qué le ha pasado."}
+    agent, model = agent_with(
+        response(tool_use("set_fault_cause", case_id=cases[0], **unclear)),
+        response(tool_use("set_fault_cause", case_id=cases[1], **unclear)),
+        answer("Una persona del equipo te contactará."),
+    )
+    agent.turn(s01, "Dos averías raras")
+    assert len(escalations(seeded, s01)) == 1
+    assert model.requests[2]["messages"][-1]["content"][0]["is_error"] is True

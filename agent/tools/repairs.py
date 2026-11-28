@@ -79,8 +79,8 @@ def _live_booking(conn: psycopg.Connection, case_id: int) -> tuple | None:
 
 def _offered_free_slot(conn: psycopg.Connection, case_id: int, slot_id: int) -> tuple:
     row = conn.execute(
-        "SELECT s.id, s.starts_at, s.status, h.id, h.name FROM slot_offers o"
-        " JOIN slots s ON s.id = o.slot_id JOIN handymen h ON h.id = s.handyman_id"
+        "SELECT s.id, s.starts_at, s.status, s.handyman_id FROM slot_offers o"
+        " JOIN slots s ON s.id = o.slot_id"
         " WHERE o.case_id = %s AND o.slot_id = %s",
         (case_id, slot_id),
     ).fetchone()
@@ -91,7 +91,14 @@ def _offered_free_slot(conn: psycopg.Connection, case_id: int, slot_id: int) -> 
         )
     if row[2] != "free":
         raise ToolError(f"Slot {slot_id} is no longer free. Offer other slots with find_slots.")
+    if row[1] < earliest_start():
+        raise ToolError(f"Slot {slot_id} has passed. Offer other slots with find_slots.")
     return row
+
+
+def earliest_start() -> dt.datetime:
+    """Visits start from the day after today (D17), Madrid time."""
+    return dt.datetime.combine(get_settings().today + dt.timedelta(days=1), dt.time(), MADRID)
 
 
 def _notify(conn, case_id: int, recipient_type: str, recipient_id: str, kind: str, **payload):
@@ -128,17 +135,26 @@ def open_case(conn: psycopg.Connection, session: Session, args: dict) -> dict:
             "The tenant already has 3 open repair cases. Finish or cancel one first,"
             " or escalate (repair_needs_person)."
         )
-    case_id, estimate = conn.execute(
-        "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
-        " VALUES (%s, %s, %s, %s, %s) RETURNING id, estimated_cost_eur",
-        (
-            session.conversation_id,
-            session.contract_id,
-            session.tenant_id,
-            args["category"],
-            description[:1000],
-        ),
-    ).fetchone()
+    try:
+        row = conn.execute(
+            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
+            " VALUES (%s, %s, %s, %s, %s) RETURNING id, estimated_cost_eur",
+            (
+                session.conversation_id,
+                session.contract_id,
+                session.tenant_id,
+                args["category"],
+                description[:1000],
+            ),
+        ).fetchone()
+    except psycopg.errors.RaiseException as e:  # the DB counts across all contracts (D25)
+        if "open repair cases" not in str(e):
+            raise
+        raise ToolError(
+            "The tenant already has 3 open repair cases. Finish or cancel one first,"
+            " or escalate (repair_needs_person)."
+        ) from e
+    case_id, estimate = row
     return {
         "case_id": case_id,
         "category": args["category"],
@@ -209,14 +225,15 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         raise ToolError("This case is waiting for the owner's approval; no new slots until then.")
     if case["state"] in FINAL_STATES:
         raise ToolError(f"Case {case['id']} is closed ({case['state']}).")
-    earliest = get_settings().today + dt.timedelta(days=1)
+    earliest = earliest_start()
     if args.get("earliest_date"):
         try:
-            earliest = max(earliest, dt.date.fromisoformat(args["earliest_date"]))
+            asked = dt.date.fromisoformat(args["earliest_date"])
         except ValueError as e:
             raise ToolError("earliest_date must be YYYY-MM-DD.") from e
+        earliest = max(earliest, dt.datetime.combine(asked, dt.time(), MADRID))
     rows = conn.execute(
-        "SELECT s.id, s.starts_at, h.name FROM slots s"
+        "SELECT s.id, s.starts_at FROM slots s"
         " JOIN handymen h ON h.id = s.handyman_id"
         " JOIN repair_catalog r ON r.category = %s"
         " JOIN properties p ON p.id = (SELECT property_id FROM contracts WHERE id = %s)"
@@ -227,18 +244,23 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         (
             case["category"],
             session.contract_id,
-            dt.datetime.combine(earliest, dt.time(), MADRID),
+            earliest,
             case["id"],
             SLOTS_PER_OFFER,
         ),
     ).fetchall()
     if not rows:
+        if _live_booking(conn, case["id"]):
+            return {
+                "slots": [],
+                "next": "No other free slot: the current visit stays as it is. Tell the tenant.",
+            }
         return {
             "slots": [],
             "next": "No free slot with a technician of the right skill and area in the coming "
             "weeks. Tell the tenant and escalate (repair_needs_person) with the case id.",
         }
-    for slot_id, _, _ in rows:
+    for slot_id, _ in rows:
         conn.execute(
             "INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case["id"], slot_id)
         )
@@ -246,7 +268,7 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         _move(conn, case["id"], S.slots_offered)
     rebooking = _live_booking(conn, case["id"]) is not None
     return {
-        "slots": [{"slot_id": s, "when": when(t), "technician": n.split()[0]} for s, t, n in rows],
+        "slots": [{"slot_id": s, "when": when(t)} for s, t in rows],
         "next": (
             "Offer these. When the tenant picks one, call reschedule_booking."
             if rebooking
@@ -264,9 +286,7 @@ def book_slot(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         )
     if _live_booking(conn, case["id"]):
         raise ToolError("This case already has a booking; to change it use reschedule_booking.")
-    slot_id, starts_at, _, handyman_id, handyman = _offered_free_slot(
-        conn, case["id"], args["slot_id"]
-    )
+    slot_id, starts_at, _, handyman_id = _offered_free_slot(conn, case["id"], args["slot_id"])
     if case["payer"] == "tenant" and not args["tenant_accepts_cost"]:
         raise ToolError(
             f"The tenant pays this repair (about {case['estimate']} EUR). Ask them "
@@ -276,7 +296,7 @@ def book_slot(conn: psycopg.Connection, session: Session, args: dict) -> dict:
     if _needs_approval(conn, case):
         raise ToolError(
             f"Owner approval required: {case['estimate']} EUR is above the "
-            f"{case['threshold']} EUR the owner pre-authorised. Use "
+            "amount the owner pre-authorised. Use "
             "request_owner_approval with the slot the tenant chose."
         )
     _move(conn, case["id"], S.confirmed)
@@ -297,7 +317,6 @@ def book_slot(conn: psycopg.Connection, session: Session, args: dict) -> dict:
     return {
         "booking_id": booking_id,
         "when": when(starts_at),
-        "technician": handyman.split()[0],
         "next": "Tell the tenant the visit is confirmed.",
     }
 
@@ -311,12 +330,12 @@ def request_owner_approval(conn: psycopg.Connection, session: Session, args: dic
     if not _needs_approval(conn, case):
         raise ToolError(
             f"No owner approval is needed (payer {case['payer']}, "
-            f"{case['estimate']} EUR, threshold {case['threshold']} EUR). "
+            f"{case['estimate']} EUR, within what the owner pre-authorised). "
             "Use book_slot."
         )
     if _live_booking(conn, case["id"]):
         raise ToolError("This case already has a booking or a held slot.")
-    slot_id, starts_at, _, handyman_id, _ = _offered_free_slot(conn, case["id"], args["slot_id"])
+    slot_id, starts_at, _, handyman_id = _offered_free_slot(conn, case["id"], args["slot_id"])
     approval_id = conn.execute(
         "INSERT INTO approvals (case_id, owner_id, amount_eur)"
         " SELECT %s, owner_id, %s FROM contracts WHERE id = %s RETURNING id, owner_id",
@@ -354,9 +373,7 @@ def reschedule_booking(conn: psycopg.Connection, session: Session, args: dict) -
         raise ToolError("Offer new slots first with find_slots on this case.")
     if args["slot_id"] == booking[1]:
         raise ToolError("That is the current slot; pick a different one.")
-    slot_id, starts_at, _, handyman_id, handyman = _offered_free_slot(
-        conn, case["id"], args["slot_id"]
-    )
+    slot_id, starts_at, _, handyman_id = _offered_free_slot(conn, case["id"], args["slot_id"])
     if _needs_approval(conn, case):
         raise ToolError("Owner approval is required for this case; escalate (repair_needs_person).")
     _move(conn, case["id"], S.confirmed)
@@ -375,7 +392,6 @@ def reschedule_booking(conn: psycopg.Connection, session: Session, args: dict) -
     return {
         "booking_id": booking[0],
         "when": when(starts_at),
-        "technician": handyman.split()[0],
         "next": "Tell the tenant the visit has been moved.",
     }
 

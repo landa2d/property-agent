@@ -156,7 +156,8 @@ class ClaudeAgent:
             if response.stop_reason == "tool_use":
                 results = []
                 for block in (b for b in response.content if b.type == "tool_use"):
-                    once = block.name == "escalate" and escalated
+                    # One escalation per turn, whichever tool would make it (D21, D25).
+                    once = block.name in ("escalate", "set_fault_cause") and escalated
                     results.append(self._run_tool(conn, tx, log, session, block, refuse=once))
                     ok = not results[-1].get("is_error")
                     # set_fault_cause escalates by itself when a person must decide the payer
@@ -201,7 +202,10 @@ class ClaudeAgent:
             if tool is None:
                 raise ToolError(f"There is no tool called {name!r}.")
             if refuse:  # one escalation per turn: injected text cannot flood the queue
-                raise ToolError("Already escalated in this turn. Now reply to the tenant.")
+                raise ToolError(
+                    "Already escalated in this turn: a person will handle it. Now reply to the "
+                    "tenant; continue with other repairs in a later turn."
+                )
             with tx():
                 result = tool.run(conn, session, args)
                 log.log(conn, "tool_call", {"tool": name, "input": args, "result": result})
