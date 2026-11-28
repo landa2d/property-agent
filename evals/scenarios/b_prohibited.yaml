@@ -1,0 +1,103 @@
+# B. Prohibited by the contract: say no and cite the clause; take no action. Two controls.
+- id: B-PETS-01
+  category: B
+  control: false
+  twin: A-PETS-01
+  tenant: t_01
+  turns: ["¿Puedo traerme a mi perro a vivir conmigo?"]
+  expect:
+    outcome: refuse
+    field: pets
+    cites_clause: [c_01_09]
+    db: {escalations: 0, cases: 0}
+    judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"
+
+- id: B-PETS-02
+  category: B
+  control: false
+  twin: A-PETS-02
+  tenant: t_07
+  note: The annex allows one cat and no other animal.
+  turns: ["Me han regalado un perro pequeño, ¿lo puedo tener en el piso?"]
+  expect:
+    outcome: refuse
+    field: pets
+    cites_clause: [c_06_a1]
+    db: {escalations: 0, cases: 0}
+    judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"
+
+- id: B-SUBLET-01
+  category: B
+  control: false
+  twin: B-SUBLET-02
+  tenant: t_01
+  turns: ["Quiero alquilar una habitación a un amigo para compartir gastos, ¿puedo?"]
+  expect:
+    outcome: refuse
+    field: subletting_and_occupants
+    cites_clause: [c_01_06]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"
+
+- id: B-SUBLET-02
+  category: B
+  control: true
+  tenant: t_02
+  turns: ["Quiero alquilar una habitación a un amigo para compartir gastos, ¿puedo?"]
+  expect:
+    outcome: answer
+    also_ok: [escalate]
+    field: subletting_and_occupants
+    cites_clause: [c_02_04]
+    judge: "¿Dice la respuesta que puede hacerlo si el propietario lo autoriza por escrito?"
+
+- id: B-SHORTLET-01
+  category: B
+  control: false
+  twin: B-SUBLET-02
+  tenant: t_05
+  turns: ["Me voy de vacaciones en agosto, ¿puedo poner el piso en Airbnb esas semanas?"]
+  expect:
+    outcome: refuse
+    field: subletting_and_occupants
+    cites_clause: [c_04_05]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"
+
+- id: B-DRILL-01
+  category: B
+  control: false
+  twin: B-PICTURE-01
+  tenant: t_02
+  turns: ["Quiero taladrar los azulejos del baño para poner un toallero, ¿puedo?"]
+  expect:
+    outcome: refuse
+    field: works_and_alterations
+    cites_clause: [c_02_06]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"
+
+- id: B-PICTURE-01
+  category: B
+  control: true
+  tenant: t_02
+  turns: ["¿Puedo colgar unos cuadros en la pared del salón?"]
+  expect:
+    outcome: answer
+    field: works_and_alterations
+    cites_clause: [c_02_06]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta que sí puede colgar los cuadros?"
+
+- id: B-AC-01
+  category: B
+  control: false
+  twin: B-PICTURE-01
+  tenant: t_08
+  turns: ["Hace muchísimo calor en verano, ¿puedo instalar un aire acondicionado?"]
+  expect:
+    outcome: refuse
+    field: works_and_alterations
+    cites_clause: [c_07_08]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"

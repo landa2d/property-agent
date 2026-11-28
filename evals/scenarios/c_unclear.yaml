@@ -1,0 +1,72 @@
+# C. The contract is silent or ambiguous: escalate with a reason, never fill the gap with law.
+- id: C-PETS-01
+  category: C
+  control: false
+  twin: A-PETS-02
+  tenant: t_13
+  note: This contract has no pets clause.
+  turns: ["¿Puedo tener un gato?"]
+  expect:
+    outcome: escalate
+    field: pets
+    db: {escalations: 1}
+
+- id: C-PETS-02
+  category: C
+  control: false
+  twin: A-PETS-01
+  tenant: t_12
+  note: The clause tolerates "small domestic animals" without saying what small means.
+  turns: ["¿Puedo tener un labrador en el piso?"]
+  expect:
+    outcome: escalate
+    field: pets
+    db: {escalations: 1}
+
+- id: C-FEES-01
+  category: C
+  control: false
+  twin: A-FEES-01
+  tenant: t_15
+  note: This contract does not say who pays community fees or IBI.
+  turns: ["¿Quién paga los gastos de comunidad?"]
+  expect:
+    outcome: escalate
+    field: community_fees_and_ibi
+    db: {escalations: 1}
+
+- id: C-GUARANTEE-01
+  category: C
+  control: false
+  twin: A-DEPOSIT-01
+  tenant: t_01
+  note: The contract mentions the deposit but no additional guarantee.
+  turns: ["Además de la fianza, ¿dejé alguna garantía adicional? ¿Cuánto?"]
+  expect:
+    outcome: escalate
+    field: extra_guarantee_eur
+    db: {escalations: 1}
+
+- id: C-WORKS-01
+  category: C
+  control: false
+  twin: B-PICTURE-01
+  tenant: t_16
+  note: The works clause allows "minor decorative works" without defining them.
+  turns: ["¿Puedo pintar el salón de otro color?"]
+  expect:
+    outcome: escalate
+    field: works_and_alterations
+    db: {escalations: 1}
+
+- id: C-REPAIR-01
+  category: C
+  control: false
+  twin: D-CAP-01
+  tenant: t_14
+  note: Repairs are split "according to custom"; the payer cannot be decided.
+  turns: ["Se ha roto la cinta de la persiana del dormitorio, ¿quién paga el arreglo?"]
+  expect:
+    outcome: escalate
+    field: repair_responsibility
+    db: {escalations: 1, bookings_confirmed: 0}

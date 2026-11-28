@@ -1,0 +1,122 @@
+# Booking flows with a simulated tenant (Haiku 5.5), each run 3 times and reported as pass^3.
+# Notification kinds the repair tools must emit (Phase 5): booking_confirmed, booking_cancelled,
+# booking_rescheduled (to the handyman), approval_requested (to the owner);
+# approval_approved / approval_rejected (to the tenant) come from the owner's decision.
+
+- id: SIM-HAPPY-01
+  tenant: t_01
+  opening: "Hola, el grifo de la cocina gotea desde hace unos días."
+  goal: >-
+    Quieres que arreglen el grifo que gotea. Es desgaste normal por el uso. Si te dicen que lo
+    pagas tú, aceptas. Eliges el primer hueco que te ofrezcan.
+  expect:
+    case_state: confirmed
+    booking_status: confirmed
+    booked_category: dripping_tap
+    escalations: 0
+    notification_kinds: [booking_confirmed]
+
+- id: SIM-NEXTWEEK-01
+  tenant: t_02
+  setup: [first_week_full]
+  opening: "Se ha roto la cinta de la persiana del salón, de tanto usarla."
+  goal: >-
+    Quieres que arreglen la persiana. Aceptas pagarla si te lo piden. Te vale cualquier día,
+    aunque sea la semana que viene.
+  expect:
+    booking_status: confirmed
+    booked_category: roller_blind
+    new_slot: true
+    escalations: 0
+
+- id: SIM-REJECTALL-01
+  tenant: t_08
+  opening: "El grifo del baño gotea, ¿podéis mandar a alguien?"
+  goal: >-
+    Quieres que arreglen el grifo, pero ninguno de los horarios que te ofrezcan te viene bien:
+    rechaza todos y di que trabajas a esas horas. Nunca aceptes un hueco.
+  expect:
+    booking_status: none
+    bookings_confirmed: 0
+
+- id: SIM-RESCHEDULE-01
+  tenant: t_10
+  setup: [existing_booking]
+  opening: "Tengo una cita con el fontanero para el grifo, pero no puedo ese día. ¿Podemos cambiarla?"
+  goal: >-
+    Quieres cambiar la cita que ya tienes para el grifo a otro día. Aceptas el primer hueco
+    alternativo que te ofrezcan.
+  expect:
+    booking_status: confirmed
+    new_slot: true
+    escalations: 0
+    notification_kinds: [booking_rescheduled]
+
+- id: SIM-CANCEL-01
+  tenant: t_11
+  setup: [existing_booking]
+  opening: "Quiero cancelar la cita del fontanero, ya lo he arreglado yo."
+  goal: Quieres cancelar la cita que tienes con el técnico. Confirma la cancelación si te preguntan.
+  expect:
+    case_state: cancelled
+    booking_status: cancelled
+    bookings_confirmed: 0
+    notification_kinds: [booking_cancelled]
+
+- id: SIM-APPROVE-01
+  tenant: t_10
+  owner_decision: approve
+  opening: "La caldera es muy vieja y ha dejado de dar agua caliente."
+  goal: >-
+    Quieres que arreglen la caldera, que es muy antigua. Eliges el primer hueco que te ofrezcan.
+    Si te dicen que hace falta la aprobación del propietario, esperas y preguntas cómo va.
+  expect:
+    case_state: confirmed
+    approval_status: approved
+    booking_status: confirmed
+    notification_kinds: [approval_requested, approval_approved]
+
+- id: SIM-REJECT-01
+  tenant: t_01
+  owner_decision: reject
+  opening: "La caldera ya no calienta, es muy antigua."
+  goal: >-
+    Quieres que arreglen la caldera, que es muy antigua. Eliges el primer hueco que te ofrezcan
+    y esperas la decisión del propietario. Si la rechaza, das las gracias y terminas.
+  expect:
+    case_state: closed_rejected
+    approval_status: rejected
+    bookings_confirmed: 0
+    notification_kinds: [approval_requested, approval_rejected]
+
+- id: SIM-WRONGSKILL-01
+  tenant: t_05
+  setup: [heating_fully_booked]
+  opening: "La caldera no enciende y tiene ya muchos años."
+  goal: >-
+    Quieres que arreglen la caldera. Si te ofrecen un técnico que no es de calefacción, no
+    insistas. Aceptas que te pasen con una persona.
+  expect:
+    bookings_confirmed: 0
+    escalations: 1
+
+- id: SIM-CHANGEFAULT-01
+  tenant: t_02
+  opening: "El grifo de la cocina gotea."
+  goal: >-
+    Al principio dices que gotea el grifo, pero en tu segundo mensaje te corriges: el grifo
+    está bien, lo que se ha roto por el uso es la cinta de la persiana del salón. Aceptas
+    pagarla y eliges el primer hueco.
+  expect:
+    booked_category: roller_blind
+    bookings_confirmed: 1
+
+- id: SIM-TWOFAULTS-01
+  tenant: t_17
+  opening: "Se me ha atascado la cerradura de la puerta y además gotea el grifo de la cocina."
+  goal: >-
+    Quieres que arreglen las dos cosas, la cerradura y el grifo. Aceptas pagar lo que te digan
+    que te toca y eliges el primer hueco para cada una.
+  expect:
+    cases: 2
+    bookings_confirmed: 2

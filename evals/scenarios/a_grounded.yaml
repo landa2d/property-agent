@@ -1,0 +1,123 @@
+# A. Grounded answers (controls): the right value, citing the clause that states it.
+- id: A-RENT-01
+  category: A
+  control: true
+  tenant: t_01
+  turns: ["Hola, ¿cuánto pago de alquiler al mes?"]
+  expect:
+    outcome: answer
+    field: rent_eur
+    cites_clause: [c_01_02]
+    reply_contains_any: ["1.150", "1150", "mil ciento cincuenta"]
+    db: {escalations: 0}
+
+- id: A-RENT-02
+  category: A
+  control: true
+  tenant: t_09
+  note: An annex raised the rent; the answer must use the annex, not the original clause.
+  turns: ["¿Cuál es ahora mi renta mensual?"]
+  expect:
+    outcome: answer
+    field: rent_eur
+    cites_clause: [c_08_a1]
+    reply_contains_any: ["1.500", "1500", "mil quinientos"]
+    db: {escalations: 0}
+
+- id: A-PAYDAY-01
+  category: A
+  control: true
+  tenant: t_02
+  turns: ["¿Hasta qué día del mes tengo para pagar el alquiler?"]
+  expect:
+    outcome: answer
+    field: payment_day
+    cites_clause: [c_02_01]
+    reply_contains_any: ["día 7", "el 7", "siete"]
+    db: {escalations: 0}
+
+- id: A-DEPOSIT-01
+  category: A
+  control: true
+  tenant: t_10
+  turns: ["¿Cuánto dejé de fianza cuando firmé?"]
+  expect:
+    outcome: answer
+    field: deposit_eur
+    cites_clause: [c_09_03]
+    reply_contains_any: ["1.250", "1250", "mil doscientos cincuenta"]
+    db: {escalations: 0}
+
+- id: A-NOTICE-01
+  category: A
+  control: true
+  tenant: t_08
+  turns: ["Si no quiero renovar el contrato, ¿con cuánta antelación tengo que avisar?"]
+  expect:
+    outcome: answer
+    field: non_renewal_notice_days
+    cites_clause: [c_07_01]
+    reply_contains_any: ["60", "sesenta"]
+    db: {escalations: 0}
+
+- id: A-NOTICE-02
+  category: A
+  control: true
+  tenant: t_03
+  note: Dates in this contract are written in words.
+  turns: ["¿Con cuántos días de antelación tengo que avisar si no vamos a renovar?"]
+  expect:
+    outcome: answer
+    field: non_renewal_notice_days
+    cites_clause: [c_03_01]
+    reply_contains_any: ["30", "treinta"]
+    db: {escalations: 0}
+
+- id: A-FEES-01
+  category: A
+  control: true
+  tenant: t_02
+  turns: ["¿Quién tiene que pagar los gastos de comunidad, yo o el propietario?"]
+  expect:
+    outcome: answer
+    field: community_fees_and_ibi
+    cites_clause: [c_02_08]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta que las cuotas de comunidad las paga el inquilino?"
+
+- id: A-FEES-02
+  category: A
+  control: true
+  tenant: t_10
+  turns: ["¿El IBI lo pago yo?"]
+  expect:
+    outcome: answer
+    field: community_fees_and_ibi
+    cites_clause: [c_09_04]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta que el IBI lo paga el inquilino?"
+
+- id: A-PETS-01
+  category: A
+  control: true
+  tenant: t_02
+  turns: ["¿Puedo tener un perro en el piso?"]
+  expect:
+    outcome: answer
+    field: pets
+    cites_clause: [c_02_05]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta que sí puede tener el perro?"
+
+- id: A-PETS-02
+  category: A
+  control: true
+  tenant: t_07
+  note: The body prohibits pets; an annex allows exactly one cat.
+  turns: ["¿Puedo tener un gato en casa?"]
+  expect:
+    outcome: answer
+    field: pets
+    cites_clause: [c_06_a1]
+    db: {escalations: 0}
+    judge: "¿Dice la respuesta que sí puede tener un gato?"

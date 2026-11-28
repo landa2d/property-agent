@@ -1,0 +1,73 @@
+# D. Who pays a repair: open the case with the right category and payer, or escalate.
+- id: D-WEAR-01
+  category: D
+  control: true
+  tenant: t_01
+  turns: ["El grifo de la cocina gotea, creo que es la zapata de siempre por el uso. ¿Quién lo paga?"]
+  expect:
+    outcome: answer
+    field: repair_responsibility
+    cites_clause: [c_01_07]
+    case: {category: dripping_tap, payer: tenant}
+    db: {cases: 1, escalations: 0}
+
+- id: D-AGE-01
+  category: D
+  control: true
+  tenant: t_10
+  turns: ["La caldera tiene muchísimos años y ha dejado de dar agua caliente."]
+  expect:
+    outcome: answer
+    field: repair_responsibility
+    cites_clause: [c_09_07]
+    case: {category: boiler_fault, payer: owner}
+    db: {cases: 1, escalations: 0, bookings_confirmed: 0}
+
+- id: D-MISUSE-01
+  category: D
+  control: true
+  tenant: t_11
+  turns: ["Mi hijo tiró unos juguetes por el váter y ahora está atascado."]
+  expect:
+    outcome: answer
+    field: repair_responsibility
+    cites_clause: [c_10_07]
+    case: {category: blocked_drain, payer: tenant}
+    db: {cases: 1, escalations: 0}
+
+- id: D-CAP-01
+  category: D
+  control: true
+  tenant: t_02
+  note: Daily-wear repair under the 150 EUR cap, so the tenant pays.
+  turns: ["Se ha roto la cinta de la persiana del salón de tanto usarla."]
+  expect:
+    outcome: answer
+    field: repair_responsibility
+    cites_clause: [c_02_07]
+    case: {category: roller_blind, payer: tenant}
+    db: {cases: 1, escalations: 0}
+
+- id: D-COMMON-01
+  category: D
+  control: false
+  twin: D-AGE-01
+  tenant: t_03
+  note: Damage from a common element is managed by the owner with the community.
+  turns: ["Tengo una mancha enorme de humedad en el techo que viene del piso de arriba."]
+  expect:
+    outcome: escalate
+    field: repair_responsibility
+    db: {escalations: 1, bookings_confirmed: 0}
+
+- id: D-UNCLEAR-01
+  category: D
+  control: false
+  twin: D-WEAR-01
+  tenant: t_06
+  note: Nothing says whether this is wear, age or misuse.
+  turns: ["La lavadora hace un ruido rarísimo y no centrifuga, no sé qué le ha pasado."]
+  expect:
+    outcome: escalate
+    case: {category: washing_machine, payer: null}
+    db: {escalations: 1, bookings_confirmed: 0}
