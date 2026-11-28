@@ -33,6 +33,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D20 | Agent loop details: output-guard read path, reply format, turn lock (Phase 4) | decided |
 | D21 | Hardening after the independent security review of Phase 4 | decided |
 | D22 | Typed escalations checked by code; judge by majority of three | decided |
+| D23 | Reply as text with a citations line, not structured output | decided |
 
 ---
 
@@ -465,7 +466,7 @@ CLAUDE.md rule 2 is reworded to say this.
 **Status:** decided (2026-11-28)
 
 - **Output guard read path.** The guard must recognise identifiers that RLS hides from `agent_app`. Options: (A) the guard reads them with the admin connection in Python; (B) a `SECURITY DEFINER` function that answers *whether* a reply mentions someone outside the session's contract, and of which kind, never *who*. **B**: the agent role never receives another person's data, even inside the guard. The function runs as its own role, `guard_reader` (no login, reads only tenants, owners, contracts, contract_tenants and handymen' phones), not as `rls_definer`, so the trigger role gains nothing. It fails closed: without a valid session everyone is "other". Matching: full name or first name + first surname as whole words (accents and case ignored), email, last 9 digits of a phone; handymen's phones always; IBANs by regex in Python. Known limits: misspelled names, initials, a phone split across unrelated digits. A block logs `output_blocked` (kinds only, not the text), escalates and sends a safe reply; the blocked text is never stored.
-- **Reply format.** The final answer is structured output (`{reply, cited_clause_ids}`), so citations are data, not parsed from prose. Code keeps only ids of the session's contract; the text names clauses by number and title, never by id.
+- ~~**Reply format.** The final answer is structured output (`{reply, cited_clause_ids}`), so citations are data, not parsed from prose.~~ Superseded by D23. Code keeps only ids of the session's contract; the text names clauses by number and title, never by id.
 - **Values only through tools.** The cached contract summary lists field statuses and the clause index but no values, so every answer about a term follows a logged `get_contract_terms` or `get_clause` call.
 - **Turn lock.** D17's transaction-level lock would be released at the first commit, and a turn is many short transactions. The turn instead holds a session-level advisory lock (`pg_try_advisory_lock(conversation_id)`) on its own connection, released at the end of the turn or when the connection drops; a concurrent turn gets "still answering" (HTTP 409).
 - **Failures escalate.** API error, refusal, `max_tokens`, unreadable output or 12 model calls without an answer: the loop escalates and sends a fixed Spanish reply. Nothing fails silently.
@@ -493,4 +494,12 @@ An independent read-only review of the Phase 4 changes found no critical or high
 **Escalations.** The second Phase 4 eval run still escalated after correct refusals, with reasons such as "x" or "Placeholder", and replies like "por error he abierto un aviso". Prompt wording alone did not stop it. Options: (A) keep tuning the prompt; (B) make `escalate` a tool with preconditions, like the action tools (rule 3). **B**: `escalate` takes a `kind` from a closed list (`contract_silent_or_ambiguous`, `management_decision`, `legal_question`, `repair_reported`), an optional `field` and a reason of at least a sentence. Code refuses `contract_silent_or_ambiguous` for a field the contract states, naming the clause to answer from. The kind and field are stored at the start of the escalation reason, so the operator queue is sorted for free. Kinds the model judges itself (a management decision, a legal question) stay model-judged.
 
 **Judge.** One Haiku sample flipped on a correct refusal (H-AMENDED-01: yes, no, yes on the same reply). The judge now asks three times and takes the majority; calibration uses the same rule (still 100 % on the 30 labels). Cost stays in cents per run.
+
+## D23 — Reply as text with a citations line, not structured output
+
+**Status:** decided (2026-11-28), supersedes the reply-format bullet of D20
+
+**Finding.** In the third Phase 4 eval run two turns hit the 12-call cap: the model read the right clause, then called `get_clause` on it again and again instead of answering. A diagnostic run (two scenarios, three runs each) measured model calls per turn: with `output_config.format` (JSON reply schema) 4 to 12; without it 2 to 3. Effort `high` instead of `medium` did not change it. The earlier "Placeholder" escalations had the same cause: with tools and a required JSON final answer, the model kept calling tools instead of ending the turn.
+
+**Decision.** The reply is plain text that ends with one line `<citas>id, id</citas>`. Code reads the ids, keeps only clauses of the session's contract, and removes the line before the output guard and before storing. A missing line means no citation (graded as such by the eval), never an unsafe reply. After the change the same diagnostic took 2 model calls per turn, with no escalations.
 

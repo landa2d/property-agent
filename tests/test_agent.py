@@ -1,6 +1,5 @@
 """The agent loop, tools and output guard (Phase 4), with a scripted model: no API calls."""
 
-import json
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -26,8 +25,7 @@ def tool_use(name, **args):
 
 
 def text_block(reply, cited=()):
-    text = json.dumps({"reply": reply, "cited_clause_ids": list(cited)}, ensure_ascii=False)
-    return SimpleNamespace(type="text", text=text)
+    return SimpleNamespace(type="text", text=f"{reply}\n<citas>{', '.join(cited)}</citas>")
 
 
 def response(*blocks, stop_reason=None):
@@ -173,10 +171,10 @@ def test_previous_turns_are_sent_as_history(seeded, s01):
         ([response(tool_use("get_contract_terms", fields=["rent_eur"]))], "model calls"),
         ([response(text_block("..."), stop_reason="refusal")], "refusal"),
         ([response(text_block("..."), stop_reason="max_tokens")], "max_tokens"),
-        ([response(SimpleNamespace(type="text", text="no json"))], "unreadable"),
+        ([response(SimpleNamespace(type="text", text="<citas>c_01_02</citas>"))], "empty"),
         ([anthropic.APIConnectionError(request=httpx.Request("POST", "https://x"))], "failed"),
     ],
-    ids=["call_cap", "refusal", "max_tokens", "bad_json", "api_error"],
+    ids=["call_cap", "refusal", "max_tokens", "empty_reply", "api_error"],
 )
 def test_failures_escalate_with_a_safe_reply(seeded, s01, script, reason):
     agent, model = agent_with(*script)
@@ -208,7 +206,7 @@ def test_request_shape_keeps_identity_out_and_the_prefix_cacheable(seeded, s01):
         assert not {"tenant_id", "contract_id"} & set(tool["input_schema"]["properties"])
     assert [t["name"] for t in first["tools"]] == sorted(t["name"] for t in first["tools"])
     assert "tool_choice" not in first  # forced tool use is rejected on current models
-    assert first["output_config"]["format"]["type"] == "json_schema"
+    assert "format" not in first["output_config"]  # structured output made the model loop (D23)
     # Static prompt identical for every tenant; the contract summary is the tenant's own.
     assert first["system"][0] == second["system"][0]
     assert first["system"][0]["text"] == SYSTEM_PROMPT

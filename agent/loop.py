@@ -13,6 +13,7 @@ the DB as plain text, without thinking blocks.
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager, suppress
@@ -31,15 +32,10 @@ from db.session import connect_agent, tenant_transaction
 
 MAX_MODEL_CALLS = 12  # per turn; hitting it escalates (SPEC §6.1)
 MAX_TOKENS = 4096
-REPLY_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reply": {"type": "string", "description": "The message for the tenant, in Spanish."},
-        "cited_clause_ids": {"type": "array", "items": {"type": "string"}},
-    },
-    "required": ["reply", "cited_clause_ids"],
-    "additionalProperties": False,
-}
+# The reply ends with the clauses it relies on: <citas>c_01_02, c_01_09</citas>. Code reads and
+# removes the line. (Structured output made the model loop on tool calls instead of answering:
+# D23.)
+CITATIONS = re.compile(r"<citas>(.*?)</citas>", re.DOTALL)
 FALLBACK_REPLY = (
     "Perdona, ahora mismo no puedo darte una respuesta. He pasado tu consulta a una persona "
     "del equipo de gestión, que te contestará lo antes posible."
@@ -129,10 +125,7 @@ class ClaudeAgent:
                     system=system,
                     tools=self.tool_definitions,
                     messages=messages,
-                    output_config={
-                        "effort": self.effort,
-                        "format": {"type": "json_schema", "schema": REPLY_SCHEMA},
-                    },
+                    output_config={"effort": self.effort},
                     cache_control={"type": "ephemeral"},  # moves forward as the turn grows
                 )
             except anthropic.APIError as e:
@@ -172,12 +165,14 @@ class ClaudeAgent:
         return None, f"no reply after {MAX_MODEL_CALLS} model calls"
 
     def _final(self, conn, tx: Tx, session: Session, response) -> tuple[Reply | None, str]:
-        try:
-            text = next(b.text for b in response.content if b.type == "text")
-            data = json.loads(text)
-            reply, cited = data["reply"].strip(), list(dict.fromkeys(data["cited_clause_ids"]))
-        except (StopIteration, ValueError, KeyError, TypeError, AttributeError):
-            return None, "unreadable model reply"
+        text = "".join(b.text for b in response.content if b.type == "text")
+        cited = [
+            c.strip()
+            for found in CITATIONS.findall(text)
+            for c in re.split(r"[,\s]+", found)
+            if c.strip()
+        ]
+        reply = CITATIONS.sub("", text).strip()
         if not reply:
             return None, "empty model reply"
         with tx():  # keep only clauses of this contract
@@ -188,7 +183,7 @@ class ClaudeAgent:
                     (cited, session.contract_id),
                 )
             }
-        return Reply(reply, [c for c in cited if c in valid]), ""
+        return Reply(reply, [c for c in dict.fromkeys(cited) if c in valid]), ""
 
     def _run_tool(
         self, conn, tx: Tx, log: EventLog, session: Session, block, refuse: bool = False
