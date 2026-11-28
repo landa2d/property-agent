@@ -14,6 +14,9 @@ def transition_case(
     conn: psycopg.Connection, case_id: int, to_state: CaseState, actor: Actor
 ) -> CaseState:
     """Move a case to `to_state`; returns the previous state. Runs in the caller's transaction."""
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        # Outside a transaction the row lock and app.actor would end immediately.
+        raise RuntimeError("transition_case must run inside a transaction")
     row = conn.execute("SELECT state FROM cases WHERE id = %s FOR UPDATE", (case_id,)).fetchone()
     if row is None:  # also the answer when RLS hides another tenant's case
         raise CaseNotFound(f"No case {case_id} for this tenant.")

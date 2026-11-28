@@ -23,7 +23,8 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D10 | One-command startup, CI, secrets hygiene | decided (B + two-tier CI) |
 | D11 | Seed pipeline details (Phase 1) | decided |
 | D12 | Contract and conversation language: Spanish | decided |
-| D13 | RLS scope, agent privileges and case-machine enforcement (Phase 2) | decided |
+| D13 | RLS scope, agent privileges and case-machine enforcement (Phase 2) | decided, partly superseded by D14 |
+| D14 | Hardening after the independent security review of Phase 2 | decided |
 
 ---
 
@@ -331,11 +332,11 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 
 **Two scopes.**
 - *Contract-scoped* (every tenant on the contract): contract, clauses, terms, parties, property, cases and everything hanging off a case (transitions, offers, bookings, approvals). Co-tenants share the flat, so they see its repairs.
-- *Person-scoped* (only the tenant themself): conversations, messages, escalations, agent events. A co-tenant does not read their flatmate's chat. A tenant can see a co-tenant's case but cannot modify it (the `cases` write check requires `tenant_id = current tenant`).
+- *Person-scoped* (only the tenant themself): conversations, messages, escalations, agent events. A co-tenant does not read their flatmate's chat. A tenant can see a co-tenant's case but cannot modify it (the `cases` write check requires `tenant_id = current tenant`). *(As first written this held for `cases` only, not for bookings, offers, approvals or notifications. Fixed in D14.)*
 
 **Least privilege for `agent_app`.** Read-only on contract data and parties. No DELETE or TRUNCATE anywhere. Approvals: INSERT only, status must be `pending`, owner must be the contract's owner; the agent can never decide one. `agent_events` and `notifications`: INSERT only. `case_transitions`: read only (written by a trigger). Handymen without phone numbers.
 
-**Case machine enforced twice.** `domain/cases.py` holds the transition table with the actors allowed for each edge and gives the agent a readable error. Migration 0002 holds the same table (a test keeps them equal) and a trigger on `cases` that rejects any other transition for every role and logs every state change to `case_transitions`. The actor comes from the connection: `agent_app` is always `agent`, whatever it claims; other roles state theirs in `app.actor`. So "pending approval → confirmed" is impossible for the agent even if a tool skips the domain check. The matching `agent_events` `state_change` row is written by the agent loop (Phase 4).
+**Case machine enforced twice.** `domain/cases.py` holds the transition table with the actors allowed for each edge and gives the agent a readable error. Migration 0002 holds the same table (a test keeps them equal) and a trigger on `cases` that rejects any other transition for every role and logs every state change to `case_transitions`. The actor comes from the connection: `agent_app` is always `agent`, whatever it claims; other roles state theirs in `app.actor`. So "pending approval → confirmed" is impossible for the agent even if a tool skips the domain check. *(Incomplete as first written: the approval rule itself was not enforced in the DB, and SECURITY DEFINER functions could be redirected by temp tables. Fixed in D14.)* The matching `agent_events` `state_change` row is written by the agent loop (Phase 4).
 
 **Transitions added to the SPEC §5 diagram.** `slots_offered → slots_offered` (offer more slots) and `confirmed → slots_offered` (reschedule). `confirmed` is not final: it can still be cancelled or escalated. Final states: escalated, cancelled, closed_rejected.
 
@@ -344,3 +345,27 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 **Identity binding.** `agent_app` logs in with its own password, taken from `AGENT_DATABASE_URL` (not from a migration). `tenant_transaction` refuses a non-agent connection and refuses to run inside an open transaction (it would become a savepoint and the tenant setting would outlive it); agent connections are autocommit. Known limit: any `agent_app` session can set `app.tenant_id` itself, so the binding relies on server code, never on the model (which writes no SQL). At scale: identity from a signed claim (e.g. Supabase JWT) instead of a settable variable — listed in at-scale.md.
 
 **Open for Phase 4.** The output guard must know other parties' identifiers to block them, which `agent_app` cannot read by design; it will use a separate read path.
+
+---
+
+## D14 — Hardening after the independent security review of Phase 2
+
+**Status:** decided (2026-11-28), corrects D13
+
+**Context.** A separate reviewer (subagent, given the code but not our conclusions) attacked the DB layer as `agent_app`, the case D6 exists for: a tool bug or SQL injection running SQL as the agent. Findings were reproduced against the local DB. Migration `0004_hardening.sql` fixes them; each has a test.
+
+| # | Finding (severity) | Fix |
+|---|---|---|
+| 1 | **Critical.** SECURITY DEFINER functions owned by the superuser used `search_path = public`; Postgres searches `pg_temp` first for tables, so a temp table named `contract_tenants` exposed all 16 contracts, a temp `case_state_transitions` let the agent confirm a pending approval, and a trigger on a temp table ran arbitrary SQL as superuser. | TEMP revoked from PUBLIC; definer functions pinned to `search_path = pg_catalog, pg_temp` with every table schema-qualified; owned by `rls_definer` (NOLOGIN, not superuser, only the grants it needs, BYPASSRLS to see real rows). Large-object creation revoked. |
+| 2 | DB did not enforce the approval rule; agent could write `payer` and `estimated_cost_eur`. | Estimate set from `repair_catalog` by trigger, agent has no column privilege on it. Payer and cause required to enter `payer_decided` and frozen afterwards. Entering `pending_owner_approval` needs a pending approval; entering `confirmed` with payer owner above threshold needs an approved approval for at least the estimate, for every role. Approval requests must be pending, for the case's own owner and for exactly the estimate. |
+| 3 | Bookings and slots bypassed the case machine; any tenant could mark every slot booked. | Agent lost UPDATE on slots; slot status is derived from bookings by trigger. A live booking needs a free slot offered to its case; its handyman is taken from the slot; `held` needs a pending case, `confirmed` a confirmed case. Offers need a free slot of a handyman with the right skill and zone. |
+| 4 | Co-tenants could modify each other's case through bookings, offers, approvals, notifications. | Reads stay contract-scoped; writes on those tables require the tenant's own case. |
+| 5 | The seed loader's `TRUNCATE ... CASCADE` erased the append-only logs. | TRUNCATE trigger on both logs. Admin can reset only by setting `app.reset_logs` in the transaction; the loader does so only when no conversation exists, otherwise refuses (`--reset` to force on a dev DB). App start skips the reload instead of failing. |
+| 6 | Actor fell back to `operator` when unset; `transition_case` on an autocommit connection lost its lock and actor. | Non-agent roles must set `app.actor` or the trigger raises. `transition_case` requires an open transaction. |
+| 7 | Any `agent_app` session can set `app.tenant_id`. | Unchanged by design (see D13, at-scale.md). RLS protects against a tool that forgets a filter, not against arbitrary SQL with a chosen identity. |
+| 8 | Notifications to any recipient. | Recipient must be a tenant or the owner of the case's contract, or a handyman offered for the case. |
+| 9 | Approval owner checked against any of the tenant's contracts. | Checked against the case's own contract (part of 2). |
+
+**Accepted residual risks (low).** A unique-violation error can reveal that a slot is taken by someone else; identity gaps reveal activity volume; an agent session could pre-insert `agent_events` rows with arbitrary turn/seq (the Phase 4 logger will allocate them server-side); same-state updates are not logged (only real changes are). Superuser can still disable triggers: append-only is absolute for the agent, a guard against accidents for admins.
+
+**Process.** Phase 2 was declared done before the review; it was not. For the remaining security-relevant phases (5, and the output guard in 4), the independent review runs before the phase is closed.

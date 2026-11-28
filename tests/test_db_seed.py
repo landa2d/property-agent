@@ -4,14 +4,12 @@ import psycopg
 import pytest
 
 from data.seeds import load_reference
-from db.migrate import migrate
 from db.seed import load_contracts, seed
 
 
 @pytest.fixture
 def seeded(conn):
-    migrate(conn)
-    seed(conn, load_reference(), load_contracts())
+    seed(conn, load_reference(), load_contracts(), reset=True)
     return conn
 
 

@@ -1,4 +1,4 @@
-"""Case state machine: domain table, DB table and DB trigger agree (SPEC §5, D13)."""
+"""Case state machine and the business rules the DB enforces (SPEC §5, D13, D14)."""
 
 import itertools
 
@@ -7,8 +7,7 @@ import pytest
 
 from data.seeds import load_reference
 from db.cases import CaseNotFound, transition_case
-from db.migrate import migrate
-from db.seed import load_contracts, seed
+from db.seed import LiveDataError, load_contracts, seed
 from db.session import connect_agent, tenant_transaction
 from domain.cases import (
     FINAL_STATES,
@@ -18,8 +17,12 @@ from domain.cases import (
     InvalidTransition,
     check_transition,
 )
+from tests.db_helpers import act_as, book, decide, new_case, offer, request_approval, slot_status
 
 S, A = CaseState, Actor
+RaiseException = psycopg.errors.RaiseException
+
+# ---------------------------------------------------------------- domain table
 
 
 @pytest.mark.parametrize(("frm", "to", "actor"), list(itertools.product(S, S, A)))
@@ -46,100 +49,175 @@ def test_only_owner_or_operator_decides_an_approval():
         check_transition(S.pending_owner_approval, S.confirmed, A.agent)
 
 
-def test_happy_paths_are_allowed():
-    paths = [
-        [S.reported, S.payer_decided, S.slots_offered, S.confirmed],
-        [S.reported, S.payer_decided, S.slots_offered, S.pending_owner_approval, S.confirmed],
-    ]
-    for path in paths:
-        for frm, to in itertools.pairwise(path):
-            actor = A.owner if frm == S.pending_owner_approval else A.agent
-            check_transition(frm, to, actor)
-
-
-# ---------------------------------------------------------------- database
+# ---------------------------------------------------------------- database fixtures
 
 
 @pytest.fixture
-def case(conn):
-    """A fresh case for t_01, created by the admin role."""
-    migrate(conn)
-    seed(conn, load_reference(), load_contracts())
-    with conn.transaction():
-        conv = conn.execute(
-            "INSERT INTO conversations (tenant_id, contract_id)"
-            " VALUES ('t_01', 'c_01') RETURNING id"
-        ).fetchone()[0]
-        return conn.execute(
-            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
-            " VALUES (%s, 'c_01', 't_01', 'boiler_fault', 'no hot water') RETURNING id",
-            (conv,),
-        ).fetchone()[0]
+def fresh(conn):
+    seed(conn, load_reference(), load_contracts(), reset=True)
+    return conn
 
 
-def _set_state(conn, case_id, state):
-    """Move a case forward as the admin role, acting as the agent would."""
-    conn.execute("SELECT set_config('app.actor', 'agent', true)")
-    conn.execute("UPDATE cases SET state = %s WHERE id = %s", (state, case_id))
+@pytest.fixture
+def boiler(fresh):
+    """t_01 (c_01, threshold 200): boiler fault, catalogue cost 280, owner pays -> approval."""
+    with fresh.transaction():
+        _, case = new_case(fresh, "t_01", "c_01", "boiler_fault")
+        decide(fresh, case, payer="owner", cause="age")
+        (slot,) = offer(fresh, case)
+    return case, slot
+
+
+@pytest.fixture
+def tap(fresh):
+    """t_01: dripping tap, cost 60, tenant pays -> no approval needed."""
+    with fresh.transaction():
+        _, case = new_case(fresh, "t_01", "c_01", "dripping_tap")
+        decide(fresh, case, payer="tenant")
+        (slot,) = offer(fresh, case)
+    return case, slot
+
+
+def _state(conn, case):
+    return conn.execute("SELECT state FROM cases WHERE id = %s", (case,)).fetchone()[0]
+
+
+# ---------------------------------------------------------------- transition table in the DB
 
 
 def test_db_table_equals_domain_table(conn):
-    migrate(conn)
     rows = conn.execute("SELECT from_state, to_state, actors FROM case_state_transitions")
     db = {(S(f), S(t)): frozenset(A(a) for a in actors) for f, t, actors in rows}
     assert db == TRANSITIONS
 
 
-def test_creation_is_logged_and_must_start_reported(conn, case):
-    log = conn.execute(
+def test_creation_is_logged_and_must_start_reported(fresh):
+    with fresh.transaction():
+        _, case = new_case(fresh, "t_01", "c_01")
+    log = fresh.execute(
         "SELECT from_state, to_state, actor FROM case_transitions WHERE case_id = %s", (case,)
     ).fetchall()
-    assert log == [(None, "reported", "operator")]
-    with (
-        pytest.raises(psycopg.errors.RaiseException, match="start in state reported"),
-        conn.transaction(),
-    ):
-        conn.execute(
-            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category,"
-            " description, state) SELECT conversation_id, contract_id, tenant_id, category,"
-            " description, 'confirmed' FROM cases WHERE id = %s",
+    assert log == [(None, "reported", "agent")]
+    with pytest.raises(RaiseException, match="start in state reported"), fresh.transaction():
+        act_as(fresh, "operator")
+        fresh.execute(
+            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
+            " state) SELECT conversation_id, contract_id, tenant_id, category, description,"
+            " 'confirmed' FROM cases WHERE id = %s",
             (case,),
         )
 
 
-def test_trigger_rejects_disallowed_transition_for_any_role(conn, case):
+def test_trigger_rejects_disallowed_transition_for_any_role(fresh, tap):
+    case, _ = tap
     with (
-        pytest.raises(psycopg.errors.RaiseException, match="reported -> confirmed"),
-        conn.transaction(),
+        pytest.raises(RaiseException, match="slots_offered -> payer_decided"),
+        fresh.transaction(),
     ):
-        conn.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
+        act_as(fresh, "operator")
+        fresh.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (case,))
 
 
-def test_transition_case_logs_actor(conn, case):
-    with conn.transaction():
-        transition_case(conn, case, S.payer_decided, A.agent)
-        transition_case(conn, case, S.slots_offered, A.agent)
-        transition_case(conn, case, S.pending_owner_approval, A.agent)
-        transition_case(conn, case, S.confirmed, A.owner)
-    log = conn.execute(
+# ---------------------------------------------------------------- code decides (rule 2)
+
+
+def test_estimate_comes_from_the_catalogue(fresh):
+    with fresh.transaction():
+        act_as(fresh, "agent")
+        conv = fresh.execute(
+            "INSERT INTO conversations (tenant_id, contract_id) VALUES ('t_01', 'c_01')"
+            " RETURNING id"
+        ).fetchone()[0]
+        cost = fresh.execute(
+            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
+            " estimated_cost_eur) VALUES (%s, 'c_01', 't_01', 'boiler_fault', 'x', 1)"
+            " RETURNING estimated_cost_eur",
+            (conv,),
+        ).fetchone()[0]
+    assert cost == 280
+
+
+def test_payer_needs_cause_and_is_frozen_once_decided(fresh, boiler):
+    case, _ = boiler
+    with pytest.raises(RaiseException, match="fixed once decided"), fresh.transaction():
+        act_as(fresh, "agent")
+        fresh.execute("UPDATE cases SET payer = 'tenant' WHERE id = %s", (case,))
+    with fresh.transaction():
+        _, other = new_case(fresh, "t_01", "c_01")
+    with pytest.raises(RaiseException, match="payer and cause must be set"), fresh.transaction():
+        act_as(fresh, "agent")
+        fresh.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (other,))
+
+
+# ---------------------------------------------------------------- approval rule (review finding 2)
+
+
+@pytest.mark.parametrize("actor", ["agent", "owner", "operator"])
+def test_cannot_confirm_above_threshold_without_approval(fresh, boiler, actor):
+    case, _ = boiler
+    with pytest.raises(RaiseException), fresh.transaction():
+        act_as(fresh, actor)
+        fresh.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
+
+
+def test_pending_requires_an_approval_request(fresh, boiler):
+    case, _ = boiler
+    with pytest.raises(RaiseException, match="no pending approval"), fresh.transaction():
+        act_as(fresh, "agent")
+        fresh.execute("UPDATE cases SET state = 'pending_owner_approval' WHERE id = %s", (case,))
+
+
+def test_owner_approval_flow(fresh, boiler):
+    case, slot = boiler
+    with fresh.transaction():
+        approval = request_approval(fresh, case, slot)
+    assert slot_status(fresh, slot) == "held"
+    # Not approved yet: even the owner cannot confirm.
+    with pytest.raises(RaiseException, match="owner approval required"), fresh.transaction():
+        transition_case(fresh, case, S.confirmed, A.owner)
+    with fresh.transaction():
+        fresh.execute(
+            "UPDATE approvals SET status = 'approved', decided_at = now() WHERE id = %s",
+            (approval,),
+        )
+        transition_case(fresh, case, S.confirmed, A.owner)
+        fresh.execute("UPDATE bookings SET status = 'confirmed' WHERE case_id = %s", (case,))
+    assert slot_status(fresh, slot) == "booked"
+    log = fresh.execute(
         "SELECT to_state, actor FROM case_transitions WHERE case_id = %s ORDER BY id", (case,)
     ).fetchall()
     assert log[-1] == ("confirmed", "owner")
 
 
-def test_transition_case_raises_domain_error_before_touching_db(conn, case):
-    with pytest.raises(InvalidTransition), conn.transaction():
-        transition_case(conn, case, S.confirmed, A.agent)
+def test_approval_for_less_than_the_estimate_is_not_enough(fresh, boiler):
+    case, slot = boiler
+    with fresh.transaction():
+        approval = request_approval(fresh, case, slot)
+        fresh.execute(
+            "UPDATE approvals SET status = 'approved', decided_at = now(), amount_eur = 100"
+            " WHERE id = %s",
+            (approval,),
+        )
+    with pytest.raises(RaiseException, match="owner approval required"), fresh.transaction():
+        transition_case(fresh, case, S.confirmed, A.owner)
 
 
-def test_agent_cannot_approve_even_bypassing_domain_check(conn, case):
+def test_no_approval_needed_when_tenant_pays(fresh, tap):
+    case, slot = tap
+    with fresh.transaction():
+        book(fresh, case, slot)
+    assert _state(fresh, case) == "confirmed"
+    assert slot_status(fresh, slot) == "booked"
+
+
+def test_agent_cannot_approve_even_writing_sql(fresh, boiler):
     """A bug that skips check_transition still cannot confirm a pending approval."""
-    with conn.transaction():
-        for state in (S.payer_decided, S.slots_offered, S.pending_owner_approval):
-            _set_state(conn, case, state)
+    case, slot = boiler
+    with fresh.transaction():
+        request_approval(fresh, case, slot)
     with connect_agent() as agent:
         with (
-            pytest.raises(psycopg.errors.RaiseException, match="not allowed for agent"),
+            pytest.raises(RaiseException, match="not allowed for agent"),
             tenant_transaction(agent, "t_01"),
         ):
             agent.execute("SELECT set_config('app.actor', 'owner', true)")  # forged
@@ -150,10 +228,89 @@ def test_agent_cannot_approve_even_bypassing_domain_check(conn, case):
                 "SELECT actor FROM case_transitions WHERE case_id = %s ORDER BY id DESC LIMIT 1",
                 (case,),
             ).fetchone()[0]
-            assert actor == "agent"
+    assert actor == "agent"
 
 
-def test_agent_cannot_transition_another_tenants_case(conn, case):
+# ---------------------------------------------------------------- bookings (review finding 3)
+
+
+def test_booking_needs_an_offered_free_slot(fresh, tap):
+    case, offered = tap
+    other = fresh.execute(
+        "SELECT id FROM slots WHERE status = 'free' AND id <> %s LIMIT 1", (offered,)
+    ).fetchone()[0]
+    with pytest.raises(RaiseException, match="was not offered"), fresh.transaction():
+        book(fresh, case, other)
+
+
+def test_booking_handyman_is_derived_from_the_slot(fresh, tap):
+    case, slot = tap
+    with fresh.transaction():
+        booking = book(fresh, case, slot)
+    handyman, slot_handyman = fresh.execute(
+        "SELECT b.handyman_id, s.handyman_id FROM bookings b JOIN slots s ON s.id = b.slot_id"
+        " WHERE b.id = %s",
+        (booking,),
+    ).fetchone()
+    assert handyman == slot_handyman != "ignored"
+
+
+def test_booking_status_must_match_case_state(fresh, tap):
+    case, slot = tap
+    with pytest.raises(RaiseException, match="needs a confirmed case"), fresh.transaction():
+        act_as(fresh, "agent")
+        fresh.execute(
+            "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
+            " VALUES (%s, %s, 'x', 'confirmed')",
+            (case, slot),
+        )
+
+
+def test_cannot_offer_wrong_skill_or_booked_slot(fresh, tap):
+    case, _ = tap  # dripping tap in chamberi: needs plumbing
+    wrong_skill = fresh.execute(
+        "SELECT id FROM slots WHERE handyman_id = 'h_03' AND status = 'free' LIMIT 1"
+    ).fetchone()[0]  # h_03: electrical/appliances
+    booked = fresh.execute("SELECT id FROM slots WHERE status = 'booked' LIMIT 1").fetchone()[0]
+    for slot in (wrong_skill, booked):
+        with pytest.raises(RaiseException, match="not a free slot"), fresh.transaction():
+            fresh.execute(
+                "INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, slot)
+            )
+
+
+def test_cancelling_frees_the_slot_and_no_double_booking(fresh, tap):
+    case, slot = tap
+    with fresh.transaction():
+        book(fresh, case, slot)
+    with fresh.transaction():
+        _, second = new_case(fresh, "t_01", "c_01")
+        decide(fresh, second, payer="tenant")
+    with pytest.raises(RaiseException, match="not a free slot"), fresh.transaction():
+        fresh.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (second, slot))
+    with fresh.transaction():
+        act_as(fresh, "agent")
+        fresh.execute("UPDATE bookings SET status = 'cancelled' WHERE case_id = %s", (case,))
+    assert slot_status(fresh, slot) == "free"
+
+
+# ---------------------------------------------------------------- transition_case and actors
+
+
+def test_transition_case_raises_domain_error_before_touching_db(fresh, tap):
+    case, _ = tap
+    with pytest.raises(InvalidTransition), fresh.transaction():
+        transition_case(fresh, case, S.reported, A.agent)
+
+
+def test_transition_case_requires_a_transaction(fresh, tap):
+    case, _ = tap
+    with pytest.raises(RuntimeError, match="inside a transaction"):
+        transition_case(fresh, case, S.escalated, A.operator)
+
+
+def test_agent_cannot_transition_another_tenants_case(tap):
+    case, _ = tap
     with (
         connect_agent() as agent,
         pytest.raises(CaseNotFound),
@@ -162,29 +319,29 @@ def test_agent_cannot_transition_another_tenants_case(conn, case):
         transition_case(agent, case, S.escalated, A.agent)
 
 
+# ---------------------------------------------------------------- logs (review finding 5)
+
+
 @pytest.mark.parametrize("table", ["case_transitions", "agent_events"])
-def test_logs_are_append_only_even_for_admin(conn, case, table):
-    with conn.transaction():
-        conn.execute(
+def test_logs_are_append_only_for_admin_too(fresh, tap, table):
+    case, _ = tap
+    with fresh.transaction():
+        fresh.execute(
             "INSERT INTO agent_events (conversation_id, turn, seq, kind)"
             " SELECT conversation_id, 1, 1, 'state_change' FROM cases WHERE id = %s",
             (case,),
         )
     column = "at" if table == "case_transitions" else "created_at"
-    for statement in (f"UPDATE {table} SET {column} = now()", f"DELETE FROM {table}"):
-        with (
-            pytest.raises(psycopg.errors.RaiseException, match="append-only"),
-            conn.transaction(),
-        ):
-            conn.execute(statement)
+    for statement in (
+        f"UPDATE {table} SET {column} = now()",
+        f"DELETE FROM {table}",
+        f"TRUNCATE {table} CASCADE",
+    ):
+        with pytest.raises(RaiseException, match="append-only"), fresh.transaction():
+            fresh.execute(statement)
 
 
-def test_no_double_booking(conn, case):
-    slot, handyman = conn.execute("SELECT id, handyman_id FROM slots LIMIT 1").fetchone()
-    with pytest.raises(psycopg.errors.UniqueViolation), conn.transaction():
-        for _ in range(2):
-            conn.execute(
-                "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
-                " VALUES (%s, %s, %s, 'held')",
-                (case, slot, handyman),
-            )
+def test_seed_refuses_to_erase_live_data(fresh, tap):
+    with pytest.raises(LiveDataError, match="conversation"):
+        seed(fresh, load_reference(), load_contracts())
+    assert fresh.execute("SELECT count(*) FROM case_transitions").fetchone()[0] > 0

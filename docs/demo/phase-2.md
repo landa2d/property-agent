@@ -2,7 +2,7 @@
 
 ```
 docker compose up -d db
-make test                       # 362 tests; the RLS ones are in tests/test_rls.py
+make test                       # ~400 tests; RLS in tests/test_rls.py, rules in test_case_machine.py
 uv run pytest tests/test_rls.py -v -k "exactly_their_rows"
 ```
 
@@ -25,3 +25,17 @@ role; the agent cannot confirm a pending approval even by writing SQL directly a
 `app.actor`; every state change is logged with its actor; logs are append-only; no double booking.
 
 Sanity check done while building: making the `bookings` policy `USING (true)` fails 5 tests.
+
+## After the security review (D14)
+
+An independent review found a critical hole (temp tables shadowing tables inside SECURITY DEFINER
+functions gave the agent role every contract and superuser code execution) and several medium
+ones. All are fixed in `0004_hardening.sql` and covered by tests, including:
+
+- the agent cannot create temp tables, tables or large objects; definer functions ignore shadow
+  tables, have a pinned `search_path` and are owned by a non-superuser role;
+- no role can confirm a repair above the owner's threshold without an approved approval for at
+  least the catalogue estimate; the estimate cannot be set or changed by the agent;
+- bookings need a free slot offered to the case; slot status follows bookings only;
+- co-tenants cannot write to each other's cases; notifications only reach people on the case;
+- logs reject TRUNCATE; the seed loader refuses to erase live data.

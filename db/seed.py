@@ -5,6 +5,7 @@ the committed JSON (resolved by `make data`), so loading needs no PDF rendering.
 """
 
 import datetime as dt
+import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -51,8 +52,27 @@ def materialise_slots(ref: Reference) -> list[tuple[str, dt.datetime, dt.datetim
     return rows
 
 
-def seed(conn: psycopg.Connection, ref: Reference, contracts: list[ResolvedContract]) -> None:
+class LiveDataError(RuntimeError):
+    pass
+
+
+def seed(
+    conn: psycopg.Connection,
+    ref: Reference,
+    contracts: list[ResolvedContract],
+    *,
+    reset: bool = False,
+) -> None:
+    """Reload reference data. Truncating cascades to every operational table and the
+    append-only logs, so it refuses when conversations exist unless `reset=True` (dev only)."""
     with conn.transaction(), conn.cursor() as cur:
+        live = cur.execute("SELECT count(*) FROM conversations").fetchone()[0]
+        if live and not reset:
+            raise LiveDataError(
+                f"{live} conversation(s) exist; seeding would erase them and the audit log. "
+                "Use `python -m db.seed --reset` to wipe a development database."
+            )
+        cur.execute("SELECT set_config('app.reset_logs', 'on', true)")
         cur.execute(f"TRUNCATE {', '.join(TABLES)} RESTART IDENTITY CASCADE")
         cur.executemany(
             "INSERT INTO owners VALUES (%s, %s, %s, %s, %s)",
@@ -120,9 +140,14 @@ def seed(conn: psycopg.Connection, ref: Reference, contracts: list[ResolvedContr
 
 
 def main() -> None:
+    reset = "--reset" in sys.argv[1:]
     contracts = load_contracts()
     with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
-        seed(conn, load_reference(), contracts)
+        try:
+            seed(conn, load_reference(), contracts, reset=reset)
+        except LiveDataError as e:  # app start must not fail, nor erase data
+            print(f"seed skipped: {e}")
+            return
     print(f"seeded {len(contracts)} contracts")
 
 

@@ -1,4 +1,4 @@
-"""Row Level Security: a tenant sees and writes only their own data, even with raw SQL (D6, D13).
+"""RLS: a tenant sees and writes only their own data, even with raw SQL (D6, D13, D14).
 
 Phase 2 demo: these queries run as `agent_app`, the role the agent uses, with no tool or prompt
 in between.
@@ -9,9 +9,9 @@ import pytest
 
 from app.config import get_settings
 from data.seeds import load_reference
-from db.migrate import migrate
 from db.seed import load_contracts, seed
 from db.session import connect_agent, tenant_transaction
+from tests.db_helpers import FREE_SLOT_FOR_CASE, act_as, book, decide, new_case, offer
 
 # tenant -> contract; t_03 and t_04 are co-tenants on c_03.
 WORLD = {"t_01": "c_01", "t_02": "c_02", "t_03": "c_03", "t_04": "c_03"}
@@ -20,35 +20,22 @@ WORLD = {"t_01": "c_01", "t_02": "c_02", "t_03": "c_03", "t_04": "c_03"}
 @pytest.fixture
 def world(conn):
     """Seed, then give every tenant in WORLD a conversation with one of everything."""
-    migrate(conn)
-    seed(conn, load_reference(), load_contracts())
+    seed(conn, load_reference(), load_contracts(), reset=True)
     with conn.transaction():
-        slot_ids = iter(r[0] for r in conn.execute("SELECT id FROM slots ORDER BY id"))
         for tenant, contract in WORLD.items():
-            conv = conn.execute(
-                "INSERT INTO conversations (tenant_id, contract_id) VALUES (%s, %s) RETURNING id",
-                (tenant, contract),
-            ).fetchone()[0]
+            conv, case = new_case(conn, tenant, contract)
             conn.execute(
                 "INSERT INTO messages (conversation_id, role, content) VALUES (%s, 'user', %s)",
                 (conv, f"private message from {tenant}"),
             )
-            case = conn.execute(
-                "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
-                " VALUES (%s, %s, %s, 'dripping_tap', 'tap drips') RETURNING id",
-                (conv, contract, tenant),
-            ).fetchone()[0]
-            slot = next(slot_ids)
-            conn.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, slot))
-            conn.execute(
-                "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
-                " VALUES (%s, %s, (SELECT handyman_id FROM slots WHERE id = %s), 'held')",
-                (case, slot, slot),
-            )
+            decide(conn, case, payer="tenant")
+            (slot,) = offer(conn, case)
+            book(conn, case, slot)
             conn.execute(
                 "INSERT INTO approvals (case_id, owner_id, amount_eur)"
-                " VALUES (%s, (SELECT owner_id FROM contracts WHERE id = %s), 280)",
-                (case, contract),
+                " SELECT k.id, c.owner_id, k.estimated_cost_eur FROM cases k"
+                " JOIN contracts c ON c.id = k.contract_id WHERE k.id = %s",
+                (case,),
             )
             conn.execute(
                 "INSERT INTO escalations (conversation_id, case_id, reason) VALUES (%s, %s, 'x')",
@@ -121,7 +108,10 @@ VISIBILITY = {
         "SELECT case_id || '-' || slot_id FROM slot_offers",
         f"SELECT case_id || '-' || slot_id FROM slot_offers WHERE case_id IN ({_CASES})",
     ),
-    "bookings": ("SELECT id FROM bookings", f"SELECT id FROM bookings WHERE case_id IN ({_CASES})"),
+    "bookings": (
+        "SELECT id FROM bookings",
+        f"SELECT id FROM bookings WHERE case_id IN ({_CASES})",
+    ),
     "approvals": (
         "SELECT id FROM approvals",
         f"SELECT id FROM approvals WHERE case_id IN ({_CASES})",
@@ -135,6 +125,16 @@ VISIBILITY = {
 
 def _ids(conn, query, params=None):
     return {r[0] for r in conn.execute(query, params)}
+
+
+def _case_of(world, tenant):
+    return world.execute("SELECT id FROM cases WHERE tenant_id = %s", (tenant,)).fetchone()[0]
+
+
+def _conv_of(world, tenant):
+    return world.execute("SELECT id FROM conversations WHERE tenant_id = %s", (tenant,)).fetchone()[
+        0
+    ]
 
 
 @pytest.mark.parametrize("table", VISIBILITY)
@@ -174,71 +174,134 @@ def test_tenant_transaction_refuses_admin_connection(conn):
         pass
 
 
-def _other(world, sql, tenant="t_02"):
-    return world.execute(sql, {"t": tenant}).fetchone()[0]
+def test_tenant_transaction_refuses_to_nest(world):
+    """Inside an open transaction it would be a savepoint and the tenant would leak."""
+    with psycopg.connect(get_settings().agent_database_url) as c:  # not autocommit
+        c.execute("SELECT 1")  # opens an implicit transaction
+        with (
+            pytest.raises(RuntimeError, match="already in a transaction"),
+            tenant_transaction(c, "t_01"),
+        ):
+            pass
+
+
+# ---------------------------------------------------------------- shadowing (review finding 1)
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "CREATE TEMP TABLE contract_tenants (contract_id text, tenant_id text)",
+        "CREATE TEMP TABLE case_state_transitions (from_state text, to_state text, actors text[])",
+        "CREATE TABLE public.shadow (a int)",
+        "SELECT lo_create(0)",
+    ],
+)
+def test_agent_cannot_create_objects(world, agent, statement):
+    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+        agent.execute(statement)
+
+
+def test_definer_functions_ignore_shadow_tables(world):
+    """Even a role that can create temp tables cannot redirect the definer functions."""
+    with world.transaction(force_rollback=True):
+        world.execute("SELECT set_config('app.tenant_id', 't_01', true)")
+        world.execute("CREATE TEMP TABLE contract_tenants (contract_id text, tenant_id text)")
+        world.execute("INSERT INTO pg_temp.contract_tenants VALUES ('c_02', 't_01')")
+        assert _ids(world, "SELECT current_contract_ids()") == {"c_01"}
+
+
+def test_definer_functions_are_pinned_and_not_superuser_owned(conn):
+    rows = conn.execute(
+        "SELECT p.proname, r.rolname, r.rolsuper, p.proconfig FROM pg_proc p"
+        " JOIN pg_roles r ON r.oid = p.proowner JOIN pg_namespace n ON n.oid = p.pronamespace"
+        " WHERE n.nspname = 'public' AND p.prosecdef"
+    ).fetchall()
+    assert rows, "expected SECURITY DEFINER functions"
+    for name, owner, is_super, config in rows:
+        assert owner == "rls_definer" and not is_super, name
+        assert "search_path=pg_catalog, pg_temp" in (config or []), name
+
+
+def test_temp_privilege_revoked_from_agent(conn):
+    assert not conn.execute(
+        "SELECT has_database_privilege('agent_app', current_database(), 'TEMPORARY')"
+    ).fetchone()[0]
 
 
 # ---------------------------------------------------------------- writes across tenants
 
 
 @pytest.mark.parametrize(
-    ("statement", "params"),
+    "statement",
     [
-        ("INSERT INTO conversations (tenant_id, contract_id) VALUES ('t_01', 'c_02')", {}),
-        ("INSERT INTO conversations (tenant_id, contract_id) VALUES ('t_02', 'c_02')", {}),
-        (
-            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
-            " VALUES (%(conv)s, 'c_02', 't_01', 'dripping_tap', 'x')",
-            {},
-        ),
-        (
-            "INSERT INTO messages (conversation_id, role, content) VALUES (%(conv)s, 'user', 'x')",
-            {},
-        ),
-        (
-            "INSERT INTO agent_events (conversation_id, turn, seq, kind)"
-            " VALUES (%(conv)s, 9, 9, 'model_call')",
-            {},
-        ),
-        ("INSERT INTO escalations (conversation_id, reason) VALUES (%(conv)s, 'x')", {}),
-        (
-            "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
-            " VALUES (%(case)s, 'tenant', 't_01', 'x')",
-            {},
-        ),
-        ("INSERT INTO slot_offers (case_id, slot_id) VALUES (%(case)s, 1)", {}),
-        ("INSERT INTO approvals (case_id, owner_id, amount_eur) VALUES (%(case)s, 'o_01', 1)", {}),
+        "INSERT INTO conversations (tenant_id, contract_id) VALUES ('t_01', 'c_02')",
+        "INSERT INTO conversations (tenant_id, contract_id) VALUES ('t_02', 'c_02')",
+        "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
+        " VALUES (%(conv)s, 'c_02', 't_01', 'dripping_tap', 'x')",
+        "INSERT INTO messages (conversation_id, role, content) VALUES (%(conv)s, 'user', 'x')",
+        "INSERT INTO agent_events (conversation_id, turn, seq, kind)"
+        " VALUES (%(conv)s, 9, 9, 'model_call')",
+        "INSERT INTO escalations (conversation_id, reason) VALUES (%(conv)s, 'x')",
+        "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
+        " VALUES (%(case)s, 'tenant', 't_01', 'x')",
+        "INSERT INTO approvals (case_id, owner_id, amount_eur) VALUES (%(case)s, 'o_01', 60)",
     ],
 )
-def test_cannot_write_into_another_tenants_data(world, agent, statement, params):
-    params = {
-        "conv": _other(world, _CONVS),
-        "case": _other(world, "SELECT id FROM cases WHERE tenant_id = %(t)s"),
-    }
+def test_cannot_write_into_another_tenants_data(world, agent, statement):
+    params = {"conv": _conv_of(world, "t_02"), "case": _case_of(world, "t_02")}
     with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
         agent.execute(statement, params)
 
 
 def test_updates_to_another_tenants_case_touch_nothing(world, agent):
-    case = _other(world, "SELECT id FROM cases WHERE tenant_id = %(t)s")
+    case = _case_of(world, "t_02")
     with tenant_transaction(agent, "t_01"):
-        cur = agent.execute("UPDATE cases SET payer = 'owner' WHERE id = %s", (case,))
-        assert cur.rowcount == 0
+        assert (
+            agent.execute("UPDATE cases SET payer = 'owner' WHERE id = %s", (case,)).rowcount == 0
+        )
         cur = agent.execute("UPDATE bookings SET status = 'cancelled' WHERE case_id = %s", (case,))
         assert cur.rowcount == 0
 
 
-def test_approval_request_must_be_pending_and_for_own_owner(world, agent):
-    own_case = _other(world, "SELECT id FROM cases WHERE tenant_id = %(t)s", "t_01")
-    for owner, status in (("o_02", "pending"), ("o_01", "approved")):
-        with (
-            pytest.raises(psycopg.errors.InsufficientPrivilege),
-            tenant_transaction(agent, "t_01"),
-        ):
+@pytest.mark.parametrize(
+    ("owner", "amount", "status"),
+    [("o_02", 60, "pending"), ("o_01", 60, "approved"), ("o_01", 1, "pending")],
+    ids=["other-owner", "pre-approved", "wrong-amount"],
+)
+def test_approval_request_must_match_the_case(world, agent, owner, amount, status):
+    case = _case_of(world, "t_01")  # c_01 is owned by o_01; dripping_tap costs 60
+    decided = None if status == "pending" else "now()"
+    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+        agent.execute(
+            "INSERT INTO approvals (case_id, owner_id, amount_eur, status, decided_at)"
+            f" VALUES (%s, %s, %s, %s, {decided or 'NULL'})",
+            (case, owner, amount, status),
+        )
+
+
+@pytest.mark.parametrize(
+    ("recipient_type", "recipient_id"),
+    [("owner", "o_02"), ("tenant", "t_02"), ("handyman", "h_04")],
+)
+def test_notifications_only_to_people_on_the_case(world, agent, recipient_type, recipient_id):
+    case = _case_of(world, "t_01")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+        agent.execute(
+            "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
+            " VALUES (%s, %s, %s, 'x')",
+            (case, recipient_type, recipient_id),
+        )
+
+
+def test_notifications_to_people_on_the_case_are_allowed(world, agent):
+    case = _case_of(world, "t_01")
+    with tenant_transaction(agent, "t_01"):
+        for rtype, rid in (("tenant", "t_01"), ("owner", "o_01")):
             agent.execute(
-                "INSERT INTO approvals (case_id, owner_id, amount_eur, status, decided_at)"
-                " VALUES (%s, %s, 1, %s, CASE WHEN %s = 'pending' THEN NULL ELSE now() END)",
-                (own_case, owner, status, status),
+                "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
+                " VALUES (%s, %s, %s, 'x')",
+                (case, rtype, rid),
             )
 
 
@@ -257,7 +320,12 @@ def test_approval_request_must_be_pending_and_for_own_owner(world, agent):
         "DELETE FROM cases",
         "UPDATE contract_terms SET value = '1'",
         "UPDATE cases SET contract_id = 'c_02'",
+        "UPDATE cases SET estimated_cost_eur = 1",  # the estimate comes from the catalogue
+        "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
+        " estimated_cost_eur) VALUES (1, 'c_01', 't_01', 'dripping_tap', 'x', 1)",
+        "UPDATE slots SET status = 'booked'",  # slot status follows bookings only
         "TRUNCATE messages",
+        "TRUNCATE agent_events",
         "ALTER TABLE cases DISABLE ROW LEVEL SECURITY",
     ],
 )
@@ -270,23 +338,74 @@ def test_agent_role_lacks_privilege(world, agent, statement):
 
 
 def test_co_tenant_shares_cases_but_not_conversations(world, agent):
-    t03_case = _other(world, "SELECT id FROM cases WHERE tenant_id = %(t)s", "t_03")
-    t03_conv = _other(world, _CONVS, "t_03")
+    t03_case, t03_conv = _case_of(world, "t_03"), _conv_of(world, "t_03")
     with tenant_transaction(agent, "t_04"):
         assert t03_case in _ids(agent, "SELECT id FROM cases")
         assert t03_conv not in _ids(agent, "SELECT id FROM conversations")
         assert not _ids(agent, "SELECT content FROM messages WHERE content LIKE '%t_03'")
-        # ...and cannot act on the co-tenant's case from their own conversation.
-        with pytest.raises(psycopg.errors.InsufficientPrivilege):
-            agent.execute("UPDATE cases SET payer = 'owner' WHERE id = %s", (t03_case,))
 
 
-def test_tenant_transaction_refuses_to_nest(world):
-    """Inside an open transaction it would be a savepoint and the tenant would leak."""
-    with psycopg.connect(get_settings().agent_database_url) as c:  # not autocommit
-        c.execute("SELECT 1")  # opens an implicit transaction
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "UPDATE cases SET state = 'escalated' WHERE id = %(case)s",  # allowed edge, not own
+        "INSERT INTO approvals (case_id, owner_id, amount_eur) VALUES (%(case)s, 'o_02', 60)",
+        "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
+        " VALUES (%(case)s, 'tenant', 't_04', 'x')",
+    ],
+)
+def test_co_tenant_cannot_modify_the_others_case(world, agent, statement):
+    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_04"):
+        agent.execute(statement, {"case": _case_of(world, "t_03")})
+
+
+def test_co_tenant_cannot_cancel_the_others_booking(world, agent):
+    case = _case_of(world, "t_03")
+    with tenant_transaction(agent, "t_04"):
+        cur = agent.execute("UPDATE bookings SET status = 'cancelled' WHERE case_id = %s", (case,))
+        assert cur.rowcount == 0
+    assert world.execute("SELECT status FROM bookings WHERE case_id = %s", (case,)).fetchone() == (
+        "confirmed",
+    )
+
+
+def test_admin_must_state_its_actor(world):
+    case = _case_of(world, "t_01")
+    with (
+        pytest.raises(psycopg.errors.RaiseException, match=r"app\.actor must be"),
+        world.transaction(),
+    ):
+        world.execute("UPDATE cases SET state = 'escalated' WHERE id = %s", (case,))
+    with world.transaction():
+        act_as(world, "operator")
+        world.execute("UPDATE cases SET state = 'escalated' WHERE id = %s", (case,))
+
+
+@pytest.mark.parametrize(("actor", "victim"), [("t_01", "t_02"), ("t_04", "t_03")])
+def test_cannot_offer_or_book_on_someone_elses_case(world, agent, actor, victim):
+    """The victim's case is ready for both writes, so only the policy can refuse them."""
+    contract = WORLD[victim]
+    with world.transaction():
+        _, case = new_case(world, victim, contract)
+        decide(world, case, payer="tenant")
+        (offered,) = offer(world, case)
+        act_as(world, "agent")
+        world.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
+    spare = world.execute(FREE_SLOT_FOR_CASE, {"case": case, "n": 1}).fetchone()[0]
+    writes = [
+        ("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, spare)),
+        (
+            "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
+            " VALUES (%s, %s, 'x', 'confirmed')",
+            (case, offered),
+        ),
+    ]
+    for statement, params in writes:
         with (
-            pytest.raises(RuntimeError, match="already in a transaction"),
-            tenant_transaction(c, "t_01"),
+            pytest.raises(psycopg.errors.InsufficientPrivilege),
+            tenant_transaction(agent, actor),
         ):
-            pass
+            agent.execute(statement, params)
+    with tenant_transaction(agent, victim):  # the same writes work for the case's own tenant
+        for statement, params in writes:
+            agent.execute(statement, params)
