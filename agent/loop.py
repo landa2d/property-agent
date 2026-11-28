@@ -21,7 +21,7 @@ from contextlib import AbstractContextManager, suppress
 import anthropic
 import psycopg
 
-from agent.context import contract_summary, history, system_blocks
+from agent.context import case_status, contract_summary, history, system_blocks
 from agent.interface import Reply, Session
 from agent.output_guard import violations
 from agent.pricing import cost_usd
@@ -85,6 +85,9 @@ class ClaudeAgent:
             with tx():
                 summary = contract_summary(conn, session)
                 messages = history(conn, session)
+                # After the tenant's message: the state now, in a channel the tenant cannot
+                # write (a mid-conversation system message keeps the cached prefix intact).
+                messages.append({"role": "system", "content": case_status(conn, session)})
             reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
         except Exception as e:  # anything unexpected still ends in an escalation (D21)
             reply, failure = None, f"agent error ({type(e).__name__})"
@@ -155,7 +158,11 @@ class ClaudeAgent:
                 for block in (b for b in response.content if b.type == "tool_use"):
                     once = block.name == "escalate" and escalated
                     results.append(self._run_tool(conn, tx, log, session, block, refuse=once))
-                    escalated |= block.name == "escalate" and not results[-1].get("is_error")
+                    ok = not results[-1].get("is_error")
+                    # set_fault_cause escalates by itself when a person must decide the payer
+                    escalated |= ok and (
+                        block.name == "escalate" or '"escalated": true' in results[-1]["content"]
+                    )
                 messages.append({"role": "assistant", "content": response.content})
                 messages.append({"role": "user", "content": results})
                 continue

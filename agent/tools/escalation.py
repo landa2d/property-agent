@@ -11,7 +11,9 @@ import psycopg
 
 from agent.interface import Session
 from agent.tools import Tool, ToolError
+from db.cases import CaseNotFound, transition_case
 from db.conversations import escalate as create_escalation
+from domain.cases import FINAL_STATES, Actor, CaseState, InvalidTransition
 from domain.models import FIELDS
 
 KINDS = {
@@ -19,7 +21,9 @@ KINDS = {
     "management_decision": "the tenant asks for something only the management or the owner "
     "can decide: a discount, compensation, an exception, a date the contract does not give",
     "legal_question": "the tenant asks for legal advice",
-    "repair_reported": "the tenant reports a fault or asks for a repair",
+    "repair_needs_person": "a repair the tools cannot handle: an emergency (flooding, gas, "
+    "sparks, danger), no category fits, no technician is available, or the tenant needs "
+    "something the repair tools refuse",
 }
 
 
@@ -39,8 +43,21 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
                 f"The contract states {field} in clause {row[1]} ({row[2]}). Answer from it "
                 "(a clear no is a complete answer); do not escalate."
             )
+    case_id = args.get("case_id")
+    if case_id is not None:
+        row = conn.execute(
+            "SELECT state FROM cases WHERE id = %s AND tenant_id = %s AND contract_id = %s",
+            (case_id, session.tenant_id, session.contract_id),
+        ).fetchone()
+        if row is None:
+            raise ToolError(f"There is no case {case_id} for this tenant.")
+        if CaseState(row[0]) not in FINAL_STATES:
+            try:
+                transition_case(conn, case_id, CaseState.escalated, Actor.agent)
+            except (InvalidTransition, CaseNotFound) as e:
+                raise ToolError(str(e)) from e
     text = f"[{kind}{'/' + field if field else ''}] {reason}"[:1000]
-    escalation_id = create_escalation(conn, session.conversation_id, text)
+    escalation_id = create_escalation(conn, session.conversation_id, text, case_id)
     return {
         "escalation_id": escalation_id,
         "next": "Tell the tenant a person from the management team will reply.",
@@ -66,6 +83,7 @@ TOOLS = [
                 "description": "For contract_silent_or_ambiguous: the field asked about, if any.",
             },
             "reason": {"type": "string", "description": "Why, in one or two sentences."},
+            "case_id": {"type": "integer", "description": "The repair case, if it is about one."},
         },
         required=("kind", "reason"),
         run=escalate,

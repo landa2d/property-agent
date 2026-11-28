@@ -7,7 +7,9 @@ messages. Nothing volatile goes before the last cached block.
 
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import psycopg
 
@@ -16,6 +18,14 @@ from domain.models import FIELDS
 
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / "system.md").read_text(encoding="utf-8")
 HISTORY = 20  # most recent messages sent with each turn
+MADRID = ZoneInfo("Europe/Madrid")
+WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def when(starts_at: dt.datetime) -> str:
+    """A slot time as the tenant reads it: 'lunes 30/11/2026 a las 10:00' (Madrid time)."""
+    local = starts_at.astimezone(MADRID)
+    return f"{WEEKDAYS[local.weekday()]} {local:%d/%m/%Y} a las {local:%H:%M}"
 
 
 def contract_summary(conn: psycopg.Connection, session: Session) -> str:
@@ -74,3 +84,46 @@ def history(conn: psycopg.Connection, session: Session) -> list[dict]:
     while messages and messages[0]["role"] != "user":
         messages.pop(0)
     return messages
+
+
+def case_status(conn: psycopg.Connection, session: Session) -> str:
+    """The tenant's repair cases as they stand now, sent each turn as a system message.
+
+    The tenant cannot write it, and owner decisions between turns show up here (SPEC §6.2).
+    """
+    cases = conn.execute(
+        "SELECT id, category, state, payer, estimated_cost_eur FROM cases"
+        " WHERE tenant_id = %s AND contract_id = %s ORDER BY id DESC LIMIT 5",
+        (session.tenant_id, session.contract_id),
+    ).fetchall()
+    if not cases:
+        return "Repair cases of this tenant: none."
+    lines = ["Repair cases of this tenant, as they stand now (newest first):"]
+    for case_id, category, state, payer, estimate in cases:
+        lines.append(
+            f"- Case {case_id}: {category}, state {state}, payer {payer or 'not decided'},"
+            f" estimate {estimate} EUR."
+        )
+        booking = conn.execute(
+            "SELECT b.status, s.starts_at FROM bookings b JOIN slots s ON s.id = b.slot_id"
+            " WHERE b.case_id = %s AND b.status <> 'cancelled'",
+            (case_id,),
+        ).fetchone()
+        if booking:
+            what = "Visit confirmed" if booking[0] == "confirmed" else "Slot held"
+            lines.append(f"  {what}: {when(booking[1])}.")
+        approval = conn.execute(
+            "SELECT status FROM approvals WHERE case_id = %s ORDER BY id DESC LIMIT 1", (case_id,)
+        ).fetchone()
+        if approval:
+            lines.append(f"  Owner approval: {approval[0]}.")
+        if state == "slots_offered":
+            offered = conn.execute(
+                "SELECT s.id, s.starts_at FROM slot_offers o JOIN slots s ON s.id = o.slot_id"
+                " WHERE o.case_id = %s AND s.status = 'free' ORDER BY s.starts_at",
+                (case_id,),
+            ).fetchall()
+            if offered:
+                slots = "; ".join(f"slot {sid} {when(t)}" for sid, t in offered)
+                lines.append(f"  Offered and still free: {slots}.")
+    return "\n".join(lines)

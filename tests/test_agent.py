@@ -157,6 +157,8 @@ def test_previous_turns_are_sent_as_history(seeded, s01):
         {"role": "user", "content": "Hola"},
         {"role": "assistant", "content": "Hola, ¿en qué te ayudo?"},
         {"role": "user", "content": "¿Y la fianza?"},
+        # The state of the tenant's cases, after their message, in a channel they cannot write.
+        {"role": "system", "content": "Repair cases of this tenant: none."},
     ]
     turns = seeded.execute(
         "SELECT DISTINCT turn FROM agent_events WHERE conversation_id = %s ORDER BY 1",

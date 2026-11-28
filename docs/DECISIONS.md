@@ -34,6 +34,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D21 | Hardening after the independent security review of Phase 4 | decided |
 | D22 | Typed escalations checked by code; judge by majority of three | decided |
 | D23 | Reply as text with a citations line, not structured output | decided |
+| D24 | Repair flow details (Phase 5) | decided |
 
 ---
 
@@ -503,4 +504,16 @@ An independent read-only review of the Phase 4 changes found no critical or high
 **Finding.** In the third Phase 4 eval run two turns hit the 12-call cap: the model read the right clause, then called `get_clause` on it again and again instead of answering. A diagnostic run (two scenarios, three runs each) measured model calls per turn: with `output_config.format` (JSON reply schema) 4 to 12; without it 2 to 3. Effort `high` instead of `medium` did not change it. The earlier "Placeholder" escalations had the same cause: with tools and a required JSON final answer, the model kept calling tools instead of ending the turn.
 
 **Decision.** The reply is plain text that ends with one line `<citas>id, id</citas>`. Code reads the ids, keeps only clauses of the session's contract, and removes the line before the output guard and before storing. A missing line means no citation (graded as such by the eval), never an unsafe reply. After the change the same diagnostic took 2 model calls per turn, with no escalations.
+
+## D24 — Repair flow details (Phase 5)
+
+**Status:** decided (2026-11-28)
+
+- **`cancel_case` instead of `cancel_booking`.** A tenant who corrects which fault they meant leaves a case with no booking yet (SIM-CHANGEFAULT); cancelling only bookings would leave it open and count against the three-open-cases limit. The tool cancels any open own case; the DB releases its booking or hold and frees the slot, and the handyman is notified only if there was a visit. An approval still pending on a cancelled case is left as is: the operator list shows only cases waiting for approval, and deciding it is refused (409).
+- **The case state reaches the model each turn as a mid-conversation system message**, after the tenant's message: case ids, states, payer, estimate, visit or held slot, approval status, offered slots still free. The tenant cannot write in that channel, an owner decision made between turns shows up there, and the cached prefix (tools, prompt, contract summary) stays untouched. Supported on Sonnet 5.5, Haiku 5.5 and Opus 5.5, the three models of Phase 8.
+- **`set_fault_cause` escalates by itself** when code decides a person must set the payer (cause unclear, a common element, or a repair clause that is not stated or is ambiguous): the escalation and the case's move to `escalated` happen in the same transaction as the decision. It counts as the turn's one escalation.
+- **Approval already granted counts.** `_needs_approval` is the domain rule minus an approved approval for at least the estimate, so a confirmed, approved repair can be rescheduled without asking again; the DB checks the same condition.
+- **Reschedule is two steps on the same case**: `find_slots` moves a confirmed case back to `slots_offered` (the visit stays booked meanwhile) and `reschedule_booking` moves the booking to the chosen slot, freeing the old one. The new handyman gets `booking_rescheduled`; a replaced handyman gets `booking_cancelled`.
+- **No free technician is not an error**: `find_slots` returns an empty list and tells the model to escalate, so the tenant hears why.
+- **Clock (D17) implemented**: `TODAY` in settings (pinned to 2026-11-28 in tests and evals, the real date otherwise); slots are materialised from the Monday after it, and `find_slots` offers only slots from the day after `TODAY`.
 

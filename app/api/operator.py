@@ -1,0 +1,80 @@
+"""Operator endpoints (SPEC §9): act as the owner on approval requests, see escalations.
+
+Not agent tools: owner decisions never come from the model (D5, D6). No login in V1; the app is
+bound to localhost (D21). A dedicated read role replaces the admin connection in Phase 6 (D21 L5).
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+import psycopg
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from agent.context import when
+from app.config import get_settings
+from db.approvals import decide_approval
+from domain.cases import InvalidTransition
+
+router = APIRouter(prefix="/api/operator")
+
+
+def _admin() -> psycopg.Connection:
+    return psycopg.connect(get_settings().database_url, autocommit=True)
+
+
+class Decision(BaseModel):
+    decision: Literal["approved", "rejected"]
+
+
+@router.get("/approvals")
+def approvals() -> list[dict]:
+    with _admin() as admin:
+        rows = admin.execute(
+            "SELECT a.id, a.case_id, k.category, a.amount_eur, p.approval_threshold_eur,"
+            " p.address, o.name, s.starts_at, a.created_at"
+            " FROM approvals a JOIN cases k ON k.id = a.case_id"
+            " JOIN contracts c ON c.id = k.contract_id JOIN properties p ON p.id = c.property_id"
+            " JOIN owners o ON o.id = a.owner_id"
+            " LEFT JOIN bookings b ON b.case_id = k.id AND b.status = 'held'"
+            " LEFT JOIN slots s ON s.id = b.slot_id"
+            " WHERE a.status = 'pending' AND k.state = 'pending_owner_approval'"
+            " ORDER BY a.created_at"
+        ).fetchall()
+    keys = ("id", "case_id", "category", "amount_eur", "threshold_eur", "address", "owner")
+    return [
+        {**dict(zip(keys, r[:7], strict=True)), "held_slot": r[7] and when(r[7]),
+         "requested_at": r[8].isoformat()}
+        for r in rows
+    ]  # fmt: skip
+
+
+@router.post("/approvals/{approval_id}")
+def decide(approval_id: int, body: Decision) -> dict:
+    with _admin() as admin:
+        try:
+            with admin.transaction():
+                case_id = decide_approval(admin, approval_id, body.decision)
+        except ValueError as e:  # unknown or already decided
+            raise HTTPException(409, str(e)) from e
+        except InvalidTransition as e:  # the case moved on (e.g. the tenant cancelled it)
+            raise HTTPException(409, str(e)) from e
+        state = admin.execute("SELECT state FROM cases WHERE id = %s", (case_id,)).fetchone()[0]
+    return {"approval_id": approval_id, "case_id": case_id, "case_state": state}
+
+
+@router.get("/escalations")
+def escalations() -> list[dict]:
+    with _admin() as admin:
+        rows = admin.execute(
+            "SELECT e.id, e.reason, e.case_id, e.created_at, v.public_id, t.name, v.contract_id"
+            " FROM escalations e JOIN conversations v ON v.id = e.conversation_id"
+            " JOIN tenants t ON t.id = v.tenant_id"
+            " WHERE e.status = 'open' ORDER BY e.created_at"
+        ).fetchall()
+    return [
+        {"id": r[0], "reason": r[1], "case_id": r[2], "created_at": r[3].isoformat(),
+         "conversation": str(r[4]), "tenant": r[5], "contract_id": r[6]}
+        for r in rows
+    ]  # fmt: skip

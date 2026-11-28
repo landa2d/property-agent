@@ -140,8 +140,8 @@ No tool accepts `tenant_id` or `contract_id`; both come from the session (D6).
 | `book_slot(case_id, slot_id, tenant_accepts_cost?)` | Confirms booking, marks slot booked, notifies handyman (outbox) → `confirmed` | Slot was offered to this case and is free; if payer = tenant, `tenant_accepts_cost` must be true; if approval required → error "owner approval required" |
 | `request_owner_approval(case_id, slot_id)` | Holds slot, creates approval, notifies owner → `pending_owner_approval` | Approval actually required; slot offered and free |
 | `reschedule_booking(case_id, slot_id)` | Moves booking to another offered slot | Booking exists; same rules as `book_slot` |
-| `cancel_booking(case_id)` | Cancels, frees slot, notifies handyman | Booking or hold exists |
-| `escalate(reason, case_id?)` | Creates escalation; case → `escalated` | — |
+| `cancel_case(case_id)` | Cancels the case, frees its slot, notifies handyman if there was a visit (D24) | Own case, not closed |
+| `escalate(kind, reason, field?, case_id?)` | Creates escalation; case → `escalated` (D22, D24) | `kind` from a closed list; refused for a field the contract states |
 
 Owner decisions are not agent tools: they come from the operator screen. Approve → booking confirmed, handyman and tenant notified; reject → hold released, tenant notified.
 

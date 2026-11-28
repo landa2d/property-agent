@@ -5,10 +5,12 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from app.api.conversations import router as conversations
+from app.api.operator import router as operator
 from app.config import get_settings
 
 app = FastAPI(title="property-agent")
 app.include_router(conversations)
+app.include_router(operator)
 
 
 @app.get("/health")
