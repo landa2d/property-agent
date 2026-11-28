@@ -41,10 +41,16 @@ def load_contracts(directory: Path = CONTRACTS_OUT) -> list[ResolvedContract]:
     ]
 
 
+def first_monday_after(day: dt.date) -> dt.date:
+    return day + dt.timedelta(days=7 - day.weekday())
+
+
 def materialise_slots(ref: Reference) -> list[tuple[str, dt.datetime, dt.datetime, str]]:
+    """Weekly slots from the Monday after `today` (D17), so slots are never in the past."""
+    anchor = first_monday_after(get_settings().today)
     rows = []
     for week in range(ref.calendar.weeks):
-        monday = ref.calendar.anchor_monday + dt.timedelta(weeks=week)
+        monday = anchor + dt.timedelta(weeks=week)
         for h in ref.handymen.values():
             for s in h.weekly_slots:
                 day = monday + dt.timedelta(days=WEEKDAYS.index(s.weekday))

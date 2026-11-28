@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import statistics
 import subprocess
 from collections.abc import Callable
@@ -38,6 +39,8 @@ from evals.graders.deterministic import (
 )
 from evals.graders.judge import trusted_judge
 from evals.schema import EVALS_DIR, Scenario, Sim, load_scenarios, load_sims
+
+os.environ.setdefault("TODAY", "2026-11-28")  # reproducible runs (D17)
 
 RESULTS_DIR = EVALS_DIR / "results"
 SIM_RUNS = 3

@@ -11,6 +11,8 @@ from db.seed import load_contracts, seed
 
 # Fail fast on a lock instead of hanging the suite.
 os.environ.setdefault("PGOPTIONS", "-c lock_timeout=5s -c statement_timeout=20s")
+# A fixed "today" (D17): the Saturday before the seeded calendar starts.
+os.environ.setdefault("TODAY", "2026-11-28")
 
 
 @pytest.fixture(scope="session")

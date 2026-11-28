@@ -4,6 +4,7 @@ Model IDs live here and only here (CLAUDE.md, D8b). Every value can be overridde
 environment variable of the same name.
 """
 
+import datetime as dt
 import os
 from dataclasses import dataclass
 
@@ -17,6 +18,9 @@ class Settings:
     extraction_model: str
     sim_model: str
     judge_model: str
+    # The agent's 'today' (D17): pinned in tests and evals, the real date otherwise. No code
+    # reads the system clock directly.
+    today: dt.date
 
 
 def get_settings() -> Settings:
@@ -35,4 +39,5 @@ def get_settings() -> Settings:
         extraction_model=env("EXTRACTION_MODEL", "claude-opus-5-5"),
         sim_model=env("SIM_MODEL", "claude-haiku-5-5"),
         judge_model=env("JUDGE_MODEL", "claude-haiku-5-5"),
+        today=dt.date.fromisoformat(env("TODAY")) if env("TODAY") else dt.date.today(),
     )
