@@ -409,3 +409,45 @@ def test_cannot_offer_or_book_on_someone_elses_case(world, agent, actor, victim)
     with tenant_transaction(agent, victim):  # the same writes work for the case's own tenant
         for statement, params in writes:
             agent.execute(statement, params)
+
+
+# ---------------------------------------------------------------- re-review findings (D14 N1, N3)
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
+        " VALUES (%(case)s, %(slot)s, 'x', 'held')",
+        "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
+        " VALUES (%(case)s, %(slot)s, 'x', 'confirmed')",
+        "INSERT INTO slot_offers (case_id, slot_id) VALUES (%(case)s, %(slot)s)",
+    ],
+)
+def test_foreign_case_errors_reveal_nothing(world, agent, statement):
+    """A foreign case answers exactly like a case that does not exist."""
+    errors = []
+    for case in (_case_of(world, "t_02"), 999_999):
+        for slot in (1, 20):
+            with (
+                pytest.raises(psycopg.errors.InsufficientPrivilege) as err,
+                tenant_transaction(agent, "t_01"),
+            ):
+                agent.execute(statement, {"case": case, "slot": slot})
+            errors.append(str(err.value).splitlines()[0])
+    assert len(set(errors)) == 1, errors
+
+
+def test_co_tenant_cannot_escalate_the_others_case(world, agent):
+    conv = _conv_of(world, "t_04")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_04"):
+        agent.execute(
+            "INSERT INTO escalations (conversation_id, case_id, reason) VALUES (%s, %s, 'x')",
+            (conv, _case_of(world, "t_03")),
+        )
+
+
+def test_agent_cannot_connect_to_other_databases():
+    dsn = get_settings().agent_database_url.rsplit("/", 1)[0] + "/postgres"
+    with pytest.raises(psycopg.OperationalError, match="permission denied"):
+        psycopg.connect(dsn).close()

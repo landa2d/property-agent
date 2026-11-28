@@ -368,4 +368,15 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 
 **Accepted residual risks (low).** A unique-violation error can reveal that a slot is taken by someone else; identity gaps reveal activity volume; an agent session could pre-insert `agent_events` rows with arbitrary turn/seq (the Phase 4 logger will allocate them server-side); same-state updates are not logged (only real changes are). Superuser can still disable triggers: append-only is absolute for the agent, a guard against accidents for admins.
 
+**Second pass (re-review of 0004, fixed in `0005_hardening_followup.sql`).** The critical hole was confirmed closed. New findings, all in the code 0004 added:
+
+| # | Finding (severity) | Fix |
+|---|---|---|
+| N1 | The definer triggers run before RLS and raised case-specific errors, so a tenant could learn whether another tenant's case exists, its state and its offered slots (medium). | For the agent, every trigger that takes a case first checks it is the tenant's own and otherwise raises the same error RLS gives; foreign and nonexistent cases are indistinguishable (tested). |
+| N2 | Closing a case left its booking live, so a tenant could take every slot by create → book → cancel loops; an owner rejection kept the slot held (medium). | Entering cancelled, escalated or closed_rejected cancels the case's bookings and frees the slots. At most 3 open cases per tenant. |
+| N3 | A booking could be inserted as `cancelled` unchecked; offers accepted on closed cases; co-tenants could escalate each other's cases; the definer role could read handyman phones; `agent_app` could connect to the `postgres` database (low). | All closed; CONNECT on `postgres`/`template1` revoked from PUBLIC. |
+| N4 | `app.reset_logs` also allowed UPDATE, i.e. silent rewriting of history (low). | The flag now allows only DELETE and TRUNCATE. |
+
+Also accepted (low): a case can be `confirmed` with no booking or pending with no held booking for an instant inside a tool's transaction (tool preconditions and Phase 5 tests cover the order); a session-level `SET app.actor` on a pooled admin connection would satisfy later transactions (operator endpoints must set it per transaction, as `transition_case` does); the DB does not check payer against cause, which is the domain code's job (rule 2) and is covered by eval category D.
+
 **Process.** Phase 2 was declared done before the review; it was not. For the remaining security-relevant phases (5, and the output guard in 4), the independent review runs before the phase is closed.

@@ -17,7 +17,16 @@ from domain.cases import (
     InvalidTransition,
     check_transition,
 )
-from tests.db_helpers import act_as, book, decide, new_case, offer, request_approval, slot_status
+from tests.db_helpers import (
+    FREE_SLOT_FOR_CASE,
+    act_as,
+    book,
+    decide,
+    new_case,
+    offer,
+    request_approval,
+    slot_status,
+)
 
 S, A = CaseState, Actor
 RaiseException = psycopg.errors.RaiseException
@@ -345,3 +354,65 @@ def test_seed_refuses_to_erase_live_data(fresh, tap):
     with pytest.raises(LiveDataError, match="conversation"):
         seed(fresh, load_reference(), load_contracts())
     assert fresh.execute("SELECT count(*) FROM case_transitions").fetchone()[0] > 0
+
+
+# ---------------------------------------------------------------- re-review findings (D14 N2-N4)
+
+
+@pytest.mark.parametrize("final", ["cancelled", "escalated"])
+def test_closing_a_case_releases_its_slot(fresh, tap, final):
+    case, slot = tap
+    with fresh.transaction():
+        book(fresh, case, slot)
+        act_as(fresh, "agent")
+        fresh.execute("UPDATE cases SET state = %s WHERE id = %s", (final, case))
+    assert slot_status(fresh, slot) == "free"
+    assert fresh.execute("SELECT status FROM bookings WHERE case_id = %s", (case,)).fetchone() == (
+        "cancelled",
+    )
+
+
+def test_owner_rejection_releases_the_held_slot(fresh, boiler):
+    case, slot = boiler
+    with fresh.transaction():
+        approval = request_approval(fresh, case, slot)
+        fresh.execute(
+            "UPDATE approvals SET status = 'rejected', decided_at = now() WHERE id = %s",
+            (approval,),
+        )
+        transition_case(fresh, case, S.closed_rejected, A.owner)
+    assert slot_status(fresh, slot) == "free"
+
+
+def test_at_most_three_open_cases_per_tenant(fresh):
+    with fresh.transaction():
+        for _ in range(3):
+            new_case(fresh, "t_01", "c_01")
+    with pytest.raises(RaiseException, match="3 open repair cases"), fresh.transaction():
+        new_case(fresh, "t_01", "c_01")
+
+
+def test_booking_cannot_be_created_cancelled(fresh, tap):
+    case, slot = tap
+    with pytest.raises(RaiseException, match="created as cancelled"), fresh.transaction():
+        fresh.execute(
+            "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
+            " VALUES (%s, %s, 'h_05', 'cancelled')",
+            (case, slot),
+        )
+
+
+def test_closed_case_cannot_receive_offers(fresh, tap):
+    case, _ = tap
+    with fresh.transaction():
+        act_as(fresh, "agent")
+        fresh.execute("UPDATE cases SET state = 'cancelled' WHERE id = %s", (case,))
+    slot = fresh.execute(FREE_SLOT_FOR_CASE, {"case": case, "n": 1}).fetchone()[0]
+    with pytest.raises(RaiseException, match="cannot receive slot offers"), fresh.transaction():
+        fresh.execute("INSERT INTO slot_offers (case_id, slot_id) VALUES (%s, %s)", (case, slot))
+
+
+def test_reset_flag_allows_wiping_but_not_rewriting_logs(fresh, tap):
+    with pytest.raises(RaiseException, match="append-only"), fresh.transaction():
+        fresh.execute("SELECT set_config('app.reset_logs', 'on', true)")
+        fresh.execute("UPDATE case_transitions SET actor = 'owner'")

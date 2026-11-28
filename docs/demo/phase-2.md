@@ -39,3 +39,8 @@ ones. All are fixed in `0004_hardening.sql` and covered by tests, including:
 - bookings need a free slot offered to the case; slot status follows bookings only;
 - co-tenants cannot write to each other's cases; notifications only reach people on the case;
 - logs reject TRUNCATE; the seed loader refuses to erase live data.
+
+A second review pass (re-review of 0004) confirmed the critical hole closed and found that the new
+triggers leaked other tenants' case states through error messages, and that closing a case did not
+free its slot. Both fixed in `0005_hardening_followup.sql`: a foreign case now errors exactly like a
+nonexistent one, and closing a case releases its booking.
