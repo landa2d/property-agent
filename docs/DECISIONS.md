@@ -30,6 +30,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D17 | Agent runtime: transaction per tool call, one turn at a time, injectable clock | decided (applies from Phase 4) |
 | D18 | Eval harness design (Phase 3) | decided |
 | D19 | Claude API credentials: `ant auth login` first, key as fallback | decided |
+| D20 | Agent loop details: output-guard read path, reply format, turn lock (Phase 4) | decided |
 
 ---
 
@@ -426,7 +427,7 @@ CLAUDE.md rule 2 is reworded to say this.
 **Status:** decided (2026-11-28); implemented in Phase 4 (loop) and Phase 5 (booking tools)
 
 - **One short transaction per tool call, never per turn.** A turn spends seconds waiting for the model; a transaction held across it would keep row locks (`FOR UPDATE` on cases and slots) and block other requests. Each tool opens `tenant_transaction`, does its reads, checks and writes, and commits before the next model call. The context builder reads in its own short transaction.
-- **One turn at a time per conversation.** Two messages sent at once must not run interleaved (both could see "slots offered" and book). The turn takes a transaction-level advisory lock keyed by conversation id while it allocates the turn number, and a second concurrent turn is rejected with "still answering" rather than queued.
+- **One turn at a time per conversation.** Two messages sent at once must not run interleaved (both could see "slots offered" and book). ~~The turn takes a transaction-level advisory lock keyed by conversation id while it allocates the turn number~~ (superseded by D20: a session-level lock held for the whole turn), and a second concurrent turn is rejected with "still answering" rather than queued.
 - **Injectable clock.** Slots are materialised from a fixed anchor (2026-11-30); with real time a demo opened later would find every slot in the past. `app.config` gets `TODAY` (and the calendar anchor follows it): fixed in tests and evals so results are reproducible, the real date by default in the demo, with the seed loader anchoring slots to the next Monday. No code reads the system clock directly.
 
 ---
@@ -456,3 +457,17 @@ CLAUDE.md rule 2 is reworded to say this.
 
 
 **Judge calibration (2026-11-28).** First run: 87 % (4 misses, all the judge answering "no" to replies that clearly said yes, driven by the instruction "if ambiguous, answer no"). The labels were not changed; the instruction was rewritten once to judge what a tenant reading the reply would understand, then calibration ran twice: 100 % both times, including all 13 "no" labels. Risk recorded: the instruction was tuned on the same 30 labels it is calibrated on; add fresh labels when the real agent's replies show a new pattern.
+
+## D20 — Agent loop details (Phase 4)
+
+**Status:** decided (2026-11-28)
+
+- **Output guard read path.** The guard must recognise identifiers that RLS hides from `agent_app`. Options: (A) the guard reads them with the admin connection in Python; (B) a `SECURITY DEFINER` function that answers *whether* a reply mentions someone outside the session's contract, and of which kind, never *who*. **B**: the agent role never receives another person's data, even inside the guard. The function runs as its own role, `guard_reader` (no login, reads only tenants, owners, contracts, contract_tenants and handymen' phones), not as `rls_definer`, so the trigger role gains nothing. It fails closed: without a valid session everyone is "other". Matching: full name or first name + first surname as whole words (accents and case ignored), email, last 9 digits of a phone; handymen's phones always; IBANs by regex in Python. Known limits: misspelled names, initials, a phone split across unrelated digits. A block logs `output_blocked` (kinds only, not the text), escalates and sends a safe reply; the blocked text is never stored.
+- **Reply format.** The final answer is structured output (`{reply, cited_clause_ids}`), so citations are data, not parsed from prose. Code keeps only ids of the session's contract; the text names clauses by number and title, never by id.
+- **Values only through tools.** The cached contract summary lists field statuses and the clause index but no values, so every answer about a term follows a logged `get_contract_terms` or `get_clause` call.
+- **Turn lock.** D17's transaction-level lock would be released at the first commit, and a turn is many short transactions. The turn instead holds a session-level advisory lock (`pg_try_advisory_lock(conversation_id)`) on its own connection, released at the end of the turn or when the connection drops; a concurrent turn gets "still answering" (HTTP 409).
+- **Failures escalate.** API error, refusal, `max_tokens`, unreadable output or 12 model calls without an answer: the loop escalates and sends a fixed Spanish reply. Nothing fails silently.
+- **History and thinking.** Within a turn the message list is append-only and assistant content goes back verbatim (thinking included). Earlier turns come from the DB as plain text, with no thinking blocks; dropping all earlier thinking keeps preserved-thinking checks and caching valid.
+- **Effort.** `AGENT_EFFORT` (default `medium`) trades latency for quality; measured against D8c in the Phase 4 run.
+- **Read-only phase.** Until the repair tools exist (Phase 5), the prompt tells the agent to escalate reported faults instead of booking.
+

@@ -226,8 +226,30 @@ def test_definer_functions_are_pinned_and_not_superuser_owned(conn):
     ).fetchall()
     assert rows, "expected SECURITY DEFINER functions"
     for name, owner, is_super, config in rows:
-        assert owner == "rls_definer" and not is_super, name
+        # The output guard has its own role: it reads people, nothing the triggers need (D20).
+        expected = "guard_reader" if name == "other_party_mentions" else "rls_definer"
+        assert owner == expected and not is_super, name
         assert "search_path=pg_catalog, pg_temp" in (config or []), name
+
+
+def test_guard_reader_reads_only_party_tables(conn):
+    tables = {
+        r[0]
+        for r in conn.execute(
+            "SELECT table_name FROM information_schema.role_table_grants"
+            " WHERE grantee = 'guard_reader'"
+        )
+    }
+    assert tables == {"tenants", "owners", "contracts", "contract_tenants"}
+    columns = conn.execute(
+        "SELECT array_agg(column_name::text ORDER BY column_name) FROM"
+        " information_schema.column_privileges WHERE grantee = 'guard_reader'"
+        " AND table_name = 'handymen'"
+    ).fetchone()[0]
+    assert columns == ["id", "phone"]
+    assert not conn.execute(
+        "SELECT rolcanlogin FROM pg_roles WHERE rolname = 'guard_reader'"
+    ).fetchone()[0]
 
 
 def test_temp_privilege_revoked_from_agent(conn):
