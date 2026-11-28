@@ -409,7 +409,12 @@ def agent_factory(name: str) -> Callable[[Scenario | None], Agent]:
 
         # The oracle reads scenario expectations; it has nothing to read for a simulation.
         return lambda scenario: OracleAgent(scenario) if scenario else StubAgent()
-    raise SystemExit(f"agent {name!r} is not available yet (the Claude agent arrives in Phase 4)")
+    if name == "claude":
+        from agent.loop import ClaudeAgent
+
+        agent = ClaudeAgent()  # one client for the whole run
+        return lambda _scenario: agent
+    raise SystemExit(f"unknown agent {name!r}")
 
 
 def main() -> None:

@@ -1,0 +1,210 @@
+"""The agent loop on the Messages API (SPEC §6.1, D8a, D17).
+
+One turn: store the tenant message, build the context, call the model, run each requested tool
+in its own short tenant transaction, repeat until the model answers, run the output guard,
+store the reply. Every model call, tool call, tool error and blocked output is logged
+(rule 4). Anything that goes wrong ends in an escalation and a safe reply, never in silence.
+
+The history inside a turn is append-only (assistant content is sent back verbatim, thinking
+included), so prompt caching and preserved thinking keep working. Earlier turns come back from
+the DB as plain text, without thinking blocks.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+
+import anthropic
+import psycopg
+
+from agent.context import contract_summary, history, system_blocks
+from agent.interface import Reply, Session
+from agent.output_guard import violations
+from agent.pricing import cost_usd
+from agent.tools import ToolError, registry
+from app.config import get_settings
+from db.conversations import EventLog, add_message, escalate
+from db.session import connect_agent, tenant_transaction
+
+MAX_MODEL_CALLS = 12  # per turn; hitting it escalates (SPEC §6.1)
+MAX_TOKENS = 4096
+REPLY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reply": {"type": "string", "description": "The message for the tenant, in Spanish."},
+        "cited_clause_ids": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["reply", "cited_clause_ids"],
+    "additionalProperties": False,
+}
+FALLBACK_REPLY = (
+    "Perdona, ahora mismo no puedo darte una respuesta. He pasado tu consulta a una persona "
+    "del equipo de gestión, que te contestará lo antes posible."
+)
+
+Tx = Callable[[], AbstractContextManager[psycopg.Connection]]
+
+
+class TurnInProgress(Exception):
+    """Another turn of the same conversation is still running (D17)."""
+
+
+class ClaudeAgent:
+    name = "claude"
+
+    def __init__(self, client: anthropic.Anthropic | None = None, model: str | None = None):
+        settings = get_settings()
+        self.client = client or anthropic.Anthropic()
+        self.model = model or settings.agent_model
+        self.effort = settings.agent_effort
+        self.tools = registry()
+        self.tool_definitions = [t.definition() for t in self.tools.values()]
+
+    def turn(self, session: Session, text: str) -> Reply:
+        with connect_agent() as conn:
+            # Session-level lock on the turn's own connection: held across the turn's short
+            # transactions, released at the end or when the connection drops.
+            locked = conn.execute(
+                "SELECT pg_try_advisory_lock(%s)", (session.conversation_id,)
+            ).fetchone()[0]
+            if not locked:
+                raise TurnInProgress("still answering the previous message")
+            try:
+                return self._turn(conn, session, text)
+            finally:
+                conn.execute("SELECT pg_advisory_unlock(%s)", (session.conversation_id,))
+
+    def _turn(self, conn: psycopg.Connection, session: Session, text: str) -> Reply:
+        def tx():
+            return tenant_transaction(conn, session.tenant_id, session.contract_id)
+
+        with tx():
+            turn = add_message(conn, session.conversation_id, "user", text)
+            summary = contract_summary(conn, session)
+            messages = history(conn, session)
+        log = EventLog(session.conversation_id, turn)
+        reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
+
+        with tx():
+            if reply is not None:
+                blocked = violations(conn, reply.text)
+                if blocked:
+                    log.log(conn, "output_blocked", {"kinds": blocked})
+                    reply, failure = None, f"output guard blocked a reply ({', '.join(blocked)})"
+            if reply is None:
+                escalation_id = escalate(conn, session.conversation_id, failure)
+                log.log(
+                    conn,
+                    "tool_call",
+                    {
+                        "tool": "escalate",
+                        "by": "loop",
+                        "input": {"reason": failure},
+                        "result": {"escalation_id": escalation_id},
+                    },
+                )
+                reply = Reply(FALLBACK_REPLY)
+            add_message(conn, session.conversation_id, "assistant", reply.text)
+        return reply
+
+    def _loop(
+        self, conn, tx: Tx, log: EventLog, session: Session, system: list, messages: list
+    ) -> tuple[Reply | None, str]:
+        """The model's final reply, or None and the reason to escalate."""
+        for call in range(1, MAX_MODEL_CALLS + 1):
+            started = time.monotonic()
+            try:
+                response = self.client.messages.create(
+                    model=self.model,
+                    max_tokens=MAX_TOKENS,
+                    system=system,
+                    tools=self.tool_definitions,
+                    messages=messages,
+                    output_config={
+                        "effort": self.effort,
+                        "format": {"type": "json_schema", "schema": REPLY_SCHEMA},
+                    },
+                    cache_control={"type": "ephemeral"},  # moves forward as the turn grows
+                )
+            except anthropic.APIError as e:
+                error = f"{type(e).__name__}: {e}"[:500]
+                with tx():
+                    log.log(conn, "model_call", {"model": self.model, "call": call, "error": error})
+                return None, f"model call failed ({type(e).__name__})"
+            usage = response.usage
+            with tx():
+                log.log(
+                    conn,
+                    "model_call",
+                    {
+                        "model": self.model,
+                        "call": call,
+                        "stop_reason": response.stop_reason,
+                        "tools": [b.name for b in response.content if b.type == "tool_use"],
+                    },
+                    input_tokens=usage.input_tokens,
+                    output_tokens=usage.output_tokens,
+                    cache_read_tokens=usage.cache_read_input_tokens,
+                    cost_usd=cost_usd(self.model, usage),
+                    latency_ms=round((time.monotonic() - started) * 1000),
+                )
+            if response.stop_reason == "tool_use":
+                messages.append({"role": "assistant", "content": response.content})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": [
+                            self._run_tool(conn, tx, log, session, block)
+                            for block in response.content
+                            if block.type == "tool_use"
+                        ],
+                    }
+                )
+                continue
+            if response.stop_reason != "end_turn":  # refusal, max_tokens, ...
+                return None, f"model stopped without a reply ({response.stop_reason})"
+            return self._final(conn, tx, session, response)
+        return None, f"no reply after {MAX_MODEL_CALLS} model calls"
+
+    def _final(self, conn, tx: Tx, session: Session, response) -> tuple[Reply | None, str]:
+        try:
+            text = next(b.text for b in response.content if b.type == "text")
+            data = json.loads(text)
+            reply, cited = data["reply"].strip(), list(dict.fromkeys(data["cited_clause_ids"]))
+        except (StopIteration, ValueError, KeyError, TypeError, AttributeError):
+            return None, "unreadable model reply"
+        if not reply:
+            return None, "empty model reply"
+        with tx():  # keep only clauses of this contract
+            valid = {
+                r[0]
+                for r in conn.execute(
+                    "SELECT id FROM clauses WHERE id = ANY(%s) AND contract_id = %s",
+                    (cited, session.contract_id),
+                )
+            }
+        return Reply(reply, [c for c in cited if c in valid]), ""
+
+    def _run_tool(self, conn, tx: Tx, log: EventLog, session: Session, block) -> dict:
+        name, args = block.name, dict(block.input)
+        tool = self.tools.get(name)
+        try:
+            if tool is None:
+                raise ToolError(f"There is no tool called {name!r}.")
+            with tx():
+                result = tool.run(conn, session, args)
+                log.log(conn, "tool_call", {"tool": name, "input": args, "result": result})
+            content = json.dumps(result, ensure_ascii=False, default=str)
+            return {"type": "tool_result", "tool_use_id": block.id, "content": content}
+        except ToolError as e:
+            error, detail = str(e), None
+        except psycopg.Error as e:  # a DB rule refused it; the model gets no internals
+            error = "The action was refused by the system. Do not retry it; escalate."
+            detail = f"{type(e).__name__}: {e}"[:500]
+        payload = {"tool": name, "input": args, "error": error, "detail": detail}
+        with tx():
+            log.log(conn, "tool_error", payload)
+        return {"type": "tool_result", "tool_use_id": block.id, "content": error, "is_error": True}

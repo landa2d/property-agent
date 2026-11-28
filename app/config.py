@@ -13,6 +13,7 @@ class Settings:
     database_url: str  # admin role: migrations, seed loader, operator endpoints
     agent_database_url: str  # agent_app role: RLS applies (D6, D13)
     agent_model: str
+    agent_effort: str  # output_config.effort for agent calls (latency vs quality, D8c)
     extraction_model: str
     sim_model: str
     judge_model: str
@@ -30,6 +31,7 @@ def get_settings() -> Settings:
             "postgresql://agent_app:agent_app@localhost:5432/property_agent",  # local dev only
         ),
         agent_model=env("AGENT_MODEL", "claude-sonnet-5-5"),
+        agent_effort=env("AGENT_EFFORT", "medium"),
         extraction_model=env("EXTRACTION_MODEL", "claude-opus-5-5"),
         sim_model=env("SIM_MODEL", "claude-haiku-5-5"),
         judge_model=env("JUDGE_MODEL", "claude-haiku-5-5"),
