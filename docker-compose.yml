@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: postgres  # local dev only, not a secret
       POSTGRES_DB: property_agent
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"  # this machine only (D21)
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +25,7 @@ services:
       # Restricted role used by the agent (RLS applies). Local dev password, not a secret.
       AGENT_DATABASE_URL: postgresql://agent_app:agent_app@db:5432/property_agent
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"  # unauthenticated demo: this machine only (D21)
     depends_on:
       db:
         condition: service_healthy

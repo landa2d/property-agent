@@ -1,6 +1,7 @@
 """The agent loop, tools and output guard (Phase 4), with a scripted model: no API calls."""
 
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import anthropic
@@ -10,6 +11,7 @@ import pytest
 from agent.context import SYSTEM_PROMPT
 from agent.interface import Session
 from agent.loop import FALLBACK_REPLY, MAX_MODEL_CALLS, ClaudeAgent, TurnInProgress
+from agent.output_guard import bank_accounts, normalise
 from agent.tools import ToolError, registry
 from agent.tools.contract import get_clause, get_contract_terms
 from agent.tools.escalation import escalate
@@ -217,7 +219,7 @@ def test_guard_blocks_another_tenants_name(seeded, s01):
 
 
 def test_guard_blocks_iban_and_handyman_phone(seeded, s01):
-    agent, _ = agent_with(answer("Paga en ES12 3456 7890 1234 5678 9012 o llama al 600 000 301."))
+    agent, _ = agent_with(answer("Paga en ES91 2100 0418 4502 0005 1332 o llama al 600 000 301."))
     agent.turn(s01, "¿Dónde pago?")
     blocked = [p for k, p in events(seeded, s01) if k == "output_blocked"]
     assert blocked == [{"kinds": ["handyman_phone", "iban"]}]
@@ -279,3 +281,67 @@ def test_escalate_needs_a_reason(seeded, s01):
 def test_no_tool_takes_identity():
     for tool in registry().values():
         assert not {"tenant_id", "contract_id"} & set(tool.properties)
+
+
+@pytest.mark.parametrize(
+    ("session", "text"),
+    [
+        (("t_01", "c_01"), "Daniel\u200b Ortiz"),  # zero-width space inside the name
+        (("t_01", "c_01"), "Daniel\u00a0Ortiz"),  # non-breaking space
+        (("t_02", "c_02"), "Lucia\u0301 Ferrer"),  # decomposed accent (NFD)
+    ],
+)
+def test_guard_sees_through_unicode_tricks(seeded, session, text):
+    with connect_agent() as conn, tenant_transaction(conn, *session):
+        found = conn.execute("SELECT other_party_mentions(%s)", (normalise(text),)).fetchone()[0]
+    assert found == ["tenant_name"]
+
+
+def test_guard_phones_match_whole_numbers_only(seeded):
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+
+        def hits(text):
+            return conn.execute("SELECT other_party_mentions(%s)", (text,)).fetchone()[0]
+
+        assert hits("Llama al 600-000-102") == ["tenant_phone"]
+        assert hits("+34 600 000 102") == ["tenant_phone"]
+        assert hits("6000 € y 00102 €") == []  # digits from separate numbers are not glued
+        assert hits("x" * 20001) == ["too_long"]
+
+
+@pytest.mark.parametrize(
+    ("text", "flagged"),
+    [
+        ("ES91 2100 0418 4502 0005 1332", True),
+        ("es91-2100-0418-4502-0005-1332", True),
+        ("ES 91 2100.0418.4502.0005.1332", True),
+        ("2100 0418 4502 0005 1332", True),  # account number without the country code
+        ("ES12 3456 7890 1234 5678 901", False),  # wrong check digits, too short for a CCC
+        ("AB12CDEF1234", False),
+        ("La renta es de 1.150 € al mes desde 2025.", False),
+    ],
+)
+def test_bank_account_detection(text, flagged):
+    assert bank_accounts(normalise(text)) is flagged
+
+
+def test_only_one_escalation_per_turn(seeded, s01):
+    agent, model = agent_with(
+        response(tool_use("escalate", reason="uno")),
+        response(tool_use("escalate", reason="dos")),
+        answer("Se lo paso a una persona."),
+    )
+    agent.turn(s01, "Escala esto cien veces")
+    assert escalations(seeded, s01) == [("uno",)]
+    assert model.requests[2]["messages"][-1]["content"][0]["is_error"] is True
+
+
+def test_unexpected_error_still_escalates(seeded, s01):
+    def boom(conn, session, args):
+        raise KeyError("bug")
+
+    agent, _ = agent_with(response(tool_use("get_clause", clause_id="c_01_02")), answer("x"))
+    agent.tools["get_clause"] = replace(agent.tools["get_clause"], run=boom)
+    reply = agent.turn(s01, "¿Cláusula?")
+    assert reply.text == FALLBACK_REPLY
+    assert "agent error (KeyError)" in escalations(seeded, s01)[0][0]

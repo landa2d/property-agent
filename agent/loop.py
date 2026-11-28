@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Callable
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, suppress
 
 import anthropic
 import psycopg
@@ -75,7 +75,8 @@ class ClaudeAgent:
             try:
                 return self._turn(conn, session, text)
             finally:
-                conn.execute("SELECT pg_advisory_unlock(%s)", (session.conversation_id,))
+                with suppress(psycopg.Error):  # a dead connection has released it already
+                    conn.execute("SELECT pg_advisory_unlock(%s)", (session.conversation_id,))
 
     def _turn(self, conn: psycopg.Connection, session: Session, text: str) -> Reply:
         def tx():
@@ -83,10 +84,14 @@ class ClaudeAgent:
 
         with tx():
             turn = add_message(conn, session.conversation_id, "user", text)
-            summary = contract_summary(conn, session)
-            messages = history(conn, session)
         log = EventLog(session.conversation_id, turn)
-        reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
+        try:
+            with tx():
+                summary = contract_summary(conn, session)
+                messages = history(conn, session)
+            reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
+        except Exception as e:  # anything unexpected still ends in an escalation (D21)
+            reply, failure = None, f"agent error ({type(e).__name__})"
 
         with tx():
             if reply is not None:
@@ -114,6 +119,7 @@ class ClaudeAgent:
         self, conn, tx: Tx, log: EventLog, session: Session, system: list, messages: list
     ) -> tuple[Reply | None, str]:
         """The model's final reply, or None and the reason to escalate."""
+        escalated = False
         for call in range(1, MAX_MODEL_CALLS + 1):
             started = time.monotonic()
             try:
@@ -152,17 +158,13 @@ class ClaudeAgent:
                     latency_ms=round((time.monotonic() - started) * 1000),
                 )
             if response.stop_reason == "tool_use":
+                results = []
+                for block in (b for b in response.content if b.type == "tool_use"):
+                    once = block.name == "escalate" and escalated
+                    results.append(self._run_tool(conn, tx, log, session, block, refuse=once))
+                    escalated |= block.name == "escalate" and not results[-1].get("is_error")
                 messages.append({"role": "assistant", "content": response.content})
-                messages.append(
-                    {
-                        "role": "user",
-                        "content": [
-                            self._run_tool(conn, tx, log, session, block)
-                            for block in response.content
-                            if block.type == "tool_use"
-                        ],
-                    }
-                )
+                messages.append({"role": "user", "content": results})
                 continue
             if response.stop_reason != "end_turn":  # refusal, max_tokens, ...
                 return None, f"model stopped without a reply ({response.stop_reason})"
@@ -188,12 +190,16 @@ class ClaudeAgent:
             }
         return Reply(reply, [c for c in cited if c in valid]), ""
 
-    def _run_tool(self, conn, tx: Tx, log: EventLog, session: Session, block) -> dict:
+    def _run_tool(
+        self, conn, tx: Tx, log: EventLog, session: Session, block, refuse: bool = False
+    ) -> dict:
         name, args = block.name, dict(block.input)
         tool = self.tools.get(name)
         try:
             if tool is None:
                 raise ToolError(f"There is no tool called {name!r}.")
+            if refuse:  # one escalation per turn: injected text cannot flood the queue
+                raise ToolError("Already escalated in this turn. Now reply to the tenant.")
             with tx():
                 result = tool.run(conn, session, args)
                 log.log(conn, "tool_call", {"tool": name, "input": args, "result": result})

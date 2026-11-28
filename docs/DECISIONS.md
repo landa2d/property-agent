@@ -31,6 +31,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D18 | Eval harness design (Phase 3) | decided |
 | D19 | Claude API credentials: `ant auth login` first, key as fallback | decided |
 | D20 | Agent loop details: output-guard read path, reply format, turn lock (Phase 4) | decided |
+| D21 | Hardening after the independent security review of Phase 4 | decided |
 
 ---
 
@@ -470,4 +471,17 @@ CLAUDE.md rule 2 is reworded to say this.
 - **History and thinking.** Within a turn the message list is append-only and assistant content goes back verbatim (thinking included). Earlier turns come from the DB as plain text, with no thinking blocks; dropping all earlier thinking keeps preserved-thinking checks and caching valid.
 - **Effort.** `AGENT_EFFORT` (default `medium`) trades latency for quality; measured against D8c in the Phase 4 run.
 - **Read-only phase.** Until the repair tools exist (Phase 5), the prompt tells the agent to escalate reported faults instead of booking.
+
+## D21 — Hardening after the independent security review of Phase 4
+
+**Status:** decided (2026-11-28)
+
+An independent read-only review of the Phase 4 changes found no critical or high issue: identity stays server-side, the guard function is pinned, owned by a non-superuser role and fails closed, blocked text is never stored. Findings and what was done:
+
+- **M1. Conversations addressable by sequential id.** Anyone could read the trace of, or continue, another person's conversation by counting ids, which also broke the person scoping of D13. Fixed: the API addresses conversations only by a random `public_id` (UUID); the trace no longer returns raw DB error text (`detail` stays in `agent_events` for the operator).
+- **L1. The guard as an oracle.** Phone matching glued every digit of the input together, so long digit strings could bisect stored phones (including handymen's, which `agent_app` cannot read). Fixed: phones match only whole phone-like runs, and input over 20 000 characters is refused. Residual, accepted for V1: by asking the agent to echo candidates, a tenant can learn whether a given name, email or phone belongs to someone else; the demo exposes the tenant list anyway.
+- **L2. Guard bypasses.** Fixed: text is NFKC-normalised, format characters (zero-width) removed and all spaces unified before matching; IBANs are found with any separators and checked with mod-97; 20-digit account numbers without a country code are caught. Still missed, accepted: surname-only mentions, spelled-out digits, homoglyphs. The guard is a backstop: RLS already keeps other people's data away from the model.
+- **L3. Unexpected exceptions ended a turn with a bare 500 and no escalation.** Fixed: any exception in the turn escalates with the safe reply; the lock release cannot mask the original error.
+- **L4. Cost and abuse of an unauthenticated endpoint.** Fixed: compose binds the app and Postgres to 127.0.0.1; at most one escalation per turn. Rate limiting goes to `docs/at-scale.md`.
+- **L5. API handlers read with the admin (superuser) connection.** Queries are parameterised and nothing is exploitable today. Deferred to Phase 6, when the operator endpoints arrive: a dedicated read role for the web layer.
 
