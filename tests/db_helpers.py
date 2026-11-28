@@ -5,6 +5,17 @@ Each helper expects to run inside `conn.transaction()`.
 
 import psycopg
 
+from data.seeds import load_contract_seeds
+
+# tenant -> their (only) contract in the seeds; unknown tenants get c_01, on which they are not.
+CONTRACT_OF = {t: s.id for s in load_contract_seeds() for t in s.tenant_ids}
+
+
+def session(tenant: str) -> tuple[str, str]:
+    """(tenant_id, contract_id) as the server-side session would bind them."""
+    return tenant, CONTRACT_OF.get(tenant, "c_01")
+
+
 FREE_SLOT_FOR_CASE = """
     SELECT s.id
     FROM slots s

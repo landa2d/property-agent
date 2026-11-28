@@ -1,9 +1,9 @@
 -- Agent access: role, least-privilege grants and Row Level Security (SPEC §4.4; D6, D13, D14).
 --
 -- The agent connects as agent_app (LOGIN, no BYPASSRLS; password set by db/migrate.py from
--- AGENT_DATABASE_URL). Each request runs in a transaction that calls
--- set_config('app.tenant_id', <session tenant>, true). Without it every policy sees NULL and
--- returns no rows: fail closed.
+-- AGENT_DATABASE_URL). Each tool call runs in a transaction that sets app.tenant_id and
+-- app.contract_id from the server-side session (D16). Rows are visible only for that contract,
+-- and only if the tenant is on it. Without the settings every policy returns no rows: fail closed.
 
 -- ================================================================ database-level hardening
 -- No temp objects (they could shadow tables), no large objects, no other databases.
@@ -29,12 +29,14 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp AS $$
     SELECT nullif(current_setting('app.tenant_id', true), '')
 $$;
 
--- Contracts of the current tenant. SECURITY DEFINER reads contract_tenants without RLS,
--- which avoids recursive policies; it only ever answers for current_tenant_id().
+-- The session's contract, if the current tenant is on it (zero or one row). A tenant with
+-- several contracts sees only the one of this session. SECURITY DEFINER reads contract_tenants
+-- without RLS, which avoids recursive policies; it only answers for the session's settings.
 CREATE FUNCTION current_contract_ids() RETURNS SETOF text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
     SELECT ct.contract_id FROM public.contract_tenants ct
     WHERE ct.tenant_id = public.current_tenant_id()
+      AND ct.contract_id = nullif(current_setting('app.contract_id', true), '')
 $$;
 
 -- Used by the 0002 triggers: for the agent, a case that is not its own is refused with the
@@ -64,7 +66,7 @@ GRANT SELECT ON contracts, contract_tenants, clauses, contract_terms, owners, te
     TO agent_app;
 -- Shared catalogue data: read only; handymen without their phone number. Slot status is
 -- written only by the booking triggers.
-GRANT SELECT ON repair_catalog, slots, case_state_transitions TO agent_app;
+GRANT SELECT ON repair_catalog, slots, case_states, case_state_transitions TO agent_app;
 GRANT SELECT (id, name, skills, zones) ON handymen TO agent_app;
 
 -- Conversations and cases. No column for the estimate: it comes from the catalogue.
@@ -119,7 +121,7 @@ CREATE POLICY tenant_properties ON properties TO agent_app
 
 -- Person-scoped: a tenant's own conversations only, not a co-tenant's (D13).
 CREATE POLICY tenant_conversations ON conversations TO agent_app
-    USING (tenant_id = current_tenant_id())
+    USING (tenant_id = current_tenant_id() AND contract_id IN (SELECT current_contract_ids()))
     WITH CHECK (
         tenant_id = current_tenant_id() AND contract_id IN (SELECT current_contract_ids())
     );

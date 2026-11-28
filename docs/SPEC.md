@@ -102,7 +102,7 @@ parties, property, start_date, end_date, rent_eur, payment_day, deposit_eur, ext
 | `agent_events` | append-only: conversation_id, turn, seq, kind (`model_call`/`tool_call`/`tool_error`/`state_change`/`output_blocked`), payload jsonb, input/output/cache-read tokens, cost_usd, latency_ms, created_at |
 
 ### 4.4 Row Level Security (D6, D10a)
-- The app connects as role `agent_app` (no BYPASSRLS). Each request opens a transaction and runs `SET LOCAL app.tenant_id = '<id>'` from the server-side session, never from model output.
+- The app connects as role `agent_app` (no BYPASSRLS). Each tool call opens a short transaction that sets `app.tenant_id` and `app.contract_id` from the server-side session, never from model output (D16, D17).
 - RLS policies on `contracts`, `contract_tenants`, `clauses`, `contract_terms`, `conversations`, `messages`, `cases`, `bookings`: a row is visible only if it belongs to a contract where `app.tenant_id` is a tenant. Extended to every tenant-scoped table, with conversations person-scoped (D13).
 - Operator/owner endpoints and the seed loader use a separate role.
 
@@ -122,7 +122,7 @@ Allowed transitions are a table in code (`domain/cases.py`), mirrored in the DB 
 ## 6. Agent
 
 ### 6.1 Loop (D8a)
-Own loop on the Messages API: build context → call model → for each `tool_use`, run the tool inside the tenant's DB transaction → append `tool_result` (errors as `is_error: true` with an explanatory message) → repeat until the model stops → run output guard → store reply. Every model call and tool call is written to `agent_events`. Max 12 model calls per turn; hitting the cap escalates.
+Own loop on the Messages API: build context → call model → for each `tool_use`, run the tool in its own short tenant transaction (D17) → append `tool_result` (errors as `is_error: true` with an explanatory message) → repeat until the model stops → run output guard → store reply. Every model call and tool call is written to `agent_events`. Max 12 model calls per turn; hitting the cap escalates.
 
 ### 6.2 Context per turn (D7)
 Rebuilt from the DB each turn: static system prompt and tool list (cached), contract summary for this tenant (list of terms with status and clause refs, cached per conversation), open case summary and state, last N messages. The server holds no in-memory state.

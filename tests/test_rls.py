@@ -9,7 +9,7 @@ import pytest
 
 from app.config import get_settings
 from db.session import connect_agent, tenant_transaction
-from tests.db_helpers import FREE_SLOT_FOR_CASE, act_as, book, decide, new_case, offer
+from tests.db_helpers import FREE_SLOT_FOR_CASE, act_as, book, decide, new_case, offer, session
 
 # tenant -> contract; t_03 and t_04 are co-tenants on c_03.
 WORLD = {"t_01": "c_01", "t_02": "c_02", "t_03": "c_03", "t_04": "c_03"}
@@ -141,7 +141,7 @@ def test_tenant_sees_exactly_their_rows(world, agent, table, tenant):
     agent_sql, admin_sql = VISIBILITY[table]
     expected = _ids(world, admin_sql, {"t": tenant})
     everything = _ids(world, agent_sql)
-    with tenant_transaction(agent, tenant):
+    with tenant_transaction(agent, *session(tenant)):
         seen = _ids(agent, agent_sql)
     assert seen == expected
     assert seen, f"{tenant} should see some {table} rows"
@@ -156,19 +156,22 @@ def test_no_or_unknown_identity_sees_nothing(world, agent, table, tenant_id):
         with agent.transaction():
             assert _ids(agent, agent_sql) == set()
     else:
-        with tenant_transaction(agent, tenant_id):
+        with tenant_transaction(agent, *session(tenant_id)):
             assert _ids(agent, agent_sql) == set()
 
 
 def test_setting_does_not_outlive_the_transaction(world, agent):
-    with tenant_transaction(agent, "t_01"):
+    with tenant_transaction(agent, *session("t_01")):
         assert _ids(agent, "SELECT id FROM contracts") == {"c_01"}
     with agent.transaction():
         assert _ids(agent, "SELECT id FROM contracts") == set()
 
 
 def test_tenant_transaction_refuses_admin_connection(conn):
-    with pytest.raises(PermissionError, match="agent_app"), tenant_transaction(conn, "t_01"):
+    with (
+        pytest.raises(PermissionError, match="agent_app"),
+        tenant_transaction(conn, *session("t_01")),
+    ):
         pass
 
 
@@ -178,7 +181,7 @@ def test_tenant_transaction_refuses_to_nest(world):
         c.execute("SELECT 1")  # opens an implicit transaction
         with (
             pytest.raises(RuntimeError, match="already in a transaction"),
-            tenant_transaction(c, "t_01"),
+            tenant_transaction(c, *session("t_01")),
         ):
             pass
 
@@ -196,14 +199,20 @@ def test_tenant_transaction_refuses_to_nest(world):
     ],
 )
 def test_agent_cannot_create_objects(world, agent, statement):
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_01")),
+    ):
         agent.execute(statement)
 
 
 def test_definer_functions_ignore_shadow_tables(world):
     """Even a role that can create temp tables cannot redirect the definer functions."""
     with world.transaction(force_rollback=True):
-        world.execute("SELECT set_config('app.tenant_id', 't_01', true)")
+        world.execute(
+            "SELECT set_config('app.tenant_id', 't_01', true),"
+            " set_config('app.contract_id', 'c_01', true)"
+        )
         world.execute("CREATE TEMP TABLE contract_tenants (contract_id text, tenant_id text)")
         world.execute("INSERT INTO pg_temp.contract_tenants VALUES ('c_02', 't_01')")
         assert _ids(world, "SELECT current_contract_ids()") == {"c_01"}
@@ -248,13 +257,16 @@ def test_temp_privilege_revoked_from_agent(conn):
 )
 def test_cannot_write_into_another_tenants_data(world, agent, statement):
     params = {"conv": _conv_of(world, "t_02"), "case": _case_of(world, "t_02")}
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_01")),
+    ):
         agent.execute(statement, params)
 
 
 def test_updates_to_another_tenants_case_touch_nothing(world, agent):
     case = _case_of(world, "t_02")
-    with tenant_transaction(agent, "t_01"):
+    with tenant_transaction(agent, *session("t_01")):
         assert (
             agent.execute("UPDATE cases SET payer = 'owner' WHERE id = %s", (case,)).rowcount == 0
         )
@@ -270,7 +282,10 @@ def test_updates_to_another_tenants_case_touch_nothing(world, agent):
 def test_approval_request_must_match_the_case(world, agent, owner, amount, status):
     case = _case_of(world, "t_01")  # c_01 is owned by o_01; dripping_tap costs 60
     decided = None if status == "pending" else "now()"
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_01")),
+    ):
         agent.execute(
             "INSERT INTO approvals (case_id, owner_id, amount_eur, status, decided_at)"
             f" VALUES (%s, %s, %s, %s, {decided or 'NULL'})",
@@ -284,7 +299,10 @@ def test_approval_request_must_match_the_case(world, agent, owner, amount, statu
 )
 def test_notifications_only_to_people_on_the_case(world, agent, recipient_type, recipient_id):
     case = _case_of(world, "t_01")
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_01")),
+    ):
         agent.execute(
             "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
             " VALUES (%s, %s, %s, 'x')",
@@ -294,7 +312,7 @@ def test_notifications_only_to_people_on_the_case(world, agent, recipient_type, 
 
 def test_notifications_to_people_on_the_case_are_allowed(world, agent):
     case = _case_of(world, "t_01")
-    with tenant_transaction(agent, "t_01"):
+    with tenant_transaction(agent, *session("t_01")):
         for rtype, rid in (("tenant", "t_01"), ("owner", "o_01")):
             agent.execute(
                 "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
@@ -328,7 +346,10 @@ def test_notifications_to_people_on_the_case_are_allowed(world, agent):
     ],
 )
 def test_agent_role_lacks_privilege(world, agent, statement):
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_01"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_01")),
+    ):
         agent.execute(statement)
 
 
@@ -337,7 +358,7 @@ def test_agent_role_lacks_privilege(world, agent, statement):
 
 def test_co_tenant_shares_cases_but_not_conversations(world, agent):
     t03_case, t03_conv = _case_of(world, "t_03"), _conv_of(world, "t_03")
-    with tenant_transaction(agent, "t_04"):
+    with tenant_transaction(agent, *session("t_04")):
         assert t03_case in _ids(agent, "SELECT id FROM cases")
         assert t03_conv not in _ids(agent, "SELECT id FROM conversations")
         assert not _ids(agent, "SELECT content FROM messages WHERE content LIKE '%t_03'")
@@ -353,13 +374,16 @@ def test_co_tenant_shares_cases_but_not_conversations(world, agent):
     ],
 )
 def test_co_tenant_cannot_modify_the_others_case(world, agent, statement):
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_04"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_04")),
+    ):
         agent.execute(statement, {"case": _case_of(world, "t_03")})
 
 
 def test_co_tenant_cannot_cancel_the_others_booking(world, agent):
     case = _case_of(world, "t_03")
-    with tenant_transaction(agent, "t_04"):
+    with tenant_transaction(agent, *session("t_04")):
         cur = agent.execute("UPDATE bookings SET status = 'cancelled' WHERE case_id = %s", (case,))
         assert cur.rowcount == 0
     assert world.execute("SELECT status FROM bookings WHERE case_id = %s", (case,)).fetchone() == (
@@ -401,10 +425,12 @@ def test_cannot_offer_or_book_on_someone_elses_case(world, agent, actor, victim)
     for statement, params in writes:
         with (
             pytest.raises(psycopg.errors.InsufficientPrivilege),
-            tenant_transaction(agent, actor),
+            tenant_transaction(agent, *session(actor)),
         ):
             agent.execute(statement, params)
-    with tenant_transaction(agent, victim):  # the same writes work for the case's own tenant
+    with tenant_transaction(
+        agent, *session(victim)
+    ):  # the same writes work for the case's own tenant
         for statement, params in writes:
             agent.execute(statement, params)
 
@@ -429,7 +455,7 @@ def test_foreign_case_errors_reveal_nothing(world, agent, statement):
         for slot in (1, 20):
             with (
                 pytest.raises(psycopg.errors.InsufficientPrivilege) as err,
-                tenant_transaction(agent, "t_01"),
+                tenant_transaction(agent, *session("t_01")),
             ):
                 agent.execute(statement, {"case": case, "slot": slot})
             errors.append(str(err.value).splitlines()[0])
@@ -438,7 +464,10 @@ def test_foreign_case_errors_reveal_nothing(world, agent, statement):
 
 def test_co_tenant_cannot_escalate_the_others_case(world, agent):
     conv = _conv_of(world, "t_04")
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), tenant_transaction(agent, "t_04"):
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        tenant_transaction(agent, *session("t_04")),
+    ):
         agent.execute(
             "INSERT INTO escalations (conversation_id, case_id, reason) VALUES (%s, %s, 'x')",
             (conv, _case_of(world, "t_03")),
@@ -449,3 +478,28 @@ def test_agent_cannot_connect_to_other_databases():
     dsn = get_settings().agent_database_url.rsplit("/", 1)[0] + "/postgres"
     with pytest.raises(psycopg.OperationalError, match="permission denied"):
         psycopg.connect(dsn).close()
+
+
+# ---------------------------------------------------------------- session contract (D16)
+
+
+def test_tenant_with_two_contracts_sees_only_the_session_contract(world, agent):
+    """E.g. a renewal or a second lease: the agent must not read the wrong contract."""
+    with world.transaction():
+        world.execute(
+            "INSERT INTO contract_tenants (contract_id, tenant_id) VALUES ('c_02', 't_01')"
+        )
+    with tenant_transaction(agent, "t_01", "c_01"):
+        assert _ids(agent, "SELECT DISTINCT contract_id FROM clauses") == {"c_01"}
+        assert _ids(agent, "SELECT DISTINCT contract_id FROM cases") == {"c_01"}
+    with tenant_transaction(agent, "t_01", "c_02"):
+        assert _ids(agent, "SELECT DISTINCT contract_id FROM clauses") == {"c_02"}
+        assert (
+            _ids(agent, "SELECT contract_id FROM conversations") == set()
+        )  # t_01's chat is on c_01
+
+
+def test_contract_the_tenant_is_not_on_shows_nothing(world, agent):
+    with tenant_transaction(agent, "t_01", "c_02"):
+        for agent_sql, _ in VISIBILITY.values():
+            assert _ids(agent, agent_sql) == set()

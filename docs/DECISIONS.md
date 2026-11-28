@@ -26,6 +26,8 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D13 | RLS scope, agent privileges and case-machine enforcement (Phase 2) | decided, partly superseded by D14 |
 | D14 | Hardening after the independent security review of Phase 2 | decided |
 | D15 | Squash migrations before first deployment; code clean-up | decided |
+| D16 | Rule boundary (domain vs DB), session contract scope, state table | decided |
+| D17 | Agent runtime: transaction per tool call, one turn at a time, injectable clock | decided (applies from Phase 4) |
 
 ---
 
@@ -397,3 +399,30 @@ Also accepted (low): a case can be `confirmed` with no booking or pending with n
 **Other clean-ups in the same pass.** One shared `seeded` test fixture instead of three; migrations run once per test session; the seed loader names its columns and its docstring matches its behaviour; a clause template that prints a missing value fails in the template engine (`finalize`) instead of a search for the word "None"; one `WordingPath` type instead of a duplicated regex.
 
 **Kept on purpose.** The transition table exists in Python and SQL (readable errors for the agent, enforcement in the DB; a test keeps them equal). Empty packages from the CLAUDE.md layout stay until their phase. `FaultCause` is unused until Phase 5, where it defines the model's tool schema.
+
+---
+
+## D16 — Rule boundary (domain vs DB), session contract scope, state table
+
+**Status:** decided (2026-11-28), from a review of how the design holds up as it grows
+
+**1. Where a rule lives.** Rules were in two places (Python `domain/` and DB triggers) with no stated boundary, so each new rule would land wherever it happened to, and the two would drift. The boundary:
+- **`domain/` decides and explains.** Payer from the fault cause and the contract, whether approval is required, which transitions to attempt, every message the agent sees. Pure functions, unit-tested, readable. Tools call them and turn their results into `is_error` explanations.
+- **The DB enforces invariants whose violation is a safety bug**: tenant isolation, the approval rule, slot/booking consistency, append-only logs, the transition table. It raises, it does not explain. It never makes a choice the domain did not make; the one value it sets itself is the cost estimate, copied from `repair_catalog` so no caller can supply it.
+- **Every DB invariant has a domain counterpart**, and a test checks they agree (as the transition table and state table already do). A new rule goes to `domain/` first; it is added to the DB only if breaking it would be a safety bug.
+
+CLAUDE.md rule 2 is reworded to say this.
+
+**2. Session contract scope.** RLS was keyed by tenant only, so a tenant with two contracts (a renewal, or a flat plus a parking space) would let the agent read and cite the wrong one. The session now binds `app.contract_id` as well as `app.tenant_id`; `current_contract_ids()` returns the session's contract only if the tenant is on it, so every contract-scoped policy narrows at once. Conversations are also filtered by contract. Tested with a tenant on two contracts.
+
+**3. State table.** The list of final states was repeated in four places (Python and three triggers). `case_states (state, is_final)` is now the one list: `cases.state` and the transition table reference it, the triggers read `is_final` and the transition table ("may move to slots_offered") instead of literal lists, and a test checks it equals `CaseState` and `FINAL_STATES`. A new state is one row here plus the Python enum.
+
+---
+
+## D17 — Agent runtime: transaction per tool call, one turn at a time, injectable clock
+
+**Status:** decided (2026-11-28); implemented in Phase 4 (loop) and Phase 5 (booking tools)
+
+- **One short transaction per tool call, never per turn.** A turn spends seconds waiting for the model; a transaction held across it would keep row locks (`FOR UPDATE` on cases and slots) and block other requests. Each tool opens `tenant_transaction`, does its reads, checks and writes, and commits before the next model call. The context builder reads in its own short transaction.
+- **One turn at a time per conversation.** Two messages sent at once must not run interleaved (both could see "slots offered" and book). The turn takes a transaction-level advisory lock keyed by conversation id while it allocates the turn number, and a second concurrent turn is rejected with "still answering" rather than queued.
+- **Injectable clock.** Slots are materialised from a fixed anchor (2026-11-30); with real time a demo opened later would find every slot in the past. `app.config` gets `TODAY` (and the calendar anchor follows it): fixed in tests and evals so results are reproducible, the real date by default in the demo, with the seed loader anchoring slots to the next Monday. No code reads the system clock directly.

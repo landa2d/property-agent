@@ -11,3 +11,7 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Export `agent_events` to OpenTelemetry.
 - Deploy the same plain-SQL schema to Supabase or another managed Postgres.
 - Bind DB identity to a signed claim (e.g. Supabase JWT) instead of a transaction setting the app role could change (D13).
+- Indexes on foreign keys of the operational tables (`case_id`, `conversation_id`, `contract_id`) once tables grow; RLS subqueries rely on them.
+- Several property-management agencies in one system: an organisation dimension in identity and RLS.
+- Annexes with an effective date (today the latest annex wins regardless of date).
+- Parallel test runs with one template database per worker when the suite gets slow.

@@ -36,8 +36,8 @@ docs/         SPEC.md, DECISIONS.md, EVALS.md, PHASES.md, at-scale.md, demo/
 ```
 
 ## Non-negotiable rules (the point of this repo)
-1. **Identity never comes from the model.** Tools take no `tenant_id` or `contract_id`; they come from the server session. Each request runs in a transaction with `SET LOCAL app.tenant_id`, as role `agent_app`.
-2. **Code decides, the model explains.** Payer, cost estimate, approval requirement and allowed case transitions are computed in `domain/`. The model classifies the fault cause and writes the reply.
+1. **Identity never comes from the model.** Tools take no `tenant_id` or `contract_id`; they come from the server session. Each tool call runs in its own short transaction (`db.session.tenant_transaction`) that sets `app.tenant_id` and `app.contract_id`, as role `agent_app` (D16, D17).
+2. **Code decides, the model explains.** `domain/` decides payer, approval requirement and which case transitions to attempt; the cost estimate comes from `repair_catalog`. The DB only enforces invariants whose violation is a safety bug, and each has a domain counterpart with a test that they agree (D16). The model classifies the fault cause and writes the reply.
 3. **Preconditions live in tools.** Every action tool checks its preconditions and returns an explanatory error (`is_error: true`) when unmet. Each precondition has a unit test for the allowed and the refused path.
 4. **Every step is logged.** Every model call, tool call, tool error, state change and blocked output writes an `agent_events` row. `agent_events` is append-only.
 5. **Quotes are verbatim.** A stored quote must be an exact substring of its clause text; the validator rejects anything else.

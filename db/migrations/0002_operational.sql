@@ -28,10 +28,21 @@ CREATE TABLE messages (
     created_at       timestamptz NOT NULL DEFAULT now()
 );
 
--- Allowed case transitions. Must equal domain.cases.TRANSITIONS (tested).
+-- Case states and allowed transitions. Must equal domain.cases (tested): every rule below reads
+-- these tables instead of repeating state lists.
+CREATE TABLE case_states (
+    state     text PRIMARY KEY,
+    is_final  boolean NOT NULL
+);
+
+INSERT INTO case_states (state, is_final) VALUES
+    ('reported', false), ('payer_decided', false), ('slots_offered', false),
+    ('pending_owner_approval', false), ('confirmed', false),
+    ('escalated', true), ('cancelled', true), ('closed_rejected', true);
+
 CREATE TABLE case_state_transitions (
-    from_state  text NOT NULL,
-    to_state    text NOT NULL,
+    from_state  text NOT NULL REFERENCES case_states(state),
+    to_state    text NOT NULL REFERENCES case_states(state),
     actors      text[] NOT NULL,
     PRIMARY KEY (from_state, to_state)
 );
@@ -67,9 +78,7 @@ CREATE TABLE cases (
     cause_justification  text,
     payer                text CHECK (payer IN ('owner', 'tenant')),
     estimated_cost_eur   integer CHECK (estimated_cost_eur >= 0),  -- set from repair_catalog
-    state                text NOT NULL DEFAULT 'reported' CHECK (state IN (
-        'reported', 'payer_decided', 'slots_offered', 'pending_owner_approval',
-        'confirmed', 'escalated', 'cancelled', 'closed_rejected')),
+    state                text NOT NULL DEFAULT 'reported' REFERENCES case_states(state),
     created_at           timestamptz NOT NULL DEFAULT now()
 );
 
@@ -152,7 +161,7 @@ CREATE TABLE agent_events (
 
 GRANT USAGE ON SCHEMA public TO rls_definer;
 GRANT SELECT ON contract_tenants, contracts, properties, cases, approvals, slots, slot_offers,
-    bookings, repair_catalog, case_state_transitions TO rls_definer;
+    bookings, repair_catalog, case_states, case_state_transitions TO rls_definer;
 GRANT SELECT (id, skills, zones) ON handymen TO rls_definer;
 GRANT INSERT ON case_transitions TO rls_definer;
 GRANT UPDATE (status) ON slots, bookings TO rls_definer;
@@ -211,9 +220,8 @@ END $$;
 CREATE FUNCTION limit_open_cases() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-    IF (SELECT count(*) FROM public.cases k
-        WHERE k.tenant_id = NEW.tenant_id
-          AND k.state NOT IN ('cancelled', 'escalated', 'closed_rejected')) >= 3 THEN
+    IF (SELECT count(*) FROM public.cases k JOIN public.case_states st ON st.state = k.state
+        WHERE k.tenant_id = NEW.tenant_id AND NOT st.is_final) >= 3 THEN
         RAISE EXCEPTION 'tenant % already has 3 open repair cases', NEW.tenant_id;
     END IF;
     RETURN NEW;
@@ -290,7 +298,8 @@ END $$;
 CREATE FUNCTION release_bookings_on_close() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-    IF NEW.state IN ('cancelled', 'escalated', 'closed_rejected') AND NEW.state <> OLD.state THEN
+    IF NEW.state <> OLD.state
+       AND (SELECT st.is_final FROM public.case_states st WHERE st.state = NEW.state) THEN
         UPDATE public.bookings SET status = 'cancelled'
         WHERE case_id = NEW.id AND status <> 'cancelled';
     END IF;
@@ -314,14 +323,16 @@ CREATE TRIGGER cases_release_bookings AFTER UPDATE OF state ON cases
 -- assert_own_case() is defined in 0003: for the agent, a foreign case is refused first, with
 -- the same error RLS gives, so these triggers never reveal anything about it (D14 N1).
 
--- An offer: a case that can take offers, a free slot, a handyman with the right skill and zone.
+-- An offer: a case that may move to slots_offered, a free slot, a handyman with the right skill
+-- and zone.
 CREATE FUNCTION check_slot_offer() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
     PERFORM public.assert_own_case(NEW.case_id, 'slot_offers');
     IF NOT EXISTS (
-        SELECT 1 FROM public.cases k
-        WHERE k.id = NEW.case_id AND k.state IN ('payer_decided', 'slots_offered', 'confirmed')
+        SELECT 1 FROM public.cases k JOIN public.case_state_transitions t
+            ON t.from_state = k.state AND t.to_state = 'slots_offered'
+        WHERE k.id = NEW.case_id
     ) THEN
         RAISE EXCEPTION 'case % cannot receive slot offers in its current state', NEW.case_id;
     END IF;

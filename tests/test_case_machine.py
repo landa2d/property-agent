@@ -25,6 +25,7 @@ from tests.db_helpers import (
     new_case,
     offer,
     request_approval,
+    session,
     slot_status,
 )
 
@@ -86,6 +87,12 @@ def _state(conn, case):
 
 
 # ---------------------------------------------------------------- transition table in the DB
+
+
+def test_db_states_equal_domain_states(conn):
+    rows = dict(conn.execute("SELECT state, is_final FROM case_states").fetchall())
+    assert set(rows) == {str(x) for x in S}
+    assert {S(k) for k, final in rows.items() if final} == FINAL_STATES
 
 
 def test_db_table_equals_domain_table(conn):
@@ -221,11 +228,11 @@ def test_agent_cannot_approve_even_writing_sql(seeded, boiler):
     with connect_agent() as agent:
         with (
             pytest.raises(RaiseException, match="not allowed for agent"),
-            tenant_transaction(agent, "t_01"),
+            tenant_transaction(agent, *session("t_01")),
         ):
             agent.execute("SELECT set_config('app.actor', 'owner', true)")  # forged
             agent.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
-        with tenant_transaction(agent, "t_01"):
+        with tenant_transaction(agent, *session("t_01")):
             transition_case(agent, case, S.cancelled, A.agent)  # allowed for the agent
             actor = agent.execute(
                 "SELECT actor FROM case_transitions WHERE case_id = %s ORDER BY id DESC LIMIT 1",
@@ -317,7 +324,7 @@ def test_agent_cannot_transition_another_tenants_case(tap):
     with (
         connect_agent() as agent,
         pytest.raises(CaseNotFound),
-        tenant_transaction(agent, "t_02"),
+        tenant_transaction(agent, *session("t_02")),
     ):
         transition_case(agent, case, S.escalated, A.agent)
 
