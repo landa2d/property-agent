@@ -325,7 +325,10 @@ def test_guard_phones_match_whole_numbers_only(seeded):
         assert hits("Llama al 600-000-102") == ["tenant_phone"]
         assert hits("+34 600 000 102") == ["tenant_phone"]
         assert hits("6000 € y 00102 €") == []  # digits from separate numbers are not glued
-        assert hits("x" * 20001) == ["too_long"]
+        assert hits("(600) 000 102") == hits("600 / 000 102") == ["tenant_phone"]
+        assert hits("600  000  102") == ["tenant_phone"]
+        # Oversized input is refused without matching: no bulk testing of candidates.
+        assert hits("Daniel Ortiz, 600 000 102. " * 1000) == ["too_long"]
 
 
 @pytest.mark.parametrize(
