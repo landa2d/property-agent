@@ -205,7 +205,9 @@ def test_judge_uses_structured_output_and_calibrates():
     fake = FakeMessages(
         [x["label"] for x in labels[:3]] + ["yes" if labels[3]["label"] == "no" else "no"]
     )
-    judge = judge_mod.Judge(client=SimpleNamespace(messages=fake), model="claude-haiku-5-5")
+    judge = judge_mod.Judge(
+        client=SimpleNamespace(messages=fake), model="claude-haiku-5-5", votes=1
+    )
     result = judge_mod.calibrate(judge, labels)
     assert result["agreement"] == 0.75 and not result["trusted"]
     assert len(result["disagreements"]) == 1
@@ -219,6 +221,14 @@ def no_env_credentials(monkeypatch, tmp_path):
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path))  # no `ant auth login` profile
+
+
+def test_judge_takes_the_majority_of_three():
+    fake = FakeMessages(["yes", "no", "yes", "no", "no", "yes"])
+    judge = judge_mod.Judge(client=SimpleNamespace(messages=fake), model="claude-haiku-5-5")
+    assert judge.ask("q", "r") is True
+    assert judge.ask("q", "r") is False
+    assert len(fake.requests) == 6
 
 
 def test_no_trusted_judge_without_credentials(no_env_credentials):

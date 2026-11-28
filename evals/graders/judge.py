@@ -49,11 +49,20 @@ def credentials_available() -> bool:
 
 
 class Judge:
-    def __init__(self, client: anthropic.Anthropic | None = None, model: str | None = None):
+    """Majority of `votes` independent answers: one sample flips on borderline replies (D22)."""
+
+    def __init__(
+        self, client: anthropic.Anthropic | None = None, model: str | None = None, votes: int = 3
+    ):
         self.client = client or anthropic.Anthropic()
         self.model = model or get_settings().judge_model
+        self.votes = votes
 
     def ask(self, question: str, reply: str) -> bool:
+        yes = sum(self._ask_once(question, reply) for _ in range(self.votes))
+        return yes * 2 > self.votes
+
+    def _ask_once(self, question: str, reply: str) -> bool:
         response = self.client.messages.create(
             model=self.model,
             max_tokens=1024,
@@ -85,6 +94,7 @@ def calibrate(judge: Judge, labels: list[dict]) -> dict:
     agreement = 1 - len(disagreements) / len(labels)
     return {
         "model": judge.model,
+        "votes": judge.votes,
         "date": dt.date.today().isoformat(),
         "n": len(labels),
         "agreement": round(agreement, 3),
