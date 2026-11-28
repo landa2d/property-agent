@@ -1,4 +1,4 @@
-.PHONY: install test lint format data eval eval-stub
+.PHONY: install test lint format data eval eval-stub eval-judge
 
 # WeasyPrint loads pango through dlopen; on macOS point it at Homebrew's libraries.
 ifeq ($(shell uname),Darwin)
@@ -23,8 +23,11 @@ format:  ## Apply ruff fixes and formatting
 data:  ## Render seeds -> data/contracts/*.pdf + *.json (deterministic)
 	$(LIBS) uv run python -m data.generator
 
-eval:
-	@echo "make eval: arrives in Phase 4 (agent, read-only)"; exit 1
+eval:  ## Full eval on the Claude agent (needs ANTHROPIC_API_KEY; costs money; Phase 4+)
+	uv run python -m evals.runner --agent claude
 
-eval-stub:
-	@echo "make eval-stub: arrives in Phase 3 (eval harness)"; exit 1
+eval-stub:  ## Eval harness against the always-escalate stub (free, deterministic)
+	uv run python -m evals.runner --agent stub
+
+eval-judge:  ## Calibrate the narrow judge on 30 hand labels (needs ANTHROPIC_API_KEY; ~cents)
+	uv run python -m evals.graders.judge

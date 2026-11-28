@@ -9,7 +9,7 @@ import pytest
 
 from app.config import get_settings
 from db.session import connect_agent, tenant_transaction
-from tests.db_helpers import FREE_SLOT_FOR_CASE, act_as, book, decide, new_case, offer, session
+from evals.reference_flow import FREE_SLOT_FOR_CASE, act_as, book, decide, new_case, offer, session
 
 # tenant -> contract; t_03 and t_04 are co-tenants on c_03.
 WORLD = {"t_01": "c_01", "t_02": "c_02", "t_03": "c_03", "t_04": "c_03"}

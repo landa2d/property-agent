@@ -1,6 +1,7 @@
-"""Drive cases through the state machine as the admin role, obeying every DB rule.
+"""The reference sequence of steps for a repair case, obeying every DB rule.
 
-Each helper expects to run inside `conn.transaction()`.
+Used by tests, eval fixtures and the oracle agent; works on an admin connection (set app.actor)
+or inside a tenant transaction as agent_app. Each helper expects an open transaction.
 """
 
 import psycopg
@@ -35,12 +36,22 @@ def act_as(conn: psycopg.Connection, actor: str) -> None:
     conn.execute("SELECT set_config('app.actor', %s, true)", (actor,))
 
 
-def new_case(conn, tenant: str, contract: str, category: str = "dripping_tap") -> tuple[int, int]:
+def new_case(
+    conn,
+    tenant: str,
+    contract: str,
+    category: str = "dripping_tap",
+    conversation_id: int | None = None,
+) -> tuple[int, int]:
+    """Open a case (in a new conversation unless one is given); returns (conversation, case)."""
     act_as(conn, "agent")
-    conv = conn.execute(
-        "INSERT INTO conversations (tenant_id, contract_id) VALUES (%s, %s) RETURNING id",
-        (tenant, contract),
-    ).fetchone()[0]
+    conv = (
+        conversation_id
+        or conn.execute(
+            "INSERT INTO conversations (tenant_id, contract_id) VALUES (%s, %s) RETURNING id",
+            (tenant, contract),
+        ).fetchone()[0]
+    )
     case = conn.execute(
         "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description)"
         " VALUES (%s, %s, %s, %s, 'test fault') RETURNING id",

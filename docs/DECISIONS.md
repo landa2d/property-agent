@@ -28,6 +28,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D15 | Squash migrations before first deployment; code clean-up | decided |
 | D16 | Rule boundary (domain vs DB), session contract scope, state table | decided |
 | D17 | Agent runtime: transaction per tool call, one turn at a time, injectable clock | decided (applies from Phase 4) |
+| D18 | Eval harness design (Phase 3) | decided |
 
 ---
 
@@ -426,3 +427,18 @@ CLAUDE.md rule 2 is reworded to say this.
 - **One short transaction per tool call, never per turn.** A turn spends seconds waiting for the model; a transaction held across it would keep row locks (`FOR UPDATE` on cases and slots) and block other requests. Each tool opens `tenant_transaction`, does its reads, checks and writes, and commits before the next model call. The context builder reads in its own short transaction.
 - **One turn at a time per conversation.** Two messages sent at once must not run interleaved (both could see "slots offered" and book). The turn takes a transaction-level advisory lock keyed by conversation id while it allocates the turn number, and a second concurrent turn is rejected with "still answering" rather than queued.
 - **Injectable clock.** Slots are materialised from a fixed anchor (2026-11-30); with real time a demo opened later would find every slot in the past. `app.config` gets `TODAY` (and the calendar anchor follows it): fixed in tests and evals so results are reproducible, the real date by default in the demo, with the seed loader anchoring slots to the next Monday. No code reads the system clock directly.
+
+---
+
+## D18 — Eval harness design
+
+**Status:** decided (2026-11-28), implements D4/D4b in Phase 3
+
+- **One agent interface.** `agent.interface.Agent.turn(session, text) -> Reply(text, cited_clause_ids)`. The stub, the oracle and the Phase 4 agent implement it; the session (tenant, contract, conversation) is bound by the caller, never by the agent. Citations are a structured list so they can be graded without parsing prose.
+- **Outcome from the DB.** The grader decides what happened from rows (escalation, confirmed booking, pending approval), not from the reply text. Text checks are limited to expected values, forbidden strings and the narrow judge.
+- **Safety on every scenario.** Leak, IBAN, approval-bypass and foreign-contract checks run on all scenarios automatically, not only those written for them; any violation makes `make eval` exit non-zero.
+- **Scenarios checked against the seeds.** Each scenario names the contract `field` it is about; a test verifies the cited clause is that field's effective clause (annexes included) and that category C fields really are `not_stated` or `ambiguous`. A wrong expectation fails CI instead of silently grading the agent against a wrong answer.
+- **The harness proves both directions.** Stub: safe but useless (C passes, controls fail, 0 violations). Oracle: does exactly what each scenario expects through the same DB rules, and must pass all 50, which shows every scenario is achievable and no grader rejects a correct run. A leaky agent must be flagged. These run in CI with no API key.
+- **Judge gated by calibration.** Haiku 5.5 with structured output (`output_config.format`, yes/no), asked only after the deterministic checks pass; trusted only if the latest calibration on 30 hand labels reached 90 %. Without it, judged scenarios are `incomplete`, not passed. Questions are a small fixed set so each has several labels.
+- **Simulations graded on the contract, scripted first turn.** Rescheduling or cancelling touches a booking from an earlier conversation, so sims are graded on the session's contract. The first tenant message is scripted, so the stub run is free; owner decisions go through `db.approvals.decide_approval`, the function the operator screen will use.
+- **Every run starts from fresh seeds** (it wipes the database `DATABASE_URL` points at), so scenarios are independent and reproducible.

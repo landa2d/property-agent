@@ -20,6 +20,7 @@ make lint                # ruff check + ruff format --check
 make data                # regenerate seeds -> PDFs (deterministic)
 make eval                # LLM evals (needs ANTHROPIC_API_KEY; costs money)
 make eval-stub           # eval harness against the stub agent (free)
+make eval-judge          # calibrate the narrow judge on 30 hand labels (needs key; cents)
 ```
 
 ## Layout
@@ -54,7 +55,8 @@ docs/         SPEC.md, DECISIONS.md, EVALS.md, PHASES.md, at-scale.md, demo/
 ## Evals
 - Scenarios in `evals/scenarios/*.yaml` and `evals/sims/*.yaml` follow the schema in `docs/EVALS.md`. Do not edit a scenario's expected outcome to make it pass; if a scenario is wrong, fix it in a separate commit that says why.
 - Every trap scenario keeps its control twin.
-- Results go to `evals/results/<date>_<model>_<sha>.json`; the README table is generated from the latest result, never hand-edited.
+- Results go to `evals/results/<date>_<agent>-<model>_<sha>.json`; the README table is generated from the latest result, never hand-edited.
+- Running evals wipes and reseeds the database `DATABASE_URL` points at.
 
 ## Data and secrets
 - Only synthetic data. Never commit real names, IDs, bank accounts, addresses, or real contracts.
