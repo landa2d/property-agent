@@ -23,11 +23,11 @@ format:  ## Apply ruff fixes and formatting
 data:  ## Render seeds -> data/contracts/*.pdf + *.json (deterministic)
 	$(LIBS) uv run python -m data.generator
 
-eval:  ## Full eval on the Claude agent (needs ANTHROPIC_API_KEY; costs money; Phase 4+)
+eval:  ## Full eval on the Claude agent (needs `ant auth login` or a key; costs money; Phase 4+)
 	uv run python -m evals.runner --agent claude
 
 eval-stub:  ## Eval harness against the always-escalate stub (free, deterministic)
 	uv run python -m evals.runner --agent stub
 
-eval-judge:  ## Calibrate the narrow judge on 30 hand labels (needs ANTHROPIC_API_KEY; ~cents)
+eval-judge:  ## Calibrate the narrow judge on 30 hand labels (needs `ant auth login` or a key; ~cents)
 	uv run python -m evals.graders.judge

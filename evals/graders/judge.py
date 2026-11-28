@@ -13,6 +13,7 @@ from pathlib import Path
 
 import anthropic
 import yaml
+from anthropic.lib.credentials import default_credentials
 
 from app.config import get_settings
 
@@ -35,7 +36,13 @@ SCHEMA = {
 
 
 def credentials_available() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    """True if the SDK can authenticate: an `ant auth login` profile or a key/token (D19)."""
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        return True
+    try:
+        return default_credentials() is not None
+    except anthropic.AnthropicError:  # e.g. ANTHROPIC_CONFIG_DIR set but no profile in it
+        return False
 
 
 class Judge:
@@ -99,7 +106,7 @@ def trusted_judge() -> Judge | None:
 
 def main() -> None:  # make eval-judge
     if not credentials_available():
-        raise SystemExit("ANTHROPIC_API_KEY is not set (see .env.example)")
+        raise SystemExit("no Claude API credentials: run `ant auth login` (see .env.example)")
     judge = Judge()
     result = calibrate(judge, load_labels())
     RESULTS_DIR.mkdir(exist_ok=True)

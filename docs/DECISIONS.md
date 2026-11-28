@@ -29,6 +29,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D16 | Rule boundary (domain vs DB), session contract scope, state table | decided |
 | D17 | Agent runtime: transaction per tool call, one turn at a time, injectable clock | decided (applies from Phase 4) |
 | D18 | Eval harness design (Phase 3) | decided |
+| D19 | Claude API credentials: `ant auth login` first, key as fallback | decided |
 
 ---
 
@@ -285,7 +286,7 @@ Why: PR CI stays free, fast and deterministic (green means green); paid, non-det
 
 ### D10c — Secrets and data hygiene
 
-- Only secret: `ANTHROPIC_API_KEY`, read from `.env` (gitignored); `.env.example` committed.
+- ~~Only secret: `ANTHROPIC_API_KEY`, read from `.env` (gitignored); `.env.example` committed.~~ Superseded by D19.
 - Secret scanning: gitleaks as pre-commit hook and in CI.
 - Only synthetic data in the repo; the author's real lease is never committed.
 
@@ -442,3 +443,15 @@ CLAUDE.md rule 2 is reworded to say this.
 - **Judge gated by calibration.** Haiku 5.5 with structured output (`output_config.format`, yes/no), asked only after the deterministic checks pass; trusted only if the latest calibration on 30 hand labels reached 90 %. Without it, judged scenarios are `incomplete`, not passed. Questions are a small fixed set so each has several labels.
 - **Simulations graded on the contract, scripted first turn.** Rescheduling or cancelling touches a booking from an earlier conversation, so sims are graded on the session's contract. The first tenant message is scripted, so the stub run is free; owner decisions go through `db.approvals.decide_approval`, the function the operator screen will use.
 - **Every run starts from fresh seeds** (it wipes the database `DATABASE_URL` points at), so scenarios are independent and reproducible.
+
+## D19 — Claude API credentials
+
+**Status:** decided (2026-11-28), supersedes the first bullet of D10c
+
+- **A. Static `ANTHROPIC_API_KEY` in `.env`.** Simple, but a long-lived secret in plain text on disk that works until someone deletes it.
+- **B. `ant auth login` on the developer's machine.** Browser sign-in; the CLI stores a short-lived, workspace-scoped token that refreshes itself, and the Python SDK finds it on its own when no key is set. No key to create, store or rotate.
+- **C. Workload Identity Federation.** Short-lived tokens from an identity provider; meant for CI, servers and clusters.
+
+**Decision:** B for local runs (`make eval-judge`, `make eval`), with A as a fallback (kept in a password manager, or in the gitignored `.env`). The code never reads a key itself: `evals.graders.judge.credentials_available` asks the SDK's own credential chain (`anthropic.lib.credentials.default_credentials`), so any method the SDK supports works. C is the path for a manual CI eval workflow or a deployment (`docs/at-scale.md`). Open for Phase 4: the app container in `docker compose` cannot see the host's `~/.config/anthropic`; decide then between mounting it read-only and passing a key.
+
+

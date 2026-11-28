@@ -3,7 +3,7 @@
 ```
 docker compose up -d db
 make eval-stub        # 50 scenarios + 10 booking sims against the always-escalate stub (free)
-make eval-judge       # calibrate the judge (needs ANTHROPIC_API_KEY, cents)
+make eval-judge       # calibrate the judge (needs `ant auth login`, cents)
 make test             # includes the harness self-tests (stub, oracle, leaky agent)
 ```
 

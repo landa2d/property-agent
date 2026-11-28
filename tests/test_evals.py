@@ -214,7 +214,18 @@ def test_judge_uses_structured_output_and_calibrates():
     assert "tool_choice" not in request  # forced tool use is rejected on current models
 
 
-def test_no_trusted_judge_without_credentials(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+@pytest.fixture
+def no_env_credentials(monkeypatch, tmp_path):
+    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path))  # no `ant auth login` profile
+
+
+def test_no_trusted_judge_without_credentials(no_env_credentials):
+    assert not judge_mod.credentials_available()
     assert judge_mod.trusted_judge() is None
+
+
+def test_cli_login_counts_as_credentials(no_env_credentials, monkeypatch):
+    monkeypatch.setattr(judge_mod, "default_credentials", lambda: object())
+    assert judge_mod.credentials_available()

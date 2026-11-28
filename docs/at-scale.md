@@ -15,3 +15,4 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Several property-management agencies in one system: an organisation dimension in identity and RLS.
 - Annexes with an effective date (today the latest annex wins regardless of date).
 - Parallel test runs with one template database per worker when the suite gets slow.
+- Workload Identity Federation (GitHub Actions OIDC, cloud IAM) for the manual eval workflow and any deployment, so no static Claude API key exists anywhere (D19).

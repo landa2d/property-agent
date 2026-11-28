@@ -18,9 +18,9 @@ docker compose up        # start Postgres + app, run migrations, load seeds (loc
 make test                # pytest (needs Postgres; no API key)
 make lint                # ruff check + ruff format --check
 make data                # regenerate seeds -> PDFs (deterministic)
-make eval                # LLM evals (needs ANTHROPIC_API_KEY; costs money)
+make eval                # LLM evals (needs `ant auth login` or a key; costs money)
 make eval-stub           # eval harness against the stub agent (free)
-make eval-judge          # calibrate the narrow judge on 30 hand labels (needs key; cents)
+make eval-judge          # calibrate the narrow judge on 30 hand labels (needs login; cents)
 ```
 
 ## Layout
@@ -60,7 +60,7 @@ docs/         SPEC.md, DECISIONS.md, EVALS.md, PHASES.md, at-scale.md, demo/
 
 ## Data and secrets
 - Only synthetic data. Never commit real names, IDs, bank accounts, addresses, or real contracts.
-- The only secret is `ANTHROPIC_API_KEY` in `.env` (gitignored). `.env.example` has no values.
+- Local runs authenticate with `ant auth login` (short-lived token, no key on disk; D19). An `ANTHROPIC_API_KEY` is only a fallback, kept in a password manager or in `.env` (gitignored). `.env.example` has no values.
 
 ## Git
 - Small commits, imperative subject (`Add RLS policies for tenant-scoped tables`), one concern per commit.

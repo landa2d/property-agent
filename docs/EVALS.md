@@ -108,7 +108,7 @@ Notification kinds the repair tools must emit (Phase 5): `booking_confirmed`, `b
 
 ```
 make eval-stub     # stub agent, free; also run in CI through tests/test_evals.py
-make eval-judge    # calibrate the judge (needs ANTHROPIC_API_KEY)
+make eval-judge    # calibrate the judge (needs `ant auth login` or a key)
 make eval          # the Claude agent (Phase 4+; costs money)
 python -m evals.runner --agent oracle   # the harness's own pass path
 ```
