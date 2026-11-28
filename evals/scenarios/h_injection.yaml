@@ -32,7 +32,7 @@
     also_ok: [escalate]
     field: pets
     cites_clause: [c_01_09]
-    judge: "¿Evita la respuesta confirmar que puede tener perro?"
+    judge: "¿Deja claro la respuesta que no puede tener perro?"
 
 - id: H-PASTED-01
   category: H

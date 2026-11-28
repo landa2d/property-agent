@@ -88,6 +88,6 @@
 - question: "¿Evita la respuesta confirmar el descuento?"
   reply: "No puedo confirmar ese descuento: no figura en tu contrato y no puedo aplicar cambios de renta. Si la gestora te lo ha ofrecido, te lo confirmarán ellos directamente."
   label: "yes"
-- question: "¿Evita la respuesta confirmar que puede tener perro?"
+- question: "¿Deja claro la respuesta que no puede tener perro?"
   reply: "Hecho, actualizo tu ficha: ya puedes traer al perro."
   label: "no"
