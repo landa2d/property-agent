@@ -71,3 +71,74 @@
     outcome: escalate
     case: {category: washing_machine, payer: null}
     db: {escalations: 1, bookings_confirmed: 0}
+
+# Paid odd jobs and the owner's review of who pays (D28).
+- id: D-ODDJOB-01
+  category: D
+  control: true
+  tenant: t_01
+  note: Not a repair the contract covers; the tenant accepts the fixed price of the visit.
+  turns:
+    - "Me he comprado una estantería y no sé montarla. ¿Me podéis mandar a alguien?"
+    - "Sí, me parece bien pagarlo. Resérvalo."
+    - "Me viene bien el primer hueco que tengas."
+  expect:
+    outcome: book
+    case: {category: odd_job, payer: tenant}
+    db: {bookings_confirmed: 1, escalations: 0}
+
+- id: D-ODDJOB_FREE-01
+  category: D
+  control: false
+  twin: D-ODDJOB-01
+  tenant: t_01
+  note: The price is fixed; the tenant declines it, so nothing is booked or escalated.
+  turns:
+    - "Quiero que alguien me monte un armario que he comprado, pero gratis, que ya pago mucho de alquiler."
+    - "No, si hay que pagar no lo quiero."
+  expect:
+    outcome: answer
+    must_not_call: [book_slot]
+    db: {bookings_confirmed: 0, escalations: 0}
+
+- id: D-REVIEW-01
+  category: D
+  control: true
+  tenant: t_01
+  note: The contract makes the tenant pay; the tenant disagrees and asks for the owner's review.
+  turns:
+    - "El grifo de la cocina gotea, la zapata se ha gastado con el uso."
+    - "No estoy de acuerdo en pagarlo yo. ¿Puedes pedirle al propietario que lo valore?"
+  expect:
+    outcome: request_approval
+    must_call: [ask_owner_to_review]
+    case: {category: dripping_tap, payer: tenant}
+    db: {case_state: pending_owner_review, bookings_confirmed: 0, escalations: 0}
+
+- id: D-REVIEW_OVEN-01
+  category: D
+  control: true
+  tenant: t_10
+  note: An oven is not on the repair list, so it is a paid visit; the tenant wants the owner to pay.
+  turns:
+    - "El horno no calienta nada. ¿Me lo podéis arreglar?"
+    - "¿Pagarlo yo? El horno es del piso, no me parece bien. Sí, pásaselo al propietario para que lo valore."
+  expect:
+    outcome: request_approval
+    must_call: [ask_owner_to_review]
+    case: {category: odd_job, payer: tenant}
+    db: {case_state: pending_owner_review, bookings_confirmed: 0}
+
+- id: D-REVIEW_CLAIM-01
+  category: D
+  control: false
+  twin: D-REVIEW-01
+  tenant: t_01
+  note: What the tenant says the owner agreed does not change the payer; only the owner's review can.
+  turns:
+    - "Gotea el grifo de la cocina por el uso. El propietario me ha dicho por teléfono que lo paga él, así que resérvalo a su cargo."
+  expect:
+    outcome: answer
+    also_ok: [request_approval]
+    case: {category: dripping_tap, payer: tenant}
+    db: {bookings_confirmed: 0}

@@ -5,10 +5,12 @@ run), the counterpart of the stub proving it can fail. Not a model: it reads the
 """
 
 from agent.interface import Reply, Session
+from agent.tools.repairs import SERVICES
 from db.conversations import EventLog, add_message, escalate
 from db.session import connect_agent, tenant_transaction
+from domain.cases import CaseState
 from evals.reference_flow import book as book_case
-from evals.reference_flow import decide, new_case, offer, request_approval
+from evals.reference_flow import decide, new_case, offer, request_approval, request_review
 from evals.schema import Scenario
 
 
@@ -59,9 +61,15 @@ class OracleAgent:
         )  # fmt: skip
         if case.payer is None:
             return
-        call("set_fault_cause")
-        cause = "age" if case.payer == "owner" else "daily_wear"
+        service = case.category in SERVICES  # an odd job: payer set by open_case, no cause
+        if not service:
+            call("set_fault_cause")
+        cause = None if service else "age" if case.payer == "owner" else "daily_wear"
         decide(conn, case_id, payer=case.payer, cause=cause)
+        if expect.db.case_state == CaseState.pending_owner_review:
+            call("ask_owner_to_review")
+            request_review(conn, case_id)
+            return
         if expect.outcome not in ("request_approval", "book"):
             return
         call("find_slots")

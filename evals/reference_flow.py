@@ -60,7 +60,7 @@ def new_case(
     return conv, case
 
 
-def decide(conn, case: int, payer: str, cause: str = "daily_wear") -> None:
+def decide(conn, case: int, payer: str, cause: str | None = "daily_wear") -> None:
     act_as(conn, "agent")
     conn.execute(
         "UPDATE cases SET payer = %s, cause = %s, cause_justification = 'test',"
@@ -110,3 +110,16 @@ def request_approval(conn, case: int, slot: int) -> int:
 
 def slot_status(conn, slot: int) -> str:
     return conn.execute("SELECT status FROM slots WHERE id = %s", (slot,)).fetchone()[0]
+
+
+def request_review(conn, case: int, reason: str = "test reason from the tenant") -> int:
+    """The tenant disputes paying: ask the owner to review, move to pending_owner_review."""
+    act_as(conn, "agent")
+    approval = conn.execute(
+        "INSERT INTO approvals (case_id, owner_id, amount_eur, kind, reason)"
+        " SELECT k.id, c.owner_id, k.estimated_cost_eur, 'payer', %s FROM cases k"
+        " JOIN contracts c ON c.id = k.contract_id WHERE k.id = %s RETURNING id",
+        (reason, case),
+    ).fetchone()[0]
+    conn.execute("UPDATE cases SET state = 'pending_owner_review' WHERE id = %s", (case,))
+    return approval
