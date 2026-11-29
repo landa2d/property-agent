@@ -80,13 +80,14 @@ def cases(web: psycopg.Connection, tenant_id: str, contract_id: str) -> list[dic
         " (SELECT s.starts_at FROM bookings b JOIN slots s ON s.id = b.slot_id"
         "  WHERE b.case_id = k.id AND b.status <> 'cancelled'),"
         " (SELECT b.status FROM bookings b WHERE b.case_id = k.id AND b.status <> 'cancelled'),"
-        " (SELECT a.status FROM approvals a WHERE a.case_id = k.id ORDER BY a.id DESC LIMIT 1)"
+        " (SELECT a.status FROM approvals a WHERE a.case_id = k.id ORDER BY a.id DESC LIMIT 1),"
+        " (SELECT a.kind FROM approvals a WHERE a.case_id = k.id ORDER BY a.id DESC LIMIT 1)"
         " FROM cases k WHERE k.tenant_id = %s AND k.contract_id = %s ORDER BY k.id DESC",
         (tenant_id, contract_id),
     ).fetchall()
     return [
         {"id": r[0], "category": r[1], "state": r[2], "payer": r[3], "estimate": r[4],
-         "visit": r[5] and when(r[5]), "booking": r[6], "approval": r[7]}
+         "visit": r[5] and when(r[5]), "booking": r[6], "approval": r[7], "review": r[8] == "payer"}
         for r in rows
     ]  # fmt: skip
 
@@ -153,16 +154,17 @@ def trace(web: psycopg.Connection, conversation_id: int) -> tuple[list[Turn], di
     ):
         items.append(Item(at, 2, tid, "transition", {
             "case_id": case_id, "from": src, "to": dst, "actor": actor}))  # fmt: skip
-    for aid, case_id, amount, status, created, decided in web.execute(
-        "SELECT id, case_id, amount_eur, status, created_at, decided_at FROM approvals"
+    for aid, case_id, amount, status, created, decided, kind in web.execute(
+        "SELECT id, case_id, amount_eur, status, created_at, decided_at, kind FROM approvals"
         " WHERE case_id = ANY(%s)",
         (case_ids,),
     ):
+        review = kind == "payer"
         items.append(Item(created, 2, aid, "approval_requested", {
-            "case_id": case_id, "amount_eur": amount}))  # fmt: skip
+            "case_id": case_id, "amount_eur": amount, "review": review}))  # fmt: skip
         if decided:
             items.append(Item(decided, 2, aid, "approval_decided", {
-                "case_id": case_id, "decision": status}))  # fmt: skip
+                "case_id": case_id, "decision": status, "review": review}))  # fmt: skip
     for nid, case_id, rtype, kind, at in web.execute(
         "SELECT id, case_id, recipient_type, kind, created_at FROM notifications"
         " WHERE case_id = ANY(%s)",

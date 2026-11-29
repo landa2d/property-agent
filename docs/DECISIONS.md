@@ -38,6 +38,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D25 | Hardening after the independent security review of Phase 5 | decided |
 | D26 | UI details: read-only web role, reply event, trace and progress (Phase 6) | decided |
 | D27 | Hardening after the independent security review of Phase 6 | decided |
+| D28 | Paid odd jobs and the owner's review of who pays | decided |
 
 ---
 
@@ -564,3 +565,15 @@ An independent read-only review of the Phase 6 changes found no critical or high
 - **Verification of the fixes** (read-only, same reviewer) confirmed M1, L2 and L3 and found one gap in L1, fixed: the send handler still read the last message id through `web_reader`; it now reads it under RLS too. The frame headers now have a test on 403, 404 and a static file as well. An unhandled 500 is built outside the middleware and goes out without them; it is plain text with nothing to click.
 - Informational, fixed: `hx-vals` built with `tojson`; a negative poll count is clamped; the form size is checked from `Content-Length` before reading the body. Not changed: two sends in the same instant can both pass the busy check, and the second message is dropped (the turn lock keeps the data consistent; only the tenant has to resend).
 
+## D28 — Paid odd jobs and the owner's review of who pays
+
+**Status:** decided (2026-11-29). Asked for by the author after Phase 6, before Phase 7.
+
+Two gaps showed up when using the chat. A job that is not on the repair list (assemble a shelf, look at an oven) could only be escalated, so the tenant heard "not included" and nothing else. And a tenant who disagreed with paying had no path except a free-text escalation that never came back to them.
+
+- **Odd job: a paid service in the catalogue.** `repair_catalog` gains `paid_by_tenant`; the one such entry is `odd_job`: one visit of up to 2 hours (one slot) by a handyman with the new `general` skill, 40 EUR, paid by the tenant. The contract's repair split does not apply, so the case has no fault cause and `open_case` moves it straight to `payer_decided` with the tenant as payer (`domain.repairs.service_payer`). The price comes from the catalogue like every estimate (rule 2); the agent asks the tenant to accept it, and `book_slot` refuses without `tenant_accepts_cost`, as for any repair the tenant pays. The DB refuses an odd job decided with the owner as payer. The agent offers it only when no repair category fits and the contract does not forbid the work; one visit is all it books, and longer work is for the handyman to say on site.
+- **Owner review of who pays.** When the tenant disagrees, the agent offers once to pass it to the owner and acts only on a yes. For a repair case the tenant pays (including an odd job), `ask_owner_to_review` creates an approval of kind `payer` with the tenant's reason and moves the case to the new non-final state `pending_owner_review`; nothing can be offered or booked meanwhile. The owner decides on the operator screen ("Owner pays" / "Tenant pays"); either way the case goes back to `payer_decided`, the tenant is notified (`review_approved` / `review_rejected`) and the agent reads the answer in the repair cases of the next turn. For anything else (a prohibition, a rent matter) the agent escalates (`management_decision`), as before.
+- **Reuse the approvals table** instead of a new one: same owner, same decision endpoint, same operator screen, same "decided once" rules; `kind` tells them apart and each state checks its own kind. An approved review counts as the owner's approval of that amount, so a repair above the threshold that the owner agreed to pay is not sent for approval a second time.
+- **Limits, in code and in the DB:** only a case the tenant pays; once per case (a second request is refused and the tool says to escalate if the tenant still disagrees); not once a visit is booked; the payer changes after it is decided only from `pending_owner_review` to `payer_decided`, only to the owner, only by the owner or operator, and only when the owner's latest review says so.
+- **Not done:** a free-text answer from the owner to the tenant (owner portal, at scale); reviewing a cost the owner pays (the existing approval covers it).
+- **Evals:** five scenarios in category D, each trap with its control: odd job accepted and booked; odd job asked for free and declined (nothing booked or escalated); review of a tap repair; review of an oven visit; a claim that the owner already agreed (payer unchanged, nothing booked).

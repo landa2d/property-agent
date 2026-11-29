@@ -56,6 +56,7 @@ class Skill(StrEnum):
     carpentry = "carpentry"
     appliances = "appliances"
     locksmith = "locksmith"
+    general = "general"  # odd jobs that are not repairs
 
 
 class Weekday(StrEnum):
@@ -121,6 +122,7 @@ class RepairCatalogItem(Strict):
     description: str
     required_skill: Skill
     typical_cost_eur: Money
+    paid_by_tenant: bool = False  # a paid service, not a repair: the contract does not apply
 
 
 class Calendar(Strict):

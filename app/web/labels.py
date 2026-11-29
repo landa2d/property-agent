@@ -5,6 +5,7 @@ CASE_STATES = {
     "payer_decided": "Responsable decidido",
     "slots_offered": "Citas ofrecidas",
     "pending_owner_approval": "Esperando al propietario",
+    "pending_owner_review": "El propietario está revisando quién paga",
     "confirmed": "Visita confirmada",
     "escalated": "En manos del equipo",
     "cancelled": "Anulado",
@@ -25,11 +26,13 @@ CATEGORIES = {
     "door_lock": "Cerradura",
     "roller_blind": "Persiana",
     "cabinet_door": "Puerta de armario",
+    "odd_job": "Manitas (trabajo no incluido)",
 }
 
 PAYERS = {"owner": "el propietario", "tenant": "tú"}
 
 APPROVALS = {"pending": "pendiente", "approved": "aprobada", "rejected": "rechazada"}
+REVIEWS = {"pending": "pendiente", "approved": "paga el propietario", "rejected": "pagas tú"}
 
 # What the tenant sees while the agent works: one line per logged step.
 STEPS = {
@@ -41,6 +44,7 @@ STEPS = {
     "find_slots": "Buscando citas con técnicos",
     "book_slot": "Reservando la cita",
     "request_owner_approval": "Pidiendo la aprobación del propietario",
+    "ask_owner_to_review": "Pasando tu petición al propietario",
     "reschedule_booking": "Cambiando la cita",
     "cancel_case": "Anulando el aviso",
 }

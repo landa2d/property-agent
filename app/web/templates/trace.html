@@ -64,9 +64,13 @@
         <div class="label">Case {{ i.data.case_id }}</div>
         <div><code>{{ i.data["from"] or "new" }}</code> → <code>{{ i.data.to }}</code> by <strong>{{ i.data.actor }}</strong></div>
       {% elif i.kind == "approval_requested" %}
+        {% if i.data.review %}
+        <div class="label">Owner review requested</div><div>case {{ i.data.case_id }}, {{ i.data.amount_eur }} EUR: the tenant asks the owner to pay instead</div>
+        {% else %}
         <div class="label">Approval requested</div><div>case {{ i.data.case_id }}, {{ i.data.amount_eur }} EUR, sent to the owner</div>
+        {% endif %}
       {% elif i.kind == "approval_decided" %}
-        <div class="label">Owner decision</div><div>case {{ i.data.case_id }}: <strong>{{ i.data.decision }}</strong> (operator, acting as owner)</div>
+        <div class="label">Owner decision</div><div>case {{ i.data.case_id }}: <strong>{% if i.data.review %}{{ "owner pays" if i.data.decision == "approved" else "tenant pays" }}{% else %}{{ i.data.decision }}{% endif %}</strong> (operator, acting as owner)</div>
       {% elif i.kind == "notification" %}
         <div class="label">Notification</div><div><code>{{ i.data.kind }}</code> to the {{ i.data.recipient }} (outbox)</div>
       {% else %}

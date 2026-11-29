@@ -13,6 +13,7 @@ class CaseState(StrEnum):
     payer_decided = "payer_decided"
     slots_offered = "slots_offered"
     pending_owner_approval = "pending_owner_approval"
+    pending_owner_review = "pending_owner_review"  # the tenant asked the owner to pay instead
     confirmed = "confirmed"
     escalated = "escalated"
     cancelled = "cancelled"
@@ -39,6 +40,11 @@ TRANSITIONS: dict[tuple[CaseState, CaseState], frozenset[Actor]] = {
     (S.pending_owner_approval, S.confirmed): frozenset({A.owner, A.operator}),
     (S.pending_owner_approval, S.closed_rejected): frozenset({A.owner, A.operator}),
     (S.confirmed, S.slots_offered): frozenset({A.agent}),  # reschedule: offer new slots
+    # The tenant disputes paying: the owner reviews, then the case goes back to payer_decided
+    # with the owner or still the tenant as payer (D28).
+    (S.payer_decided, S.pending_owner_review): frozenset({A.agent}),
+    (S.slots_offered, S.pending_owner_review): frozenset({A.agent}),
+    (S.pending_owner_review, S.payer_decided): frozenset({A.owner, A.operator}),
     **{
         (state, exit_state): _EXIT
         for state in S

@@ -20,9 +20,15 @@ from db.cases import CaseNotFound, transition_case
 from db.conversations import escalate as create_escalation
 from domain.cases import FINAL_STATES, Actor, CaseState, InvalidTransition
 from domain.models import FaultCause, Party, RepairResponsibility, TermStatus
-from domain.repairs import approval_required, decide_payer
+from domain.repairs import approval_required, decide_payer, owner_review_allowed, service_payer
 
-CATALOG = {k: v.description for k, v in sorted(load_reference().repair_catalog.items())}
+_ENTRIES = sorted(load_reference().repair_catalog.items())
+SERVICES = {k for k, v in _ENTRIES if v.paid_by_tenant}  # paid odd jobs, not repairs (D28)
+CATALOG = {
+    k: v.description
+    + (f" (not a repair: {v.typical_cost_eur} EUR paid by the tenant)" if v.paid_by_tenant else "")
+    for k, v in _ENTRIES
+}
 SLOTS_PER_OFFER = 3
 S = CaseState
 
@@ -155,6 +161,21 @@ def open_case(conn: psycopg.Connection, session: Session, args: dict) -> dict:
             " or escalate (repair_needs_person)."
         ) from e
     case_id, estimate = row
+    if args["category"] in SERVICES:  # not a repair: the contract's split does not apply
+        decision = service_payer(estimate)
+        conn.execute("UPDATE cases SET payer = %s WHERE id = %s", (str(decision.payer), case_id))
+        _move(conn, case_id, S.payer_decided)
+        return {
+            "case_id": case_id,
+            "category": args["category"],
+            "payer": str(decision.payer),
+            "rule": decision.rule,
+            "estimate_eur": estimate,
+            "next": f"Tell the tenant it is not a repair included in the contract, that a "
+            f"handyman visit of up to 2 hours costs {estimate} EUR paid by them, and ask whether "
+            "they want it. If they accept, offer slots with find_slots and book with "
+            "tenant_accepts_cost true. If they decline, cancel the case with cancel_case.",
+        }
     status, clause_id, number, title, quote = conn.execute(
         "SELECT t.status, c.id, c.number, c.title, t.quote FROM contract_terms t"
         " LEFT JOIN clauses c ON c.id = t.clause_id"
@@ -245,6 +266,10 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         raise ToolError("Decide the cause first with set_fault_cause.")
     if case["state"] == S.pending_owner_approval:
         raise ToolError("This case is waiting for the owner's approval; no new slots until then.")
+    if case["state"] == S.pending_owner_review:
+        raise ToolError(
+            "The owner is reviewing who pays this case; no slots until the owner decides."
+        )
     if case["state"] in FINAL_STATES:
         raise ToolError(f"Case {case['id']} is closed ({case['state']}).")
     earliest = earliest_start()
@@ -386,6 +411,56 @@ def request_owner_approval(conn: psycopg.Connection, session: Session, args: dic
     }
 
 
+def ask_owner_to_review(conn: psycopg.Connection, session: Session, args: dict) -> dict:
+    """The tenant disputes paying: ask the owner, once per case, whether they pay instead."""
+    case = _case(conn, session, args["case_id"])
+    if case["state"] not in (S.payer_decided, S.slots_offered):
+        raise ToolError(
+            f"Case {case['id']} is in state {case['state']}; the owner can review who pays only "
+            "after the payer is decided and before a visit is booked."
+        )
+    if _live_booking(conn, case["id"]):
+        raise ToolError(
+            "This case already has a visit booked. Cancel it first if the tenant no longer "
+            "accepts paying, then report the fault again."
+        )
+    reason = args["reason"].strip()
+    if len(reason) < 15:
+        raise ToolError("Write the tenant's reason in a full sentence for the owner.")
+    (reviews,) = conn.execute(
+        "SELECT count(*) FROM approvals WHERE case_id = %s AND kind = 'payer'", (case["id"],)
+    ).fetchone()
+    if not owner_review_allowed(case["payer"] and Party(case["payer"]), reviews):
+        if case["payer"] != "tenant":
+            raise ToolError("The tenant does not pay this case; there is nothing to review.")
+        raise ToolError(
+            "The owner already reviewed who pays this case and the answer stands. Tell the "
+            "tenant; if they still disagree, escalate (management_decision)."
+        )
+    approval = conn.execute(
+        "INSERT INTO approvals (case_id, owner_id, amount_eur, kind, reason)"
+        " SELECT %s, owner_id, %s, 'payer', %s FROM contracts WHERE id = %s"
+        " RETURNING id, owner_id",
+        (case["id"], case["estimate"], reason[:1000], session.contract_id),
+    ).fetchone()
+    _move(conn, case["id"], S.pending_owner_review)
+    _notify(
+        conn,
+        case["id"],
+        "owner",
+        approval[1],
+        "review_requested",
+        approval_id=approval[0],
+        amount_eur=case["estimate"],
+    )
+    return {
+        "approval_id": approval[0],
+        "next": "Tell the tenant you passed their request to the owner, that nothing is booked "
+        "meanwhile, and that you will tell them the owner's answer when they write again. "
+        "Promise nothing: until the owner decides, what the contract says stands.",
+    }
+
+
 def reschedule_booking(conn: psycopg.Connection, session: Session, args: dict) -> dict:
     case = _case(conn, session, args["case_id"])
     booking = _live_booking(conn, case["id"])
@@ -515,6 +590,20 @@ TOOLS = [
         properties={**CASE_ID, **SLOT_ID},
         required=("case_id", "slot_id"),
         run=request_owner_approval,
+    ),
+    Tool(
+        name="ask_owner_to_review",
+        description=(
+            "Ask the owner to pay a case the tenant pays, when the tenant disagrees and says "
+            "yes to passing it to the owner. Once per case, before any visit is booked. The "
+            "case waits for the owner; nothing is booked meanwhile."
+        ),
+        properties={
+            **CASE_ID,
+            "reason": {"type": "string", "description": "Why the tenant disagrees, for the owner."},
+        },
+        required=("case_id", "reason"),
+        run=ask_owner_to_review,
     ),
     Tool(
         name="reschedule_booking",

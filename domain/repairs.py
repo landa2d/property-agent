@@ -63,6 +63,21 @@ def decide_payer(
     )
 
 
+def service_payer(estimate_eur: int) -> PayerDecision:
+    """A paid service that is not a repair (an odd job): the contract's repair split does not
+    apply, the tenant pays the catalogue price (D28)."""
+    return PayerDecision(
+        Party.tenant,
+        f"Not a repair the contract covers: a {estimate_eur} EUR visit of up to 2 hours, paid"
+        " by the tenant.",
+    )
+
+
+def owner_review_allowed(payer: Party | None, reviews_so_far: int) -> bool:
+    """The tenant may ask the owner once per case to pay what falls to the tenant (D28)."""
+    return payer == Party.tenant and reviews_so_far == 0
+
+
 def approval_required(payer: Party | None, estimate_eur: int, threshold_eur: int) -> bool:
     """The owner must approve a repair they pay when it costs more than they pre-authorised."""
     return payer == Party.owner and estimate_eur > threshold_eur

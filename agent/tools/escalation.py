@@ -19,7 +19,9 @@ from domain.models import FIELDS
 KINDS = {
     "contract_silent_or_ambiguous": "the contract does not settle the tenant's question",
     "management_decision": "the tenant asks for something only the management or the owner "
-    "can decide: a discount, compensation, an exception, a date the contract does not give",
+    "can decide: a discount, compensation, an exception, a date the contract does not give, "
+    "or disagrees with what the contract says and wants the owner to reconsider (for a repair "
+    "case the tenant pays, use ask_owner_to_review instead)",
     "legal_question": "the tenant asks for legal advice",
     "repair_needs_person": "a repair the tools cannot handle: an emergency (flooding, gas, "
     "sparks, danger), no category fits, no technician is available, or the tenant needs "

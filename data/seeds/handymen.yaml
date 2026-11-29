@@ -11,7 +11,7 @@
 - id: h_02
   name: Antonio Ruiz Bermejo
   phone: "+34 600 000 302"
-  skills: [plumbing, heating, electrical, carpentry, locksmith, appliances]
+  skills: [plumbing, heating, electrical, carpentry, locksmith, appliances, general]
   zones: [carabanchel]
   weekly_slots:
     - {weekday: tue, start: "10:00", end: "12:00"}
@@ -46,7 +46,7 @@
 - id: h_06
   name: Mateo Cordero Vílchez
   phone: "+34 600 000 306"
-  skills: [carpentry, locksmith]
+  skills: [carpentry, locksmith, general]
   zones: [chamberi, salamanca, retiro, arganzuela, tetuan]
   weekly_slots:
     - {weekday: wed, start: "10:00", end: "12:00"}

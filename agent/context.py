@@ -117,9 +117,12 @@ def case_status(conn: psycopg.Connection, session: Session) -> str:
             what = "Visit confirmed" if booking[0] == "confirmed" else "Slot held"
             lines.append(f"  {what}: {when(booking[1])}.")
         approval = conn.execute(
-            "SELECT status FROM approvals WHERE case_id = %s ORDER BY id DESC LIMIT 1", (case_id,)
+            "SELECT status, kind FROM approvals WHERE case_id = %s ORDER BY id DESC LIMIT 1",
+            (case_id,),
         ).fetchone()
-        if approval:
+        if approval and approval[1] == "payer":
+            lines.append(f"  Owner review of who pays: {approval[0]}.")
+        elif approval:
             lines.append(f"  Owner approval: {approval[0]}.")
         if state == "slots_offered":
             offered = conn.execute(

@@ -1,10 +1,12 @@
 {% if flash %}<p class="flash{% if error %} error{% endif %}">{{ flash }}</p>{% endif %}
+{% set costs = approvals | selectattr("kind", "equalto", "cost") | list %}
+{% set reviews = approvals | selectattr("kind", "equalto", "payer") | list %}
 <h2>Pending owner approvals</h2>
-{% if approvals %}
+{% if costs %}
 <table>
   <thead><tr><th>#</th><th>Case</th><th>Repair</th><th>Property</th><th>Owner</th><th>Estimate</th><th>Held slot</th><th></th></tr></thead>
   <tbody>
-  {% for a in approvals %}
+  {% for a in costs %}
   <tr>
     <td>{{ a.id }}</td><td>{{ a.case_id }}</td><td>{{ a.category }}</td><td>{{ a.address }}</td><td>{{ a.owner }}</td>
     <td>{{ a.amount_eur }} EUR <span class="muted small">(pre-authorised up to {{ a.threshold_eur }})</span></td>
@@ -18,6 +20,26 @@
   </tbody>
 </table>
 {% else %}<p class="muted">No approval waiting.</p>{% endif %}
+
+<h2>Tenants asking the owner to pay</h2>
+<p class="muted small">The contract or the price list makes the tenant pay; the tenant disagrees and asked for the owner's review.</p>
+{% if reviews %}
+<table>
+  <thead><tr><th>#</th><th>Case</th><th>Job</th><th>Property</th><th>Owner</th><th>Amount</th><th>Tenant's reason</th><th></th></tr></thead>
+  <tbody>
+  {% for a in reviews %}
+  <tr>
+    <td>{{ a.id }}</td><td>{{ a.case_id }}</td><td>{{ a.category }}</td><td>{{ a.address }}</td><td>{{ a.owner }}</td>
+    <td>{{ a.amount_eur }} EUR</td><td>{{ a.reason }}</td>
+    <td class="actions">
+      <button hx-post="/operator/approvals/{{ a.id }}" hx-vals='{"decision": "approved"}' hx-target="#operator">Owner pays</button>
+      <button class="secondary" hx-post="/operator/approvals/{{ a.id }}" hx-vals='{"decision": "rejected"}' hx-target="#operator">Tenant pays</button>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No review waiting.</p>{% endif %}
 
 <h2>Open escalations</h2>
 {% if escalations %}

@@ -18,18 +18,21 @@ def decide_approval(
 ) -> int:
     """Apply the owner's decision; returns the case id. Admin role, inside a transaction.
 
-    Approve: case confirmed, held booking confirmed, tenant and handyman notified.
-    Reject: case closed (the DB releases the held slot), tenant notified.
+    A cost approval (kind 'cost'): approve confirms the case and its held booking (tenant and
+    handyman notified); reject closes the case (the DB releases the held slot), tenant notified.
+
+    A review of who pays (kind 'payer', D28): approve makes the owner the payer, reject keeps
+    the tenant; either way the case goes back to payer_decided and the tenant is notified.
     """
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
         raise RuntimeError("decide_approval must run inside a transaction")
     row = conn.execute(
-        "SELECT case_id, status FROM approvals WHERE id = %s FOR UPDATE", (approval_id,)
+        "SELECT case_id, status, kind FROM approvals WHERE id = %s FOR UPDATE", (approval_id,)
     ).fetchone()
     if row is None or row[1] != "pending":
         raise ValueError(f"approval {approval_id} is not pending")
-    case_id = row[0]
-    if decision == "approved":
+    case_id, _, kind = row
+    if decision == "approved" and kind == "cost":
         held = conn.execute(
             "SELECT s.starts_at FROM bookings b JOIN slots s ON s.id = b.slot_id"
             " WHERE b.case_id = %s AND b.status = 'held'",
@@ -50,7 +53,11 @@ def decide_approval(
         "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
         " VALUES (%s, %s, %s, %s)"
     )
-    if decision == "approved":
+    if kind == "payer":
+        payer = "owner" if decision == "approved" else None
+        transition_case(conn, case_id, CaseState.payer_decided, Actor.owner, payer=payer)
+        conn.execute(notify, (case_id, "tenant", tenant, f"review_{decision}"))
+    elif decision == "approved":
         transition_case(conn, case_id, CaseState.confirmed, Actor.owner)
         handyman = conn.execute(
             "UPDATE bookings SET status = 'confirmed' WHERE case_id = %s AND status = 'held'"

@@ -11,9 +11,16 @@ class CaseNotFound(Exception):
 
 
 def transition_case(
-    conn: psycopg.Connection, case_id: int, to_state: CaseState, actor: Actor
+    conn: psycopg.Connection,
+    case_id: int,
+    to_state: CaseState,
+    actor: Actor,
+    payer: str | None = None,
 ) -> CaseState:
-    """Move a case to `to_state`; returns the previous state. Runs in the caller's transaction."""
+    """Move a case to `to_state`; returns the previous state. Runs in the caller's transaction.
+
+    `payer` changes the payer in the same statement: only the owner's review may (D28).
+    """
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
         # Outside a transaction the row lock and app.actor would end immediately.
         raise RuntimeError("transition_case must run inside a transaction")
@@ -24,5 +31,8 @@ def transition_case(
     check_transition(from_state, to_state, actor)
     # Recorded by the trigger for non-agent roles; agent_app is always logged as 'agent'.
     conn.execute("SELECT set_config('app.actor', %s, true)", (str(actor),))
-    conn.execute("UPDATE cases SET state = %s WHERE id = %s", (str(to_state), case_id))
+    conn.execute(
+        "UPDATE cases SET state = %s, payer = coalesce(%s, payer) WHERE id = %s",
+        (str(to_state), payer, case_id),
+    )
     return from_state
