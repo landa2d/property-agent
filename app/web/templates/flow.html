@@ -30,7 +30,7 @@
       {% if result %}<span class="tag">{{ result.status }}, observed {{ result.observed_outcome }}</span>{% endif %}
     </h2>
     {% if chosen.note %}<p class="muted">{{ chosen.note }}</p>{% endif %}
-    {% if not result %}<p class="muted">This scenario is not in the run above, so no path is shown.</p>{% endif %}
+    {% if not result %}<p class="path-note">No path to show yet: this scenario is not in a saved run that recorded paths{% if run %} (latest: <code>{{ run.file }}</code>){% endif %}. Run <code>make eval</code>, then reload.</p>{% endif %}
     {% endif %}
     {% include "_flow.html" %}
     {% if chosen %}

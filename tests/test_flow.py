@@ -159,7 +159,7 @@ def test_flow_page_without_and_with_a_run(client, monkeypatch, tmp_path):  # noq
     assert "2026-11-29_claude-m_abc.json" in page and 'class="flow has-path"' in page
     assert "booking_confirmed" in page and "<code>slot_id</code> 3" in page
     assert "Try it in the chat as t_" in page
-    assert "not in the run above" in client.get("/flow?scenario=A-RENT-01").text
+    assert "No path to show yet" in client.get("/flow?scenario=A-RENT-01").text
 
 
 @pytest.mark.parametrize("draft", ["¿Puedo tener un perro?", "<script>x</script>"])

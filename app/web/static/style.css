@@ -117,15 +117,26 @@ td.actions { white-space: nowrap; }
 .flow .node.escalate rect { fill: #fcece6; stroke: #c9623b; }
 .flow .node.owner rect { fill: #f1ecf8; stroke: #8a6bb8; }
 .flow .node.end rect { fill: #eaf5ee; stroke: #5c9e74; }
-.flow.has-path .node:not(.lit) { opacity: .32; }
-.flow.has-path .edge:not(.lit), .flow.has-path .edge-label:not(.lit) { opacity: .35; }
-.flow .edge.lit { stroke: var(--accent); stroke-width: 2.6; }
-.flow .edge-label.lit { fill: var(--accent); font-weight: 600; }
-.flow .node.lit rect, .flow .node.lit polygon { stroke-width: 2.6; }
-.flow .node.refused rect, .flow .node.refused polygon { stroke: var(--bad); stroke-dasharray: 4 3; }
+.flow.has-path .node:not(.lit) { opacity: .16; }
+.flow.has-path .edge:not(.lit), .flow.has-path .edge-label:not(.lit) { opacity: .12; }
+.flow.has-path .lane, .flow.has-path .lane-label { opacity: .5; }
+.flow .edge.lit { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 10 6;
+  animation: flow-run 1.2s linear infinite; }
+@keyframes flow-run { to { stroke-dashoffset: -32; } }
+@media (prefers-reduced-motion: reduce) { .flow .edge.lit { animation: none; stroke-dasharray: none; } }
+.flow .edge-label.lit { fill: var(--accent); font-weight: 700; font-size: 11px; }
+.flow .node.lit rect, .flow .node.lit polygon { stroke-width: 3.5; stroke: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(47, 93, 138, .55)); }
+.flow .node.lit.escalate rect { stroke: #c9623b; filter: drop-shadow(0 0 6px rgba(201, 98, 59, .6)); }
+.flow .node.lit.owner rect { stroke: #8a6bb8; filter: drop-shadow(0 0 6px rgba(138, 107, 184, .6)); }
+.flow .node.lit.end rect { stroke: #2e7d4f; filter: drop-shadow(0 0 6px rgba(46, 125, 79, .6)); }
+.flow .node.lit text { font-weight: 600; }
+.flow .node.refused rect, .flow .node.refused polygon { stroke: var(--bad); stroke-dasharray: 4 3;
+  stroke-width: 2.5; }
 .flow.has-path .node.refused { opacity: 1; }
 .flow .refused-text { fill: var(--bad); font-size: 10px; font-weight: 600; }
-.flow .badge { fill: var(--accent); }
+.flow .badge { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.path-note { background: #fdf6e7; border: 1px solid #c99a3b; border-radius: 6px; padding: .5rem .75rem; }
 .flow .badge-text { fill: #fff; font-size: 10.5px; font-weight: 700; }
 .legend .key { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px;
   vertical-align: -1px; margin: 0 .2rem 0 .6rem; border: 1px solid; }

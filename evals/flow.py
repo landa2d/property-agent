@@ -313,7 +313,9 @@ def _edge_path(a: Node, b: Node) -> tuple[str, float, float]:
 def diagram(path: Path | None = None) -> dict:
     """Everything the SVG template draws; with a path, lit and dimmed parts."""
     lit = set(path.order) if path else set()
-    step_no = {n: i + 1 for i, n in enumerate(path.order)} if path else {}
+    # Numbered in the order reached; the guard closes every turn, so it is not numbered.
+    ordered = [n for n in path.order if not n.startswith("G_")] if path else []
+    step_no = {n: i + 1 for i, n in enumerate(ordered)}
     nodes = [
         {"n": n, "lit": n.id in lit, "step": step_no.get(n.id),
          "errors": path.errors.get(n.id, 0) if path else 0}
