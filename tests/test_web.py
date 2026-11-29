@@ -149,8 +149,12 @@ def test_posts_without_the_htmx_header_are_refused(client, seeded):
 
 
 def test_no_page_can_be_framed(client):
-    for path in ("/chat", "/operator", "/api/operator/approvals", "/health"):
-        r = client.get(path)
+    responses = [client.get(p) for p in ("/chat", "/operator", "/health", "/static/style.css")]
+    responses += [
+        client.get(f"/chat/{NOWHERE}"),  # 404
+        client.post("/operator/approvals/1", data={"decision": "approved"}),  # 403
+    ]
+    for r in responses:
         assert r.headers["x-frame-options"] == "DENY"
         assert r.headers["content-security-policy"] == "frame-ancestors 'none'"
 

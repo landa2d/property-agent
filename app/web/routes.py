@@ -140,9 +140,10 @@ def send(
     if not 1 <= len(text) <= 4000:
         raise HTTPException(422, "el mensaje debe tener entre 1 y 4000 caracteres")
     with connect_web() as web:
-        if queries.turn_running(web, session.conversation_id):
+        if queries.turn_running(web, session.conversation_id):  # pg_locks, no tenant data
             raise HTTPException(409, "todavía estoy respondiendo al mensaje anterior")
-        after = queries.last_message_id(web, session.conversation_id)
+    with tenant_reads(session) as conn:
+        after = queries.last_message_id(conn, session.conversation_id)
     background.add_task(_run_turn, agent, session, text)
     return _page(
         request, "_sent.html", public_id=public_id, text=text, after=after, n=0,
