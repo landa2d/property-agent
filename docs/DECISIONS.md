@@ -37,6 +37,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D24 | Repair flow details (Phase 5) | decided |
 | D25 | Hardening after the independent security review of Phase 5 | decided |
 | D26 | UI details: read-only web role, reply event, trace and progress (Phase 6) | decided |
+| D27 | Hardening after the independent security review of Phase 6 | decided |
 
 ---
 
@@ -541,7 +542,7 @@ An independent read-only review of the repair tools found no critical or high is
 
 **Status:** decided (2026-11-29)
 
-- **Read-only web role (closes D21 L5).** The screens and the JSON API read through `web_reader`: it can log in and bypasses RLS, because the operator screen spans tenants. It has SELECT on the sixteen tables the screens show and nothing else: no handymen, no contract terms, no write grant, and read-only transactions by default. Its password comes from `WEB_DATABASE_URL`, like `agent_app`'s. Writes stay where they were: conversations through `agent_app`, owner decisions through `db.approvals` on the admin role, the only admin connection left in the web layer.
+- **Read-only web role (closes D21 L5).** The screens and the JSON API read through `web_reader`: it can log in and bypasses RLS, because the operator screen spans tenants. It has SELECT on the sixteen tables the screens show and nothing else: no handymen, no contract terms, no write grant. Its transactions are read-only by default, a convenience the role could switch off, not a separate layer: the grants are the boundary. Its password comes from `WEB_DATABASE_URL`, like `agent_app`'s. Writes stay where they were: conversations through `agent_app`, owner decisions through `db.approvals` on the admin role, the only admin connection left in the web layer.
 - **A `reply` event closes each turn** (rule 4): the cited clause ids and whether the reply was the fallback. The text itself stays in `messages`. The trace needs it to show cited clauses (SPEC §10.6); before, the ids were returned to the caller and never stored.
 - **Progress without streaming (D9).** Sending a message returns at once with the tenant's bubble and a progress block; the turn runs as a background task after the response. The block polls every 0.7 s and lists the turn's logged steps in plain Spanish ("Consultando tu contrato", "Buscando citas con técnicos"), until the reply is stored, then swaps in the reply, the case badges and an enabled message box. It reads only `agent_events` and `messages`, so the agent loop did not change. A send while a turn holds the conversation lock is refused (409), checked in `pg_locks` without taking the lock. After about two and a half minutes the page stops waiting and asks for a reload.
 - **Forms only from HTMX.** No login in V1 and the app is on localhost, but another site open in the same browser could still post a form to `localhost:8000` (the Host check of D25 does not stop that). Every web POST requires the `HX-Request` header, which a cross-site form cannot set without a CORS preflight the app never grants; the JSON API accepts only `application/json` bodies, which need the same preflight. Forms are parsed url-encoded in a few lines instead of adding `python-multipart`.
@@ -549,4 +550,16 @@ An independent read-only review of the repair tools found no critical or high is
 - **The trace merges four sources by time**: `agent_events` for the agent's steps, `case_transitions` (with the actor), `approvals` and `notifications` for what the owner and the DB did (D25 L7). Rows written in the same transaction share a timestamp, so the order inside one is the step, then the state change, then the notification.
 - **Language.** The chat is tenant-facing and in Spanish (D12); the trace and operator screens are for the team and in English, like the rest of the repo.
 - **HTMX 2.0.4 is vendored** in `app/web/static`, so the app runs offline and loads no third-party script. One hand-written stylesheet, no CSS framework.
+
+## D27 — Hardening after the independent security review of Phase 6
+
+**Status:** decided (2026-11-29)
+
+An independent read-only review of the Phase 6 changes found no critical or high issue: `web_reader` holds only the sixteen SELECT grants, every web POST needs the HTMX header, no template marks text safe, tenant and model text only ever lands in element text, and every query is scoped by the conversation the server bound. Findings and what was done:
+
+- **M1. Clickjacking.** Another site could load `/operator` in a hidden frame and place a decoy over Approve; the click is a real HTMX request from the app's own page, so the header check of D26 passes. Fixed: every response sends `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`.
+- **L1. The chat relied on WHERE clauses alone.** `web_reader` bypasses RLS (the operator screen spans tenants), so one forgotten filter in a future chat query would leak across tenants. Fixed: the chat's own rows (conversation, messages, cases) are read as `agent_app` inside `tenant_transaction`, under RLS. Only the progress steps still read through `web_reader`, because `agent_app` cannot read the event log; that query is scoped by the server-bound conversation id. The trace and operator screens stay on `web_reader` (team views, D26).
+- **L2. Read-only transactions are not a boundary**: D26 now says so; the grants are.
+- **L3. The JSON API's content-type check is a framework default** (FastAPI's strict content type). A body with no Content-Type, which a cross-site `no-cors` fetch can send without a preflight, is refused; a test now pins it for both POST endpoints.
+- Informational, fixed: `hx-vals` built with `tojson`; a negative poll count is clamped; the form size is checked from `Content-Length` before reading the body. Not changed: two sends in the same instant can both pass the busy check, and the second message is dropped (the turn lock keeps the data consistent; only the tenant has to resend).
 

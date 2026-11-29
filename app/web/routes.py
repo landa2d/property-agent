@@ -15,12 +15,14 @@ same browser cannot approve a repair or speak as a tenant (D26).
 from __future__ import annotations
 
 import json
-from contextlib import suppress
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import parse_qs
 from uuid import UUID
 
+import psycopg
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
@@ -32,6 +34,7 @@ from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.web import labels, queries
+from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
 
 router = APIRouter(include_in_schema=False)
@@ -49,6 +52,9 @@ async def form(request: Request) -> dict[str, str]:
     """A url-encoded HTMX form (no multipart, no extra dependency), refused if not from HTMX."""
     if request.headers.get("hx-request") != "true":
         raise HTTPException(403, "forms are accepted only from this app's pages")
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_FORM_BYTES:
+        raise HTTPException(413, "form too large")
     body = await request.body()
     if len(body) > MAX_FORM_BYTES:
         raise HTTPException(413, "form too large")
@@ -56,6 +62,17 @@ async def form(request: Request) -> dict[str, str]:
 
 
 Form = Annotated[dict[str, str], Depends(form)]
+
+
+@contextmanager
+def tenant_reads(session: Session) -> Iterator[psycopg.Connection]:
+    """The tenant's own rows, read as agent_app under RLS: the chat never relies on a WHERE
+    clause alone to stay inside one tenant (D26)."""
+    with (
+        connect_agent() as conn,
+        tenant_transaction(conn, session.tenant_id, session.contract_id),
+    ):
+        yield conn
 
 
 def _page(request: Request, name: str, **context) -> HTMLResponse:
@@ -86,9 +103,9 @@ def start(fields: Form) -> Response:
 @router.get("/chat/{public_id}")
 def chat(request: Request, public_id: UUID) -> HTMLResponse:
     session = session_for(public_id)
-    with connect_web() as web:
-        context = _chat_context(web, session)
-        history = queries.messages(web, session.conversation_id)
+    with tenant_reads(session) as conn:
+        context = _chat_context(conn, session)
+        history = queries.messages(conn, session.conversation_id)
         # Reloaded while the agent is still answering: keep showing its progress.
         waiting = history and history[-1]["role"] == "user"
         after = history[-1]["id"] - 1 if waiting else 0
@@ -98,10 +115,10 @@ def chat(request: Request, public_id: UUID) -> HTMLResponse:
     )  # fmt: skip
 
 
-def _chat_context(web, session: Session) -> dict:
+def _chat_context(conn, session: Session) -> dict:
     return {
-        "conversation": queries.conversation(web, session.conversation_id),
-        "cases": queries.cases(web, session.tenant_id, session.contract_id),
+        "conversation": queries.conversation(conn, session.conversation_id),
+        "cases": queries.cases(conn, session.tenant_id, session.contract_id),
     }
 
 
@@ -136,16 +153,18 @@ def send(
 @router.get("/chat/{public_id}/progress")
 def progress(request: Request, public_id: UUID, after: int, n: int = 0) -> HTMLResponse:
     session = session_for(public_id)
-    with connect_web() as web:
+    n = max(n, 0)
+    with tenant_reads(session) as conn:
         replies = [
-            m for m in queries.messages(web, session.conversation_id, after)
+            m for m in queries.messages(conn, session.conversation_id, after)
             if m["role"] == "assistant"
         ]  # fmt: skip
         if replies:
             return _page(
                 request, "_answered.html", public_id=public_id, reply=replies[-1],
-                **_chat_context(web, session),
+                **_chat_context(conn, session),
             )  # fmt: skip
+    with connect_web() as web:  # agent_app cannot read the event log; scoped by conversation
         found = queries.steps(web, session.conversation_id, after)
     steps = [labels.step(kind, payload) for kind, payload in found]
     return _page(

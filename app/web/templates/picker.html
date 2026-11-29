@@ -7,7 +7,7 @@
 <ul class="picker">
 {% for t in tenants %}
   <li>
-    <button hx-post="/chat" hx-vals='{"tenant_id": "{{ t.id }}", "contract_id": "{{ t.contract_id }}"}'>
+    <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": t.contract_id} | tojson }}'>
       <span class="name">{{ t.name }}</span>
       <span class="muted">{{ t.address }} · {{ t.contract_id }}</span>
     </button>

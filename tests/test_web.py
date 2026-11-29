@@ -148,6 +148,27 @@ def test_posts_without_the_htmx_header_are_refused(client, seeded):
     )
 
 
+def test_no_page_can_be_framed(client):
+    for path in ("/chat", "/operator", "/api/operator/approvals", "/health"):
+        r = client.get(path)
+        assert r.headers["x-frame-options"] == "DENY"
+        assert r.headers["content-security-policy"] == "frame-ancestors 'none'"
+
+
+@pytest.mark.parametrize("path", ["/api/operator/approvals/1", "/api/conversations"])
+def test_json_api_refuses_a_body_without_content_type(client, path):
+    # fetch(..., {mode: "no-cors", body: new Blob([...])}) sends no Content-Type, no preflight.
+    body = '{"decision": "approved", "tenant_id": "t_01"}'
+    r = client.post(path, content=body, headers={"content-type": ""})
+    assert r.status_code == 422
+
+
+def test_progress_ignores_a_negative_poll_count(client):
+    public_id = start(client)
+    r = client.get(f"/chat/{public_id}/progress", params={"after": 0, "n": -(10**6)})
+    assert "n=1" in r.text
+
+
 def test_json_api_refuses_a_cross_site_form_body(client):
     # A cross-site form can send text/plain without a preflight; the API must not parse it.
     r = client.post(

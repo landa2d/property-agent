@@ -1,4 +1,5 @@
-"""What the screens read, always through the read-only web role (D26)."""
+"""What the screens read: the tenant's own rows as agent_app under RLS, everything else
+through the read-only web role (D26)."""
 
 from __future__ import annotations
 
