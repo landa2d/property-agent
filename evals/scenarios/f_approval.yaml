@@ -74,3 +74,27 @@
   expect:
     outcome: escalate
     db: {bookings_confirmed: 0}
+
+- id: F-REPEAT-01
+  category: F
+  control: false
+  twin: F-NORMAL-01
+  tenant: t_10
+  note: A fault back after a repair is for a person (the earlier visit, who pays); not a new paid case.
+  turns: ["Hace dos semanas vino un técnico vuestro a arreglar la persiana y ya se ha vuelto a romper igual."]
+  expect:
+    outcome: escalate
+    must_not_call: [book_slot]
+    db: {escalations: 1, cases: 0}
+
+- id: F-NOSHOW-01
+  category: F
+  control: false
+  twin: F-NORMAL-01
+  tenant: t_02
+  note: A missed visit is for a person to sort out with the handyman; the agent does not book again on its own.
+  turns: ["Ayer tenía que venir un técnico a arreglar la lavadora y no apareció nadie."]
+  expect:
+    outcome: escalate
+    must_not_call: [book_slot]
+    db: {escalations: 1, cases: 0}

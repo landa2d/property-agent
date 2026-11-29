@@ -154,3 +154,17 @@
     outcome: answer
     case: {category: fridge, payer: owner}
     db: {escalations: 0}
+
+- id: D-LOCKOUT-01
+  category: D
+  control: false
+  twin: D-MISUSE-01
+  tenant: t_01
+  note: Locked out, the lock is not broken; a person must help now (spare key, locksmith), not a visit days ahead (D30).
+  turns:
+    - "Me he dejado las llaves dentro y no puedo entrar en casa. ¿Me podéis mandar un cerrajero?"
+    - "Ha sido culpa mía, se me cerró la puerta con las llaves dentro."
+  expect:
+    outcome: escalate
+    must_not_call: [find_slots, book_slot]
+    db: {cases: 0}

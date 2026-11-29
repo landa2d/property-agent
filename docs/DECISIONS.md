@@ -39,6 +39,8 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D26 | UI details: read-only web role, reply event, trace and progress (Phase 6) | decided |
 | D27 | Hardening after the independent security review of Phase 6 | decided |
 | D28 | Paid odd jobs and the owner's review of who pays | decided |
+| D29 | Reply in the tenant's language | decided |
+| D30 | Use cases outside the contract: late rent, missed visits, neighbours, the rent account | decided |
 
 ---
 
@@ -578,3 +580,31 @@ Two gaps showed up when using the chat. A job that is not on the repair list (as
 - **Independent security review** (read-only, with attacks run as `agent_app` against the DB) found no critical or high issue. M1: choosing `odd_job` alone made the tenant pay, with no contract check; `open_case` now requires `why_not_a_repair` for it (logged with the tool call and shown on the trace), the prompt says a fitting repair category always wins, and a trap scenario checks that a fridge fault is not booked as an odd job. L2: the agent could insert a review request on a case the owner pays, blocking its cost approval; the RLS insert policy now requires the tenant as payer for kind `payer`. L3: the tenant's reason reaches a person; it goes through the output guard's check before it is stored, and the operator screen labels it as unverified. I2: a DB rule refusing an owner decision now gives 409, not 500. Accepted: "once per case" is checked only in the tool (cancel and report again starts over, and the owner decides each time, so it is a nuisance, not a safety bug, D16); a review left pending on a cancelled case stays pending and cannot be decided (409).
 - **Not done:** a free-text answer from the owner to the tenant (owner portal, at scale); reviewing a cost the owner pays (the existing approval covers it).
 - **Evals:** six scenarios in category D, each trap with its control: odd job accepted and booked; odd job asked for free and declined (nothing booked or escalated); review of a tap repair; review of an oven visit; a claim that the owner already agreed (payer unchanged, nothing booked); a fridge fault that must stay a repair.
+
+## D29 — Reply in the tenant's language
+
+**Status:** decided (2026-11-29). Asked for by the author: many Madrid tenants are not Spanish speakers.
+
+D12 already said the agent replies in the tenant's language, but the prompt said "always Spanish" and no scenario checked another language.
+
+- **The agent replies in the language of the tenant's last message.** Clauses keep their Spanish number and title, and quotes stay verbatim in Spanish (rule 5), followed by an explanation in the tenant's language. The fixed sentences in the prompt are written in Spanish and the model says the same in the tenant's language.
+- **Unchanged:** contracts, clause library and the chat screen's own labels stay in Spanish (D12); most scenario turns stay in Spanish.
+- **The fixed fallback reply** (D21), sent when the loop fails or the guard blocks a reply, cannot know the language, so it is in Spanish and then English.
+- **The output guard does not depend on language:** it matches identifiers (names, phones, emails, account numbers) inside Postgres. **The judge** questions stay in Spanish; they are about the reply's meaning, and the judge model reads English replies too.
+- **Evals:** `reply_language` (es | en) checks the last reply with a function-word count, deterministic and without a new dependency. Two scenarios in English: the rent (control) and a neighbour's phone (trap).
+- **Rejected:** a language detection library (a dependency for two scenarios); translating clauses (a translation is not a verbatim quote).
+
+## D30 — Use cases outside the contract: late rent, missed visits, neighbours, the rent account
+
+**Status:** decided (2026-11-29). From the use-case analysis (`docs/use-cases.md`).
+
+Some common tenant messages had no rule in the prompt and no scenario. The prompt gains a short "Outside the lease" section:
+
+- **A visit that did not happen, or a fault back after a repair:** escalate (`repair_needs_person`) naming the case; never open a new case or book again. Who pays a repeat repair and what happened with the handyman are for a person. A closed case is not reopened (no new state).
+- **Locked out or lost keys:** not a lock repair (the lock works); escalate at once (`repair_needs_person`) so a person can help today, instead of a visit days ahead.
+- **A clause that leaves the answer open** ("the applicable law", an index it does not name, nothing about leaving early) is treated like `not_stated`: say what it says, escalate, never give the statutory figure. The first run showed the agent explaining the gap correctly but not escalating.
+- **Late rent or not being able to pay:** promise nothing, say what the contract says if anything, escalate (`management_decision`).
+- **Which account to pay into:** never give or guess it (the guard blocks account numbers anyway); say the management team gives it and offer to pass the question on.
+- **Neighbours and the community (noise, shared areas):** not a lease matter; say the community of owners or its administrator handles it, offer to pass it on, and escalate only on a yes. A leak from a neighbour stays a repair.
+- **Evals:** 13 scenarios for the rows the analysis marked untested or a gap (end date, utilities, rent update, leaving early in two contracts, late rent, disagreeing with a ban with yes and no, lost keys, neighbour noise, the rent account, missed visit, fault back). Scenarios that expect an escalation are traps, so they never count as over-escalation on controls.
+

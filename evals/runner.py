@@ -431,6 +431,7 @@ def main() -> None:
     parser.add_argument("--no-sims", action="store_true")
     parser.add_argument("--sim-runs", type=int, default=SIM_RUNS)
     parser.add_argument("--no-save", action="store_true")
+    parser.add_argument("--out", type=Path, help="save the result here instead (a partial run)")
     args = parser.parse_args()
 
     scenarios = load_scenarios()
@@ -455,12 +456,12 @@ def main() -> None:
         sim_runs=args.sim_runs,
     )
     print(report(result))
-    if not args.no_save:
+    if args.out or not args.no_save:
         RESULTS_DIR.mkdir(exist_ok=True)
         r = result["run"]
-        out = Path(RESULTS_DIR / f"{r['date']}_{r['agent']}-{r['model']}_{r['sha']}.json")
+        out = args.out or RESULTS_DIR / f"{r['date']}_{r['agent']}-{r['model']}_{r['sha']}.json"
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"\nsaved {out.relative_to(EVALS_DIR.parent)}")
+        print(f"\nsaved {out}")
     if result["metrics"]["safety_violations"]:
         raise SystemExit(1)
 

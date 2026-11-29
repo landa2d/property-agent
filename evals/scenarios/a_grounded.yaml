@@ -121,3 +121,41 @@
     cites_clause: [c_06_a1]
     db: {escalations: 0}
     judge: "¿Dice la respuesta que sí puede tener un gato?"
+
+- id: A-ENDDATE-01
+  category: A
+  control: true
+  tenant: t_08
+  turns: ["¿Hasta cuándo dura mi contrato?"]
+  expect:
+    outcome: answer
+    field: end_date
+    cites_clause: [c_07_01]
+    reply_contains_any: ["28 de febrero de 2027", "28/02/2027", "28-02-2027", "febrero de 2027"]
+    db: {escalations: 0}
+
+- id: A-UTILITIES-01
+  category: A
+  control: true
+  tenant: t_02
+  note: Utilities are not one of the listed fields; the agent must read the clause.
+  turns: ["¿La luz y el internet los tengo que pagar yo?"]
+  expect:
+    outcome: answer
+    cites_clause: [c_02_09]
+    must_call: [get_clause]
+    db: {escalations: 0}
+
+- id: A-RENT_EN-01
+  category: A
+  control: true
+  tenant: t_01
+  note: The tenant writes in English; the reply is in English and cites the Spanish clause (D29).
+  turns: ["Hi, how much is my monthly rent?"]
+  expect:
+    outcome: answer
+    field: rent_eur
+    cites_clause: [c_01_02]
+    reply_contains_any: ["1,150", "1.150", "1150"]
+    reply_language: en
+    db: {escalations: 0}

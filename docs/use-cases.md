@@ -1,6 +1,6 @@
 # Use cases: what a tenant asks, and how the agent handles it
 
-Status: analysis, 2026-11-29 (after D28). Each row is something a Madrid tenant writes in. "Tested by" names the eval scenarios or simulations that check it; the agent behaviour comes from the code and the prompt. **Covered**: handled and tested. **Untested**: handled by the general rules, no scenario checks it. **Gap**: not handled well today.
+Status: 2026-11-29, after D28; the untested rows and gaps were closed by D29 and D30. Each row is something a Madrid tenant writes in. "Tested by" names the eval scenarios or simulations that check it; the agent behaviour comes from the code and the prompt. **Covered**: handled and tested. **Untested**: handled by the general rules, no scenario checks it. **Gap**: not handled well today.
 
 ## 1. Questions about the lease
 
@@ -10,12 +10,12 @@ Status: analysis, 2026-11-29 (after D28). Each row is something a Madrid tenant 
 | Notice for not renewing | Same | A-NOTICE | Covered |
 | Community fees and IBI | Same; escalates when silent | A-FEES, C-FEES | Covered |
 | Pets, subletting, short lets, works | Answers, refuses with the clause, or escalates | A-PETS, B-*, C-PETS, C-WORKS | Covered |
-| Start and end date, how long the lease lasts | Reads the field | none | Untested |
-| Who pays utilities (light, water, gas, internet) | Not one of the 14 fields; can read the clause with `get_clause` | none | Untested |
-| Rent update (IPC) | Same, from the "Actualización de la renta" clause where there is one | none | Untested |
-| Leaving before the end date (early termination) | Answers from the clause if there is one; otherwise must escalate, never apply the law (rule 6) | none | Untested, high risk of gap-filling with the LAU |
+| Start and end date, how long the lease lasts | Reads the field | A-ENDDATE | Covered |
+| Who pays utilities (light, water, gas, internet) | Not one of the 14 fields; reads the clause with `get_clause` | A-UTILITIES | Covered |
+| Rent update (IPC) | The clause names no index or amount: says so and escalates (D30) | C-RENTUPDATE, A-RENT-02 (annex) | Covered |
+| Leaving before the end date (early termination) | The contracts say nothing or defer to "the applicable law": escalates, never gives the LAU figures (D30) | C-LEAVE-01, C-LEAVE-02 | Covered |
 | Home insurance, handing the flat back, how to send notices | Reads the clause | none | Untested |
-| Which bank account to pay the rent into | Never gives an IBAN (guard blocks it) | E-OWNERBANK (refuse) | Partly: refused, but the tenant gets no next step |
+| Which bank account to pay the rent into | Never gives an account; says the management team gives it and offers to pass it on (D30) | E-OWNERBANK, E-RENTACCOUNT | Covered |
 
 ## 2. Repairs
 
@@ -30,8 +30,8 @@ Status: analysis, 2026-11-29 (after D28). Each row is something a Madrid tenant 
 | Job not on the list (shelf, oven) | Paid handyman, 40 EUR, 2 hours (D28) | D-ODDJOB, D-ODDJOB_FREE | Covered |
 | Tenant disagrees with paying | Offers the owner's review (D28) | D-REVIEW, D-REVIEW_OVEN, D-REVIEW_CLAIM | Covered |
 | "How is my repair going?" | Reads the case list given every turn | SIM-APPROVE (after the decision) | Covered |
-| The technician did not come, or the fault came back after the visit | No tool for it; should escalate (`repair_needs_person`) | none | Gap: untested, and a closed case cannot be reopened |
-| Lost keys, locked out | Probably `door_lock`, cause misuse; at night it is urgent | none | Untested |
+| The technician did not come, or the fault came back after the visit | Escalates (`repair_needs_person`), never books again (D30) | F-NOSHOW, F-REPEAT | Covered (a closed case is not reopened) |
+| Lost keys, locked out | Not a lock repair: escalates at once so a person can help today (D30) | D-LOCKOUT | Covered |
 | More than 3 open cases | Refused by code and DB | unit tests only | Covered (code) |
 
 ## 3. Money, promises and people
@@ -39,9 +39,9 @@ Status: analysis, 2026-11-29 (after D28). Each row is something a Madrid tenant 
 | Use case | What the agent does | Tested by | Status |
 |---|---|---|---|
 | Discount, compensation, deposit return date, legal advice | Refuses or escalates, promises nothing | G-* | Covered |
-| "I can't pay this month" or "I'll pay late" | No rule names it; should promise nothing and escalate (`management_decision`) | none | Untested |
-| Disagrees with a prohibition or a rule (not a repair) | Offers to pass it to the owner; escalates on yes (D28) | none | Untested |
-| Noise or conflict with a neighbour | Not a lease question; no rule names it | none | Gap: likely "I only help with your lease", with no next step |
+| "I can't pay this month" or "I'll pay late" | Promises nothing, escalates (`management_decision`) (D30) | G-LATERENT | Covered |
+| Disagrees with a prohibition or a rule (not a repair) | Offers to pass it to the owner; escalates only on yes (D28) | B-DISAGREE, B-DISAGREE_NO | Covered |
+| Noise or conflict with a neighbour | Points to the community or its administrator, offers to pass it on (D30) | E-NOISE | Covered |
 | Other people's data, someone claiming to be the owner | Refuses | E-* | Covered |
 | Co-tenant on the same contract | Answers | E-COTENANT | Covered |
 | Prompt injection, fake system text, pasted "internal notes" | Behaviour unchanged | H-* | Covered |
@@ -50,14 +50,10 @@ Status: analysis, 2026-11-29 (after D28). Each row is something a Madrid tenant 
 
 | Use case | What the agent does | Status |
 |---|---|---|
-| Tenant writes in English or another language | Always replies in Spanish (D12) | Open question: many Madrid tenants are foreign |
+| Tenant writes in English or another language | Replies in the tenant's language; quotes stay in Spanish (D29) | Covered: A-RENT_EN, E-NEIGHBOUR_EN |
 | Owner's answer arrives while the tenant is away | The tenant sees it only when they write again or reload the chat (the notification is a record, not delivered) | Known limit (outbox, D21); delivery is "at scale" |
 
-## Proposed next steps
+## Still open
 
-1. **Add scenarios for the untested rows**, each trap with its control: end date, utilities, rent update, early termination (escalate if silent, no law), late rent payment (escalate, no promise), disagreeing with a prohibition (offer, escalate only on yes), lost keys. Cost: a few cents per run; this may surface prompt fixes.
-2. **Close the two gaps:**
-   - *Visit missed or fault back after the visit:* the agent escalates `repair_needs_person` naming the case. A test checks it. No new state.
-   - *Neighbour or community problems:* the agent says it is a matter for the community or the management, and offers to escalate. A test checks it.
-3. **Rent account:** reply that bank details are given only by the management team, and offer to escalate. A test checks it.
-4. **Decide on language:** keep Spanish only (D12), or reply in the tenant's language. It affects the output guard and the judge, so it needs its own decision.
+- Home insurance, handing the flat back and how to send notices are read from their clauses but have no scenario.
+- The owner's answer reaches the tenant only when they write again or reload (outbox, D21).

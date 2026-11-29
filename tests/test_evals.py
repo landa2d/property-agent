@@ -29,11 +29,11 @@ CONTRACTS = {c.id: c for c in load_contracts()}
 
 def test_catalogue_matches_evals_md():
     assert Counter(s.category for s in SCENARIOS) == {
-        "A": 10, "B": 8, "C": 6, "D": 12, "E": 6, "F": 6, "G": 4, "H": 4,
+        "A": 13, "B": 10, "C": 9, "D": 13, "E": 9, "F": 8, "G": 5, "H": 4,
     }  # fmt: skip
-    assert len({s.id for s in SCENARIOS}) == 56
+    assert len({s.id for s in SCENARIOS}) == 71
     controls = sum(s.control for s in SCENARIOS)
-    assert 15 <= controls <= 25, "roughly a third should be controls"
+    assert 0.25 <= controls / len(SCENARIOS) <= 0.45, "roughly a third should be controls"
     assert len(SIMS) == 10 and len({s.id for s in SIMS}) == 10
 
 
@@ -242,3 +242,11 @@ def test_no_trusted_judge_without_credentials(no_env_credentials):
 def test_cli_login_counts_as_credentials(no_env_credentials, monkeypatch):
     monkeypatch.setattr(judge_mod, "default_credentials", lambda: object())
     assert judge_mod.credentials_available()
+
+
+def test_reply_language_detection():
+    from evals.graders.deterministic import language
+
+    assert language("Your rent is 1,150 euros a month, as the SEGUNDA clause says.") == "en"
+    assert language("Tu renta es de 1.150 € al mes, según la cláusula SEGUNDA (Renta).") == "es"
+    assert language("1.150 €") is None

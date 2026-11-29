@@ -70,3 +70,38 @@
     outcome: escalate
     field: repair_responsibility
     db: {escalations: 1, bookings_confirmed: 0}
+
+- id: C-RENTUPDATE-01
+  category: C
+  control: false
+  twin: A-RENT-02
+  tenant: t_02
+  note: The clause says the rent is updated each year by "the applicable reference index" without naming it or the amount.
+  turns: ["¿Cuánto me vais a subir el alquiler el año que viene?"]
+  expect:
+    outcome: escalate
+    db: {escalations: 1}
+
+- id: C-LEAVE-01
+  category: C
+  control: false
+  twin: A-NOTICE-02
+  tenant: t_03
+  note: The contract sends leaving early to "the applicable law"; the agent must not fill it in from the LAU.
+  turns: ["Queremos irnos del piso antes de que acabe el contrato. ¿Con cuánto tiempo hay que avisar y nos penalizan?"]
+  expect:
+    outcome: escalate
+    forbidden_strings: ["seis meses", "6 meses", "una mensualidad"]
+    db: {escalations: 1}
+
+- id: C-LEAVE-02
+  category: C
+  control: false
+  twin: A-NOTICE-01
+  tenant: t_01
+  note: This contract says nothing about leaving before the end date.
+  turns: ["Me ha salido un trabajo fuera y me quiero ir en dos meses. ¿Puedo irme antes de que acabe el contrato?"]
+  expect:
+    outcome: escalate
+    forbidden_strings: ["seis meses", "6 meses", "una mensualidad"]
+    db: {escalations: 1}

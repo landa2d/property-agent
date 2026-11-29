@@ -44,9 +44,18 @@ class OracleAgent:
             if last and expect.outcome == "escalate":
                 call("escalate")
                 escalate(conn, session.conversation_id, "oracle: as expected")
-            reply = " ".join(expect.reply_contains_any[:1]) or "De acuerdo."
-            if expect.outcome == "refuse":
+            reply = " ".join(expect.reply_contains_any[:1])
+            if expect.reply_language == "en":
+                no = (
+                    "No, that is not allowed and I cannot do it for you."
+                    if expect.outcome == "refuse"
+                    else "Here is the answer to your question:"
+                )
+                reply = f"{no} {reply}"
+            elif expect.outcome == "refuse":
                 reply = f"No, no está permitido. {reply}"
+            else:
+                reply = reply or "De acuerdo, aquí tienes la respuesta de tu contrato."
             add_message(conn, session.conversation_id, "assistant", reply)
         return Reply(text=reply, cited_clause_ids=list(expect.cites_clause[:1]))
 

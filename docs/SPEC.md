@@ -24,7 +24,7 @@ What the repo demonstrates:
 - Operator screen to act as owner (approve/reject) and to see escalations (D9).
 - Trace view: what the agent did and why (D7, D9).
 - Contract extraction PDF → schema, scored field by field against the seeds (D1, D3), built after the agent.
-- Eval suite: extraction, 56 deterministic scenarios, 10 simulated booking flows at pass^3, cost and latency (EVALS.md).
+- Eval suite: extraction, 71 deterministic scenarios, 10 simulated booking flows at pass^3, cost and latency (EVALS.md).
 
 **Out of V1** (listed in README under "What I'd do at scale")
 Voice, email/WhatsApp channels (the agent is channel-agnostic: input is "a message"), real login, payments and rent ledger, owner and handyman portals, integrations with property-management systems, real notification delivery, token streaming, statutory gap-filling (the agent never applies law where the contract is silent).

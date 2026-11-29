@@ -38,9 +38,17 @@ ESCALATING_TOOLS = ("escalate", "open_case", "set_fault_cause")
 # removes the line. (Structured output made the model loop on tool calls instead of answering:
 # D23.)
 CITATIONS = re.compile(r"<citas>(.*?)</citas>", re.DOTALL)
+# Fixed, so it cannot follow the tenant's language (D29): Spanish, then English.
 FALLBACK_REPLY = (
     "Perdona, ahora mismo no puedo darte una respuesta. He pasado tu consulta a una persona "
-    "del equipo de gestión, que te contestará lo antes posible."
+    "del equipo de gestión, que te contestará lo antes posible.\n\n"
+    "Sorry, I cannot answer right now. I have passed your question to a person from the "
+    "management team, who will reply as soon as possible."
+)
+
+LANGUAGE_REMINDER = (
+    "Write your reply to the tenant in the language of their last message, whatever language "
+    "the contract, the tools or earlier turns use."
 )
 
 Tx = Callable[[], AbstractContextManager[psycopg.Connection]]
@@ -89,7 +97,10 @@ class ClaudeAgent:
                 messages = history(conn, session)
                 # After the tenant's message: the state now, in a channel the tenant cannot
                 # write (a mid-conversation system message keeps the cached prefix intact).
-                messages.append({"role": "system", "content": case_status(conn, session)})
+                # The language reminder sits next to the latest message, where it is not lost
+                # after a long contract summary in Spanish and several tool results (D29).
+                status = case_status(conn, session) + "\n" + LANGUAGE_REMINDER
+                messages.append({"role": "system", "content": status})
             reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
         except Exception as e:  # anything unexpected still ends in an escalation (D21)
             reply, failure = None, f"agent error ({type(e).__name__})"

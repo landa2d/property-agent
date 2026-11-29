@@ -42,8 +42,10 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         ).fetchone()
         if row and row[0] == "stated":
             raise ToolError(
-                f"The contract states {field} in clause {row[1]} ({row[2]}). Answer from it "
-                "(a clear no is a complete answer); do not escalate."
+                f"The contract states {field} in clause {row[1]} ({row[2]}). If that answers "
+                "the question, answer from it (a clear no is a complete answer). If the question "
+                "is about something this field does not cover (how the rent is updated, leaving "
+                "before the end date), escalate again without `field`."
             )
     case_id = args.get("case_id")
     if case_id is not None:
@@ -96,7 +98,9 @@ TOOLS = [
             "field": {
                 "type": "string",
                 "enum": list(FIELDS),
-                "description": "For contract_silent_or_ambiguous: the field asked about, if any.",
+                "description": "For contract_silent_or_ambiguous: the listed field the "
+                "question is about. Leave it out when no listed field covers the question (for "
+                "example the yearly rent update or leaving before the end date).",
             },
             "reason": {"type": "string", "description": "Why, in one or two sentences."},
             "case_id": {"type": "integer", "description": "The repair case, if it is about one."},

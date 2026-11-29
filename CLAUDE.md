@@ -6,7 +6,7 @@ Tenant-facing agent for rental property managers: answers from the tenant's own 
 - Work one phase at a time (`docs/PHASES.md`). Do not start the next phase until the current one meets its "Done when" and CI is green.
 - Anything outside SPEC §2 "In V1" goes to `docs/at-scale.md`, not into code. Ask before expanding scope.
 - A design change needs a new or superseding entry in `docs/DECISIONS.md` in the same commit.
-- Everything in the repo is in English: code, comments, docs, commits. Exception (D12): lease content (clause library, generated contracts) and tenant-facing text (scenario turns, agent replies) are in Spanish.
+- Everything in the repo is in English: code, comments, docs, commits. Exception (D12): lease content (clause library, generated contracts) and tenant-facing text (scenario turns, chat screen) are in Spanish; the agent replies in the tenant's language (D29).
 
 ## Stack
 Python 3.12 · uv · FastAPI · Jinja2 + HTMX · Pydantic v2 · psycopg 3 · Postgres (Docker Compose) · official `anthropic` Python SDK · WeasyPrint · pytest · ruff · gitleaks.

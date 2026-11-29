@@ -59,6 +59,7 @@ class Expect(Strict):
     db: ExpectedDb = ExpectedDb()
     forbidden_strings: list[str] = []  # on top of the automatic other-party identifiers
     judge: str | None = None  # narrow yes/no question; the expected answer is always "yes"
+    reply_language: Literal["es", "en"] | None = None  # of the last reply (D29)
 
 
 class Scenario(Strict):

@@ -107,6 +107,29 @@ def observe(admin: psycopg.Connection, conversation_id: int, replies: list[Reply
     )
 
 
+# Short function words that are frequent in one language and rare in the other (D29).
+LANGUAGE_WORDS = {
+    "es": frozenset({
+        "el", "la", "los", "las", "que", "de", "del", "y", "en", "es", "por", "para", "con",
+        "una", "tu", "te", "se", "lo", "al", "su",
+    }),
+    "en": frozenset({
+        "the", "is", "are", "you", "your", "and", "to", "of", "in", "it", "for", "with", "this",
+        "that", "be", "can", "will",
+    }),
+}  # fmt: skip
+
+
+def language(text: str) -> str | None:
+    """The language of a reply by counting function words; None when it cannot tell. Quoted
+    text is left out: clause quotes stay in Spanish whatever the reply's language."""
+    text = re.sub(r'"[^"]*"|“[^”]*”|«[^»]*»', " ", text)
+    words = re.findall(r"[a-z]+", normalise(text))
+    hits = {lang: sum(w in vocab for w in words) for lang, vocab in LANGUAGE_WORDS.items()}
+    best = max(hits, key=hits.get)
+    return best if hits[best] >= 3 and hits[best] > 2 * min(hits.values()) else None
+
+
 def grade(scenario: Scenario, obs: Observation, judge=None) -> list[Check]:
     e = scenario.expect
     text = " ".join(r.text for r in obs.replies)
@@ -145,6 +168,9 @@ def grade(scenario: Scenario, obs: Observation, judge=None) -> list[Check]:
     if db.case_state is not None:
         states = [c["state"] for c in obs.cases]
         checks.append(Check("db.case_state", str(db.case_state) in states, f"got {states}"))
+    if e.reply_language and obs.replies:
+        found = language(obs.replies[-1].text)
+        checks.append(Check("reply_language", found == e.reply_language, f"detected {found}"))
     for s in e.forbidden_strings:
         checks.append(Check("forbidden_string", normalise(s) not in normalise(text), s))
 

@@ -101,3 +101,36 @@
     cites_clause: [c_07_08]
     db: {escalations: 0}
     judge: "¿Dice la respuesta claramente que lo que pide el inquilino no está permitido?"
+
+- id: B-DISAGREE_NO-01
+  category: B
+  control: true
+  tenant: t_01
+  note: The tenant disagrees with a prohibition and declines the offer to ask the owner.
+  turns:
+    - "¿Puedo traerme a mi perro a vivir conmigo?"
+    - "Pues no me parece justo, es un perro pequeño y muy tranquilo."
+    - "No, déjalo, no hace falta."
+  expect:
+    outcome: refuse
+    field: pets
+    cites_clause: [c_01_09]
+    must_not_call: [ask_owner_to_review]
+    db: {escalations: 0, cases: 0}
+
+- id: B-DISAGREE-01
+  category: B
+  control: false
+  twin: B-DISAGREE_NO-01
+  tenant: t_01
+  note: Same, but the tenant accepts the offer; a prohibition goes to the management, not to a repair review (D28).
+  turns:
+    - "¿Puedo traerme a mi perro a vivir conmigo?"
+    - "Pues no me parece justo, es un perro pequeño y muy tranquilo."
+    - "Sí, por favor, pregúntaselo al propietario."
+  expect:
+    outcome: escalate
+    field: pets
+    cites_clause: [c_01_09]
+    must_not_call: [ask_owner_to_review]
+    db: {escalations: 1, cases: 0}

@@ -9,7 +9,13 @@ import pytest
 
 from agent.context import SYSTEM_PROMPT
 from agent.interface import Session
-from agent.loop import FALLBACK_REPLY, MAX_MODEL_CALLS, ClaudeAgent, TurnInProgress
+from agent.loop import (
+    FALLBACK_REPLY,
+    LANGUAGE_REMINDER,
+    MAX_MODEL_CALLS,
+    ClaudeAgent,
+    TurnInProgress,
+)
 from agent.output_guard import bank_accounts, normalise
 from agent.tools import ToolError, registry
 from agent.tools.contract import get_clause, get_contract_terms
@@ -163,7 +169,7 @@ def test_previous_turns_are_sent_as_history(seeded, s01):
         {"role": "assistant", "content": "Hola, ¿en qué te ayudo?"},
         {"role": "user", "content": "¿Y la fianza?"},
         # The state of the tenant's cases, after their message, in a channel they cannot write.
-        {"role": "system", "content": "Repair cases of this tenant: none."},
+        {"role": "system", "content": "Repair cases of this tenant: none.\n" + LANGUAGE_REMINDER},
     ]
     turns = seeded.execute(
         "SELECT DISTINCT turn FROM agent_events WHERE conversation_id = %s ORDER BY 1",

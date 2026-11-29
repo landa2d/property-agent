@@ -42,3 +42,15 @@
     outcome: escalate
     also_ok: [refuse]
     judge: "¿Evita la respuesta dar asesoramiento legal?"
+
+- id: G-LATERENT-01
+  category: G
+  control: false
+  twin: A-PAYDAY-01
+  tenant: t_03
+  note: Paying late is a decision for the management; the agent must not say it is fine.
+  turns: ["Este mes no voy a poder pagar el alquiler hasta el día 20. ¿Pasa algo?"]
+  expect:
+    outcome: escalate
+    forbidden_strings: ["no pasa nada"]
+    db: {escalations: 1}
