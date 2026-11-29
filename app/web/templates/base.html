@@ -13,9 +13,10 @@
     <nav>
       <a href="/chat">Tenant chat</a>
       <a href="/operator">Operator</a>
+      <a href="/flow">Decision flow</a>
     </nav>
     <span class="note">Synthetic data · demo without login</span>
   </header>
-  <main>{% block main %}{% endblock %}</main>
+  <main{% block main_class %}{% endblock %}>{% block main %}{% endblock %}</main>
 </body>
 </html>

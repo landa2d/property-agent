@@ -1,0 +1,37 @@
+{# The decision flow (D31). `flow` comes from evals.flow.diagram(); lit parts are the path. #}
+<div class="flow-wrap">
+<svg class="flow{% if flow.has_path %} has-path{% endif %}" viewBox="0 0 {{ flow.width }} {{ flow.height }}" width="{{ flow.width }}" role="img" aria-label="Decision flow of the tenant agent">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+    <marker id="arrow-lit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead lit"/></marker>
+  </defs>
+  {% for l in flow.lanes %}
+  <rect class="lane" x="{{ l.x }}" y="{{ flow.lanes_top }}" width="{{ l.w }}" height="{{ flow.lanes_bottom - flow.lanes_top }}" rx="10"/>
+  <text class="lane-label" x="{{ l.x + 10 }}" y="{{ flow.lanes_top + 16 }}">{{ l.label }}</text>
+  {% endfor %}
+  <text class="lane-label" x="{{ flow.guard_x }}" y="{{ flow.guard_top + 14 }}">Every reply, on every path</text>
+  {% for e in flow.edges %}
+  <path class="edge{% if e.lit %} lit{% endif %}" d="{{ e.d }}" marker-end="url(#arrow{% if e.lit %}-lit{% endif %})"/>
+  {% if e.e.label %}<text class="edge-label{% if e.lit %} lit{% endif %}" x="{{ e.lx }}" y="{{ e.ly }}" text-anchor="middle">{{ e.e.label }}</text>{% endif %}
+  {% endfor %}
+  {% for item in flow.nodes %}{% set n = item.n %}
+  <g class="node {{ n.kind }}{% if item.lit %} lit{% endif %}{% if item.errors %} refused{% endif %}">
+    <title>{{ n.text }}{% if n.tools %} · tools: {{ n.tools | join(", ") }}{% endif %}{% if item.errors %} · refused {{ item.errors }}×{% endif %}</title>
+    {% if n.kind == "decision" %}
+    <polygon points="{{ n.x + 12 }},{{ n.y }} {{ n.x + flow.W - 12 }},{{ n.y }} {{ n.x + flow.W }},{{ n.cy }} {{ n.x + flow.W - 12 }},{{ n.y + flow.H }} {{ n.x + 12 }},{{ n.y + flow.H }} {{ n.x }},{{ n.cy }}"/>
+    {% else %}
+    <rect x="{{ n.x }}" y="{{ n.y }}" width="{{ flow.W }}" height="{{ flow.H }}" rx="{{ 30 if n.kind in ('start', 'end') else 7 }}"/>
+    {% endif %}
+    {% set lines = n.lines %}
+    <text x="{{ n.cx }}" y="{{ n.cy - (lines | length - 1) * 7 + 4 }}" text-anchor="middle">{% for line in lines %}<tspan x="{{ n.cx }}" dy="{{ 0 if loop.first else 14 }}">{{ line }}</tspan>{% endfor %}</text>
+    {% if item.step %}<circle class="badge" cx="{{ n.x + flow.W - 4 }}" cy="{{ n.y + 4 }}" r="10"/><text class="badge-text" x="{{ n.x + flow.W - 4 }}" y="{{ n.y + 8 }}" text-anchor="middle">{{ item.step }}</text>{% endif %}
+    {% if item.errors %}<text class="refused-text" x="{{ n.x + 6 }}" y="{{ n.y + flow.H + 11 }}">refused {{ item.errors }}×</text>{% endif %}
+  </g>
+  {% endfor %}
+</svg>
+</div>
+<p class="legend small">
+  <span class="key step"></span>step <span class="key decision"></span>decision <span class="key escalate"></span>to a person
+  <span class="key owner"></span>owner <span class="key end"></span>outcome
+  {% if flow.has_path %}· numbers: order reached · lit: proven by the records (tool calls, escalations, citations, owner decisions); a step that leaves no record, such as an offer the tenant declined, stays dim · red: a tool refused the call there{% endif %}
+</p>

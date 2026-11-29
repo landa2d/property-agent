@@ -4,7 +4,9 @@ through the read-only web role (D26)."""
 from __future__ import annotations
 
 import datetime as dt
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import psycopg
 
@@ -208,3 +210,22 @@ def trace(web: psycopg.Connection, conversation_id: int) -> tuple[list[Turn], di
         "cost_usd": sum(c["cost_usd"] or 0 for c in calls),
     }
     return turns, totals
+
+
+# ---------------------------------------------------------------- eval results (D31)
+
+RESULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "results"
+
+
+def latest_eval_run(results_dir: Path = RESULTS_DIR) -> tuple[dict | None, dict[str, dict]]:
+    """The newest saved agent run whose scenarios recorded their path, and its scenarios by id.
+
+    Files are named <date>_<agent>-<model>_<sha>.json; the newest by date, then by file time.
+    """
+    files = [f for f in results_dir.glob("*_*-*_*.json") if not f.name.startswith("judge_")]
+    for f in sorted(files, key=lambda f: (f.name[:10], f.stat().st_mtime), reverse=True):
+        data = json.loads(f.read_text(encoding="utf-8"))
+        scenarios = data.get("scenarios", [])
+        if scenarios and all("path" in s for s in scenarios):
+            return {**data["run"], "file": f.name}, {s["id"]: s for s in scenarios}
+    return None, {}

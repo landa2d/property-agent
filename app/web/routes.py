@@ -1,4 +1,4 @@
-"""The three screens (SPEC §9, D9): tenant chat, trace, operator inbox.
+"""The screens (SPEC §9, D9, D31): tenant chat, trace, operator inbox, decision flow.
 
 Server-rendered with Jinja; HTMX swaps fragments. The chat screen is tenant-facing and in
 Spanish (D12); the trace and operator screens are for the management team and in English.
@@ -19,7 +19,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlencode
 from uuid import UUID
 
 import psycopg
@@ -34,8 +34,11 @@ from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.web import labels, queries
+from db.records import records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
+from evals import flow
+from evals.schema import load_scenarios
 
 router = APIRouter(include_in_schema=False)
 STATIC = Path(__file__).parent / "static"
@@ -97,11 +100,14 @@ def picker(request: Request) -> HTMLResponse:
 @router.post("/chat")
 def start(fields: Form) -> Response:
     created = open_conversation(fields.get("tenant_id", ""), fields.get("contract_id") or None)
-    return Response(status_code=204, headers={"HX-Redirect": f"/chat/{created['id']}"})
+    target = f"/chat/{created['id']}"
+    if draft := fields.get("draft", "").strip()[:4000]:  # a scenario's first turn (D31)
+        target += "?" + urlencode({"draft": draft})
+    return Response(status_code=204, headers={"HX-Redirect": target})
 
 
 @router.get("/chat/{public_id}")
-def chat(request: Request, public_id: UUID) -> HTMLResponse:
+def chat(request: Request, public_id: UUID, draft: str = "") -> HTMLResponse:
     session = session_for(public_id)
     with tenant_reads(session) as conn:
         context = _chat_context(conn, session)
@@ -111,7 +117,7 @@ def chat(request: Request, public_id: UUID) -> HTMLResponse:
         after = history[-1]["id"] - 1 if waiting else 0
     return _page(
         request, "chat.html", public_id=public_id, history=history, waiting=waiting,
-        after=after, poll_ms=POLL_MS, **context,
+        after=after, poll_ms=POLL_MS, draft=draft[:4000], **context,
     )  # fmt: skip
 
 
@@ -183,9 +189,33 @@ def trace(request: Request, public_id: UUID) -> HTMLResponse:
     with connect_web() as web:
         conversation = queries.conversation(web, session.conversation_id)
         turns, totals = queries.trace(web, session.conversation_id)
+        path = flow.conversation_path(web, session.conversation_id)
+        rows = records(web, session.conversation_id)
     return _page(
         request, "trace.html", public_id=public_id, conversation=conversation, turns=turns,
-        totals=totals,
+        totals=totals, flow=flow.diagram(path), records=rows,
+    )  # fmt: skip
+
+
+# ---------------------------------------------------------------- decision flow (English)
+
+SCENARIOS = {s.id: s for s in load_scenarios()}
+
+
+@router.get("/flow")
+def flow_page(request: Request, scenario: str = "") -> HTMLResponse:
+    """The decision flow, and each eval scenario's path through it from the latest run that
+    recorded paths (D31)."""
+    run, results = queries.latest_eval_run()
+    chosen = SCENARIOS.get(scenario)
+    result = results.get(scenario) if chosen else None
+    path = flow.Path.from_dict(result.get("path")) if result else None
+    groups: dict[str, list] = {}
+    for s in SCENARIOS.values():
+        groups.setdefault(s.category, []).append(s)
+    return _page(
+        request, "flow.html", flow=flow.diagram(path), groups=groups, chosen=chosen,
+        result=result, run=run, results=results,
     )  # fmt: skip
 
 

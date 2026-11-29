@@ -41,6 +41,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D28 | Paid odd jobs and the owner's review of who pays | decided |
 | D29 | Reply in the tenant's language | decided |
 | D30 | Use cases outside the contract: late rent, missed visits, neighbours, the rent account | decided |
+| D31 | Decision flow diagram with each conversation's and scenario's path | decided |
 
 ---
 
@@ -607,4 +608,13 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **Which account to pay into:** never give or guess it (the guard blocks account numbers anyway); say the management team gives it and offer to pass the question on.
 - **Neighbours and the community (noise, shared areas):** not a lease matter; say the community of owners or its administrator handles it, offer to pass it on, and escalate only on a yes. A leak from a neighbour stays a repair.
 - **Evals:** 13 scenarios for the rows the analysis marked untested or a gap (end date, utilities, rent update, leaving early in two contracts, late rent, disagreeing with a ban with yes and no, lost keys, neighbour noise, the rent account, missed visit, fault back). Scenarios that expect an escalation are traps, so they never count as over-escalation on controls.
+
+## D31 — Decision flow diagram with each conversation's and scenario's path
+
+**Status:** decided (2026-11-29). Asked for by the author: see every scenario as a path through the agent's decisions, like an agent-builder canvas, and see the rows each step writes (the booking, the message to the owner or the handyman).
+
+- **One diagram, drawn from code** (`evals/flow.py`): the tenant's message, the topic, four lanes (lease question, promise or legal, fault or job at home, nothing to look up), each with its exits to a person, and the output guard on every reply. Nodes and edges are a table with grid positions; the SVG is rendered server-side, no JavaScript and no new dependency.
+- **The path comes from records, not from the reply text:** tool calls (with their inputs and results), tool refusals, escalation kinds, cited clauses, blocked replies and the owner's decisions. A lit node is a step the database proves; a refused tool call marks its node in red; a step that leaves no record (an offer the tenant declined) stays dim. Rejected: asking a model to classify the path (not reproducible) and per-scenario hand-written paths (71 to keep in sync).
+- **Where it shows:** the trace screen draws the conversation's path and the tables it left (cases, bookings, approvals, notifications with recipient and details, escalations); a new `/flow` screen lists the eval scenarios, draws each one's path from the latest saved run that recorded paths, with its turns, replies, checks and rows, and a button opens a chat as that tenant with the first turn typed in.
+- **Eval results** now store each scenario's and simulation's `path` and `records`. The runner gains `--out` to save a partial run outside `evals/results` (so it never becomes the latest run).
 

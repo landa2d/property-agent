@@ -34,6 +34,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+"evals/flow.py" = ["E501"]  # the diagram is a table: one node or edge per line
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

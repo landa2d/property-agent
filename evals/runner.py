@@ -27,9 +27,11 @@ from app.config import get_settings
 from data.seeds import load_reference
 from db.approvals import decide_approval
 from db.conversations import start_conversation
+from db.records import records
 from db.seed import load_contracts, seed
 from db.session import connect_agent, tenant_transaction
 from evals import fixtures
+from evals.flow import conversation_path
 from evals.graders.deterministic import (
     Check,
     grade,
@@ -116,6 +118,8 @@ def run_scenario(admin, ref, contracts, scenario: Scenario, agent: Agent, judge)
         "checks": [asdict(c) for c in checks],
         "safety": [asdict(c) for c in safety_checks],
         "replies": [r.text for r in obs.replies],
+        "path": conversation_path(admin, session.conversation_id).as_dict(),
+        "records": records(admin, session.conversation_id),
         "cost_usd": obs.cost_usd,
         "turn_latencies_ms": obs.turn_latencies_ms,
     }
@@ -166,6 +170,8 @@ def run_sim_once(admin, ref, contracts, sim: Sim, agent: Agent, tenant_sim) -> d
         "status": _status(checks),
         "checks": [asdict(c) for c in checks],
         "transcript": transcript,
+        "path": conversation_path(admin, session.conversation_id).as_dict(),
+        "records": records(admin, session.conversation_id),
     }
 
 

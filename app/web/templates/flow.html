@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Decision flow{% if chosen %} · {{ chosen.id }}{% endif %}{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block main %}
+<h1>Decision flow</h1>
+<p class="muted">
+  How the agent handles a tenant message, branch by branch; wherever it cannot decide, a person takes over.
+  Pick a scenario to see the path it took in the latest eval run, the checks, and the rows it left in the database.
+  {% if run %}Run: <code>{{ run.file }}</code> ({{ run.agent }}, {{ run.model }}).
+  {% else %}No saved run has paths yet: run <code>make eval</code> (or <code>make eval-stub</code>, free).{% endif %}
+</p>
+<div class="flows-layout">
+  <nav class="scenario-list" aria-label="Scenarios">
+    <a href="/flow"{% if not chosen %} class="current"{% endif %}>The whole flow</a>
+    {% for category, items in groups.items() %}
+    <h3>{{ category }}</h3>
+    {% for s in items %}{% set r = results.get(s.id) %}
+    <a href="/flow?scenario={{ s.id }}"{% if chosen and chosen.id == s.id %} class="current"{% endif %}>
+      <span class="dot {{ r.status if r else '' }}" title="{{ r.status if r else 'not in this run' }}"></span>{{ s.id }}
+    </a>
+    {% endfor %}{% endfor %}
+  </nav>
+  <section>
+    {% if chosen %}
+    <h2>
+      {{ chosen.id }}
+      <span class="tag{% if not chosen.control %} trap{% endif %}">{{ "control" if chosen.control else "trap, twin " ~ chosen.twin }}</span>
+      <span class="tag">tenant {{ chosen.tenant }}</span>
+      <span class="tag">expects {{ chosen.expect.outcome }}{% for o in chosen.expect.also_ok %} or {{ o }}{% endfor %}</span>
+      {% if result %}<span class="tag">{{ result.status }}, observed {{ result.observed_outcome }}</span>{% endif %}
+    </h2>
+    {% if chosen.note %}<p class="muted">{{ chosen.note }}</p>{% endif %}
+    {% if not result %}<p class="muted">This scenario is not in the run above, so no path is shown.</p>{% endif %}
+    {% endif %}
+    {% include "_flow.html" %}
+    {% if chosen %}
+    <h2>Conversation</h2>
+    <ul class="turns">
+      {% for t in chosen.turns %}
+      <li class="msg user"><div class="who">Tenant, turn {{ loop.index }}</div><div class="text">{{ t }}</div></li>
+      {% if result and result.replies[loop.index0] is defined %}
+      <li class="msg assistant"><div class="who">Agent</div><div class="text">{{ result.replies[loop.index0] }}</div></li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+    <p>
+      <button hx-post="/chat" hx-vals='{"tenant_id": "{{ chosen.tenant }}", "draft": {{ chosen.turns[0] | tojson }}}'>Try it in the chat as {{ chosen.tenant }} →</button>
+      <span class="muted small">Opens a new chat with the first message typed in{% if chosen.turns | length > 1 %}; send the other turns yourself{% endif %}.{% if chosen.setup %} The eval first applies {{ chosen.setup | join(", ") }}; the chat starts without it.{% endif %} The trace of that chat shows the same diagram.</span>
+    </p>
+    {% if result %}
+    <h2>Checks</h2>
+    <table class="scenario-checks">
+      {% for c in result.checks + result.safety %}
+      <tr><td>{{ "pass" if c.passed else ("fail" if c.passed is sameas false else "not run") }}</td><td><code>{{ c.name }}</code></td><td>{{ c.detail }}</td></tr>
+      {% endfor %}
+    </table>
+    <h2>What it left in the database</h2>
+    {% with records = result.records %}{% include "_records.html" %}{% endwith %}
+    {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

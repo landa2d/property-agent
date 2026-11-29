@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Trace · {{ conversation.tenant }}{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
 {% block main %}
 <h1>What the agent did and why</h1>
 <p class="muted">
@@ -17,6 +18,11 @@
   <div><span>{{ "{:,}".format(totals.output_tokens) }}</span>output tokens</div>
   <div><span>${{ "%.4f" | format(totals.cost_usd) }}</span>cost</div>
 </div>
+<h2>Path through the decision flow</h2>
+{% include "_flow.html" %}
+<h2>What the conversation left in the database</h2>
+{% include "_records.html" %}
+<h2>Step by step</h2>
 {% if not turns %}<p class="muted">Nothing yet.</p>{% endif %}
 {% for turn in turns %}
 <section class="turn">
