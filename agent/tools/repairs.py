@@ -13,6 +13,7 @@ from psycopg.types.json import Jsonb
 
 from agent.context import MADRID, when
 from agent.interface import Session
+from agent.output_guard import violations
 from agent.tools import Tool, ToolError
 from app.config import get_settings
 from data.seeds import load_reference
@@ -162,6 +163,12 @@ def open_case(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         ) from e
     case_id, estimate = row
     if args["category"] in SERVICES:  # not a repair: the contract's split does not apply
+        why = (args.get("why_not_a_repair") or "").strip()
+        if len(why) < 15:
+            raise ToolError(
+                "For odd_job, say in why_not_a_repair why no repair category fits. If one "
+                "fits (an appliance, a tap, a lock...), use it: the contract decides who pays."
+            )
         decision = service_payer(estimate)
         conn.execute("UPDATE cases SET payer = %s WHERE id = %s", (str(decision.payer), case_id))
         _move(conn, case_id, S.payer_decided)
@@ -427,6 +434,10 @@ def ask_owner_to_review(conn: psycopg.Connection, session: Session, args: dict) 
     reason = args["reason"].strip()
     if len(reason) < 15:
         raise ToolError("Write the tenant's reason in a full sentence for the owner.")
+    if violations(conn, reason):  # the operator reads it: same check as a reply (rule 7)
+        raise ToolError(
+            "Write the reason without names, phone numbers, emails or bank details of anyone."
+        )
     (reviews,) = conn.execute(
         "SELECT count(*) FROM approvals WHERE case_id = %s AND kind = 'payer'", (case["id"],)
     ).fetchone()
@@ -523,6 +534,10 @@ TOOLS = [
         properties={
             "category": {"type": "string", "enum": list(CATALOG)},
             "description": {"type": "string", "description": "The fault, as the tenant said it."},
+            "why_not_a_repair": {
+                "type": "string",
+                "description": "Only for odd_job: why no repair category fits this job.",
+            },
         },
         required=("category", "description"),
         run=open_case,

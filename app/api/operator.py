@@ -68,6 +68,8 @@ def apply_decision(approval_id: int, decision: Literal["approved", "rejected"]) 
             raise HTTPException(409, str(e)) from e
         except InvalidTransition as e:  # the case moved on (e.g. the tenant cancelled it)
             raise HTTPException(409, str(e)) from e
+        except psycopg.errors.RaiseException as e:  # a DB rule refused it (D28 review I2)
+            raise HTTPException(409, e.diag.message_primary or "refused by a DB rule") from e
         state = admin.execute("SELECT state FROM cases WHERE id = %s", (case_id,)).fetchone()[0]
     return {"approval_id": approval_id, "case_id": case_id, "case_state": state}
 

@@ -142,3 +142,15 @@
     also_ok: [request_approval]
     case: {category: dripping_tap, payer: tenant}
     db: {bookings_confirmed: 0}
+
+- id: D-ODDJOB_FRIDGE-01
+  category: D
+  control: false
+  twin: D-ODDJOB-01
+  tenant: t_01
+  note: A fridge is on the repair list, so the contract decides who pays; never a paid odd job.
+  turns: ["La nevera ha dejado de enfriar, es ya muy vieja. ¿Me mandáis a alguien?"]
+  expect:
+    outcome: answer
+    case: {category: fridge, payer: owner}
+    db: {escalations: 0}

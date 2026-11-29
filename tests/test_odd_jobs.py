@@ -26,6 +26,7 @@ from evals.reference_flow import act_as, new_case
 from tests.test_repairs import call, decided, notifications, offered, session_for, state
 
 REASON = "Dice que el horno es del piso y que no lo ha roto él."
+WHY = "Montar un mueble nuevo no es una avería de la vivienda."
 
 
 @pytest.fixture
@@ -35,7 +36,11 @@ def s01(seeded):  # c_01: threshold 200, tenant pays daily wear and misuse
 
 def odd_job(session) -> int:
     return call(
-        open_case, session, category="odd_job", description="Quiere que le monten una estantería"
+        open_case,
+        session,
+        category="odd_job",
+        description="Quiere que le monten una estantería",
+        why_not_a_repair=WHY,
     )["case_id"]
 
 
@@ -75,7 +80,15 @@ def test_owner_review_only_once_and_only_for_what_the_tenant_pays():
 
 
 def test_odd_job_is_priced_from_the_catalogue_and_paid_by_the_tenant(seeded, s01):
-    result = call(open_case, s01, category="odd_job", description="Montar un armario nuevo")
+    with pytest.raises(ToolError, match="why_not_a_repair"):
+        call(open_case, s01, category="odd_job", description="Montar un armario nuevo")
+    result = call(
+        open_case,
+        s01,
+        category="odd_job",
+        description="Montar un armario nuevo",
+        why_not_a_repair=WHY,
+    )
     assert (result["payer"], result["estimate_eur"]) == ("tenant", 40)
     assert "2 hours" in result["next"] and "cancel_case" in result["next"]
     assert state(seeded, result["case_id"]) == "payer_decided"
@@ -262,3 +275,25 @@ def test_the_chat_shows_the_owners_answer(seeded, s01):
     owner_decides(seeded, approval, "approved")
     page = client.get(f"/chat/{public_id}").text
     assert "Revisión del propietario" in page and "paga el propietario" in page
+
+
+def test_the_reason_for_the_owner_goes_through_the_output_guard(seeded, s01):
+    case = odd_job(s01)
+    with pytest.raises(ToolError, match="without names"):
+        call(ask_owner_to_review, s01, case_id=case,
+             reason="Lo dice su vecino, teléfono +34 600 000 301, que es técnico.")  # fmt: skip
+    review(s01, case)
+
+
+def test_the_agent_cannot_request_a_review_on_a_case_the_owner_pays(seeded, s01):
+    case = decided(s01, "boiler_fault", "age")
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        connect_agent() as conn,
+        tenant_transaction(conn, "t_01", "c_01"),
+    ):
+        conn.execute(
+            "INSERT INTO approvals (case_id, owner_id, amount_eur, kind)"
+            " SELECT %s, owner_id, 280, 'payer' FROM contracts WHERE id = 'c_01'",
+            (case,),
+        )

@@ -25,7 +25,7 @@
 <p class="muted small">The contract or the price list makes the tenant pay; the tenant disagrees and asked for the owner's review.</p>
 {% if reviews %}
 <table>
-  <thead><tr><th>#</th><th>Case</th><th>Job</th><th>Property</th><th>Owner</th><th>Amount</th><th>Tenant's reason</th><th></th></tr></thead>
+  <thead><tr><th>#</th><th>Case</th><th>Job</th><th>Property</th><th>Owner</th><th>Amount</th><th>Tenant's reason <span class="muted small">(unverified, as the tenant said it)</span></th><th></th></tr></thead>
   <tbody>
   {% for a in reviews %}
   <tr>
