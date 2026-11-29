@@ -252,6 +252,43 @@ def test_guard_reader_reads_only_party_tables(conn):
     ).fetchone()[0]
 
 
+WEB_TABLES = {
+    "tenants", "owners", "properties", "contracts", "contract_tenants", "clauses",
+    "conversations", "messages", "agent_events", "cases", "case_transitions", "bookings",
+    "slots", "approvals", "escalations", "notifications",
+}  # fmt: skip
+
+
+def test_web_reader_only_reads_the_tables_the_screens_show(conn):
+    grants = conn.execute(
+        "SELECT table_name, privilege_type FROM information_schema.role_table_grants"
+        " WHERE grantee = 'web_reader'"
+    ).fetchall()
+    assert {t for t, _ in grants} == WEB_TABLES
+    assert {p for _, p in grants} == {"SELECT"}
+    assert not conn.execute(
+        "SELECT count(*) FROM information_schema.column_privileges WHERE grantee = 'web_reader'"
+        " AND table_name NOT IN (SELECT unnest(%s::text[]))",
+        (sorted(WEB_TABLES),),
+    ).fetchone()[0]  # no column grant on another table (handymen, contract_terms, ...)
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "UPDATE approvals SET status = 'approved', decided_at = now()",
+        "INSERT INTO escalations (conversation_id, reason) VALUES (1, 'x')",
+        "SELECT phone FROM handymen",
+        "CREATE TABLE web_owned (x int)",
+    ],
+)
+def test_web_reader_cannot_write_or_read_beyond_its_grants(migrated, statement):
+    with psycopg.connect(get_settings().web_database_url, autocommit=True) as web:
+        assert web.info.user == "web_reader"
+        with pytest.raises(psycopg.Error):
+            web.execute(statement)
+
+
 def test_temp_privilege_revoked_from_agent(conn):
     assert not conn.execute(
         "SELECT has_database_privilege('agent_app', current_database(), 'TEMPORARY')"

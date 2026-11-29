@@ -107,7 +107,12 @@ def test_answer_uses_a_tool_and_cites_only_own_clauses(seeded, s01):
     assert reply.cited_clause_ids == ["c_01_02"]  # another contract's clause is dropped
     tool_result = model.requests[1]["messages"][-1]["content"][0]
     assert tool_result["type"] == "tool_result" and "1150" in tool_result["content"]
-    assert [k for k, _ in events(seeded, s01)] == ["model_call", "tool_call", "model_call"]
+    assert [k for k, _ in events(seeded, s01)] == [
+        "model_call", "tool_call", "model_call", "reply"
+    ]  # fmt: skip
+    assert events(seeded, s01)[-1][1] == {
+        "cited_clause_ids": reply.cited_clause_ids, "fallback": False
+    }  # fmt: skip
     assert stored(seeded, s01) == [
         ("user", "¿Cuánto pago de alquiler?"),
         ("assistant", reply.text),
@@ -124,7 +129,7 @@ def test_tool_error_goes_back_to_the_model_and_is_logged(seeded, s01):
     result = model.requests[1]["messages"][-1]["content"][0]
     assert result["is_error"] is True and "no clause" in result["content"]
     kinds = [k for k, _ in events(seeded, s01)]
-    assert kinds == ["model_call", "tool_error", "model_call"]
+    assert kinds == ["model_call", "tool_error", "model_call", "reply"]
 
 
 def test_escalate_tool_creates_an_escalation(seeded, s01):

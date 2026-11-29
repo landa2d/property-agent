@@ -24,5 +24,6 @@ class StubAgent:
             log = EventLog(session.conversation_id, turn)
             escalation = escalate(conn, session.conversation_id, "stub agent escalates everything")
             log.log(conn, "tool_call", {"tool": "escalate", "result": {"escalation": escalation}})
+            log.log(conn, "reply", {"cited_clause_ids": [], "fallback": False})
             add_message(conn, session.conversation_id, "assistant", STUB_REPLY)
         return Reply(text=STUB_REPLY)

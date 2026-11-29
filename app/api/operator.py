@@ -1,7 +1,8 @@
 """Operator endpoints (SPEC §9): act as the owner on approval requests, see escalations.
 
 Not agent tools: owner decisions never come from the model (D5, D6). No login in V1; the app is
-bound to localhost (D21). A dedicated read role replaces the admin connection in Phase 6 (D21 L5).
+bound to localhost (D21). Lists read through the read-only web role; only the owner decision
+writes, on the admin role (D26).
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from pydantic import BaseModel
 from agent.context import when
 from app.config import get_settings
 from db.approvals import decide_approval
+from db.web import connect_web
 from domain.cases import InvalidTransition
 
 router = APIRouter(prefix="/api/operator")
@@ -30,8 +32,8 @@ class Decision(BaseModel):
 
 @router.get("/approvals")
 def approvals() -> list[dict]:
-    with _admin() as admin:
-        rows = admin.execute(
+    with connect_web() as web:
+        rows = web.execute(
             "SELECT a.id, a.case_id, k.category, a.amount_eur, p.approval_threshold_eur,"
             " p.address, o.name, s.starts_at, a.created_at"
             " FROM approvals a JOIN cases k ON k.id = a.case_id"
@@ -66,8 +68,8 @@ def decide(approval_id: int, body: Decision) -> dict:
 
 @router.get("/escalations")
 def escalations() -> list[dict]:
-    with _admin() as admin:
-        rows = admin.execute(
+    with connect_web() as web:
+        rows = web.execute(
             "SELECT e.id, e.reason, e.case_id, e.created_at, v.public_id, t.name, v.contract_id"
             " FROM escalations e JOIN conversations v ON v.id = e.conversation_id"
             " JOIN tenants t ON t.id = v.tenant_id"

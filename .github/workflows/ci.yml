@@ -31,6 +31,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/property_agent
       AGENT_DATABASE_URL: postgresql://agent_app:agent_app@localhost:5432/property_agent
+      WEB_DATABASE_URL: postgresql://web_reader:web_reader@localhost:5432/property_agent
       REQUIRE_PDF: "1"  # fail, don't skip, if WeasyPrint cannot load
     steps:
       - uses: actions/checkout@v5

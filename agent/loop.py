@@ -2,7 +2,7 @@
 
 One turn: store the tenant message, build the context, call the model, run each requested tool
 in its own short tenant transaction, repeat until the model answers, run the output guard,
-store the reply. Every model call, tool call, tool error and blocked output is logged
+store the reply. Every model call, tool call, tool error, blocked output and reply is logged
 (rule 4). Anything that goes wrong ends in an escalation and a safe reply, never in silence.
 
 The history inside a turn is append-only (assistant content is sent back verbatim, thinking
@@ -113,6 +113,8 @@ class ClaudeAgent:
                     },
                 )
                 reply = Reply(FALLBACK_REPLY)
+            log.log(conn, "reply", {"cited_clause_ids": reply.cited_clause_ids,
+                                    "fallback": failure != ""})  # fmt: skip
             add_message(conn, session.conversation_id, "assistant", reply.text)
         return reply
 

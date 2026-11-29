@@ -36,6 +36,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D23 | Reply as text with a citations line, not structured output | decided |
 | D24 | Repair flow details (Phase 5) | decided |
 | D25 | Hardening after the independent security review of Phase 5 | decided |
+| D26 | UI details: read-only web role, reply event, trace and progress (Phase 6) | decided |
 
 ---
 
@@ -488,7 +489,7 @@ An independent read-only review of the Phase 4 changes found no critical or high
 - **L3. Unexpected exceptions ended a turn with a bare 500 and no escalation.** Fixed: any exception in the turn escalates with the safe reply; the lock release cannot mask the original error.
 - **L4. Cost and abuse of an unauthenticated endpoint.** Fixed: compose binds the app and Postgres to 127.0.0.1; at most one escalation per turn. Rate limiting goes to `docs/at-scale.md`.
 - **Trace.** Whoever holds a conversation's UUID sees its tool inputs and results unguarded. Today RLS limits them to the session's contract; when the Phase 6 trace screen is built, trim or guard tool results in the tenant-facing view.
-- **L5. API handlers read with the admin (superuser) connection.** Queries are parameterised and nothing is exploitable today. Deferred to Phase 6, when the operator endpoints arrive: a dedicated read role for the web layer.
+- **L5. API handlers read with the admin (superuser) connection.** Queries are parameterised and nothing is exploitable today. Deferred to Phase 6, when the operator endpoints arrive: a dedicated read role for the web layer. Done in D26 (`web_reader`).
 
 ## D22 — Typed escalations checked by code; judge by majority of three
 
@@ -535,4 +536,11 @@ An independent read-only review of the repair tools found no critical or high is
 - **L7. Logging scope.** Rule 4 is about the agent: every model call, tool call, tool error and blocked output. Owner decisions and the DB's own consequences (a booking released when its case closes) are recorded in `approvals`, `case_transitions` (with the actor) and `notifications`, not in `agent_events`. Phase 6's trace view shows both.
 - Not changed: `tenant_accepts_cost` is set by the model and recorded in the `tool_call` event, which is the audit trail; an injection could only commit the tenant to their own cost.
 - **Verification of the fixes** (read-only, same reviewer) confirmed M1 and L1-L6 and found three low points, fixed: refusing `set_fault_cause` after an escalation now says no person has that case yet, instead of implying one does; an escalation that keeps a visit says so (`visit_kept`), so the model does not tell the tenant the visit is off; the open-cases lock uses the two-key form, which has its own key space apart from the turn lock's conversation ids (0008). Not changed, stated: a held slot that passes before the owner decides leaves the case waiting; the operator gets a 409 that says to reject it or have the tenant cancel and report again. A transition that puts such a case back to offering slots is left for when it is needed.
+
+## D26 — UI details (Phase 6)
+
+**Status:** decided (2026-11-29)
+
+- **Read-only web role (closes D21 L5).** The screens and the JSON API read through `web_reader`: it can log in and bypasses RLS, because the operator screen spans tenants. It has SELECT on the sixteen tables the screens show and nothing else: no handymen, no contract terms, no write grant, and read-only transactions by default. Its password comes from `WEB_DATABASE_URL`, like `agent_app`'s. Writes stay where they were: conversations through `agent_app`, owner decisions through `db.approvals` on the admin role, the only admin connection left in the web layer.
+- **A `reply` event closes each turn** (rule 4): the cited clause ids and whether the reply was the fallback. The text itself stays in `messages`. The trace needs it to show cited clauses (SPEC §10.6); before, the ids were returned to the caller and never stored.
 

@@ -12,8 +12,9 @@ from zoneinfo import ZoneInfo
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str  # admin role: migrations, seed loader, operator endpoints
+    database_url: str  # admin role: migrations, seed loader, owner decisions
     agent_database_url: str  # agent_app role: RLS applies (D6, D13)
+    web_database_url: str  # web_reader role: read-only, for the screens and the API (D26)
     agent_model: str
     agent_effort: str  # output_config.effort for agent calls (latency vs quality, D8c)
     extraction_model: str
@@ -38,6 +39,10 @@ def get_settings() -> Settings:
         agent_database_url=env(
             "AGENT_DATABASE_URL",
             "postgresql://agent_app:agent_app@localhost:5432/property_agent",  # local dev only
+        ),
+        web_database_url=env(
+            "WEB_DATABASE_URL",
+            "postgresql://web_reader:web_reader@localhost:5432/property_agent",  # local dev only
         ),
         agent_model=env("AGENT_MODEL", "claude-sonnet-5-5"),
         agent_effort=env("AGENT_EFFORT", "medium"),

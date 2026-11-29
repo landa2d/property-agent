@@ -12,15 +12,14 @@ from functools import cache
 from typing import Annotated
 from uuid import UUID
 
-import psycopg
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agent.interface import Agent, Session
 from agent.loop import TurnInProgress
-from app.config import get_settings
 from db.conversations import start_conversation
 from db.session import connect_agent, tenant_transaction
+from db.web import connect_web
 
 router = APIRouter(prefix="/api/conversations")
 
@@ -37,10 +36,6 @@ def get_agent() -> Agent:
     return _claude()
 
 
-def _admin() -> psycopg.Connection:
-    return psycopg.connect(get_settings().database_url, autocommit=True)
-
-
 class NewConversation(BaseModel):
     tenant_id: str
     contract_id: str | None = None  # needed only if the tenant is on several contracts
@@ -52,10 +47,10 @@ class NewMessage(BaseModel):
 
 @router.post("", status_code=201)
 def create(body: NewConversation) -> dict:
-    with _admin() as admin:
+    with connect_web() as web:
         contracts = [
             r[0]
-            for r in admin.execute(
+            for r in web.execute(
                 "SELECT contract_id FROM contract_tenants WHERE tenant_id = %s ORDER BY 1",
                 (body.tenant_id,),
             )
@@ -73,8 +68,8 @@ def create(body: NewConversation) -> dict:
 
 
 def _session(public_id: UUID) -> Session:
-    with _admin() as admin:
-        row = admin.execute(
+    with connect_web() as web:
+        row = web.execute(
             "SELECT id, tenant_id, contract_id FROM conversations WHERE public_id = %s",
             (public_id,),
         ).fetchone()
@@ -96,10 +91,10 @@ def message(public_id: UUID, body: NewMessage, agent: Annotated[Agent, Depends(g
 @router.get("/{public_id}/trace")
 def trace(public_id: UUID) -> dict:
     conversation_id = _session(public_id).conversation_id
-    with _admin() as admin:
+    with connect_web() as web:
         cols = ("turn", "seq", "kind", "payload", "input_tokens", "output_tokens",
                 "cache_read_tokens", "cost_usd", "latency_ms", "created_at")  # fmt: skip
-        rows = admin.execute(
+        rows = web.execute(
             f"SELECT {', '.join(cols)} FROM agent_events WHERE conversation_id = %s"
             " ORDER BY turn, seq",
             (conversation_id,),

@@ -26,7 +26,7 @@ def test_conversation_message_and_trace(client):
     reply = client.post(f"/api/conversations/{body['id']}/messages", json={"text": "Hola"})
     assert reply.status_code == 200 and reply.json()["reply"] == STUB_REPLY
     trace = client.get(f"/api/conversations/{body['id']}/trace").json()
-    assert [e["kind"] for e in trace["events"]] == ["tool_call"]
+    assert [e["kind"] for e in trace["events"]] == ["tool_call", "reply"]
 
 
 def test_unknown_tenant_contract_or_conversation(client):

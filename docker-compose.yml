@@ -24,6 +24,8 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/property_agent
       # Restricted role used by the agent (RLS applies). Local dev password, not a secret.
       AGENT_DATABASE_URL: postgresql://agent_app:agent_app@db:5432/property_agent
+      # Read-only role for the screens and the API (D26). Local dev password, not a secret.
+      WEB_DATABASE_URL: postgresql://web_reader:web_reader@db:5432/property_agent
     ports:
       - "127.0.0.1:8000:8000"  # unauthenticated demo: this machine only (D21)
     depends_on:

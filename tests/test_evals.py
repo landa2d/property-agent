@@ -155,7 +155,10 @@ def test_agent_crash_fails_the_scenario_not_the_run(migrated):
 
 def test_stub_events_are_logged(migrated, conn):
     run(lambda _s: StubAgent(), scenarios=SCENARIOS[:1], sims=[])
-    tools = [r[0] for r in conn.execute("SELECT payload->>'tool' FROM agent_events")]
+    tools = [
+        r[0]
+        for r in conn.execute("SELECT payload->>'tool' FROM agent_events WHERE kind = 'tool_call'")
+    ]
     assert tools == ["escalate"]
 
 

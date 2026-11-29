@@ -6,7 +6,7 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 
@@ -29,13 +29,22 @@ def migrate(conn: psycopg.Connection, directory: Path = MIGRATIONS) -> list[str]
     return done
 
 
-def set_agent_password(conn: psycopg.Connection, agent_database_url: str) -> None:
-    """The agent role's password lives in AGENT_DATABASE_URL, not in a migration."""
-    info = conninfo_to_dict(agent_database_url)
-    if info.get("user") != "agent_app" or not info.get("password"):
-        raise ValueError("AGENT_DATABASE_URL must connect as agent_app with a password")
-    conn.execute(sql.SQL("ALTER ROLE agent_app PASSWORD {}").format(sql.Literal(info["password"])))
+def set_password(conn: psycopg.Connection, role: str, url: str, variable: str) -> None:
+    """A login role's password lives in its connection URL, not in a migration."""
+    info = conninfo_to_dict(url)
+    if info.get("user") != role or not info.get("password"):
+        raise ValueError(f"{variable} must connect as {role} with a password")
+    conn.execute(
+        sql.SQL("ALTER ROLE {} PASSWORD {}").format(
+            sql.Identifier(role), sql.Literal(info["password"])
+        )
+    )
     conn.commit()
+
+
+def set_role_passwords(conn: psycopg.Connection, settings: Settings) -> None:
+    set_password(conn, "agent_app", settings.agent_database_url, "AGENT_DATABASE_URL")
+    set_password(conn, "web_reader", settings.web_database_url, "WEB_DATABASE_URL")
 
 
 def main() -> None:
@@ -43,7 +52,7 @@ def main() -> None:
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
         for name in migrate(conn):
             print(f"applied {name}")
-        set_agent_password(conn, settings.agent_database_url)
+        set_role_passwords(conn, settings)
 
 
 if __name__ == "__main__":
