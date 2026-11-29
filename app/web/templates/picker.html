@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% set lang = "es" %}
+{% block title %}Elige inquilino · property-agent{% endblock %}
+{% block main %}
+<h1>¿Con qué inquilino quieres hablar?</h1>
+<p class="muted">Demo sin inicio de sesión: eliges una persona y el asistente solo ve su contrato.</p>
+<ul class="picker">
+{% for t in tenants %}
+  <li>
+    <button hx-post="/chat" hx-vals='{"tenant_id": "{{ t.id }}", "contract_id": "{{ t.contract_id }}"}'>
+      <span class="name">{{ t.name }}</span>
+      <span class="muted">{{ t.address }} · {{ t.contract_id }}</span>
+    </button>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

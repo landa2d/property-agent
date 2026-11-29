@@ -1,0 +1,36 @@
+{% if flash %}<p class="flash{% if error %} error{% endif %}">{{ flash }}</p>{% endif %}
+<h2>Pending owner approvals</h2>
+{% if approvals %}
+<table>
+  <thead><tr><th>#</th><th>Case</th><th>Repair</th><th>Property</th><th>Owner</th><th>Estimate</th><th>Held slot</th><th></th></tr></thead>
+  <tbody>
+  {% for a in approvals %}
+  <tr>
+    <td>{{ a.id }}</td><td>{{ a.case_id }}</td><td>{{ a.category }}</td><td>{{ a.address }}</td><td>{{ a.owner }}</td>
+    <td>{{ a.amount_eur }} EUR <span class="muted small">(pre-authorised up to {{ a.threshold_eur }})</span></td>
+    <td>{{ a.held_slot or "none" }}</td>
+    <td class="actions">
+      <button hx-post="/operator/approvals/{{ a.id }}" hx-vals='{"decision": "approved"}' hx-target="#operator">Approve</button>
+      <button class="secondary" hx-post="/operator/approvals/{{ a.id }}" hx-vals='{"decision": "rejected"}' hx-target="#operator">Reject</button>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No approval waiting.</p>{% endif %}
+
+<h2>Open escalations</h2>
+{% if escalations %}
+<table>
+  <thead><tr><th>#</th><th>When</th><th>Tenant</th><th>Case</th><th>Reason</th><th></th></tr></thead>
+  <tbody>
+  {% for e in escalations %}
+  <tr>
+    <td>{{ e.id }}</td><td class="small">{{ e.created_at[:16].replace("T", " ") }}</td><td>{{ e.tenant }}</td>
+    <td>{{ e.case_id or "" }}</td><td>{{ e.reason }}</td>
+    <td><a href="/trace/{{ e.conversation }}">trace</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No open escalation.</p>{% endif %}

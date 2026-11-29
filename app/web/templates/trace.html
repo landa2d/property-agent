@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Trace · {{ conversation.tenant }}{% endblock %}
+{% block main %}
+<h1>What the agent did and why</h1>
+<p class="muted">
+  Conversation with {{ conversation.tenant }} ({{ conversation.tenant_id }}), contract {{ conversation.contract_id }},
+  {{ conversation.address }}. Started {{ conversation.created_at.strftime("%d/%m/%Y %H:%M") }} UTC.
+  <a href="/chat/{{ public_id }}">Back to the chat</a>
+</p>
+<div class="totals">
+  <div><span>{{ totals.turns }}</span>turns</div>
+  <div><span>{{ totals.model_calls }}</span>model calls</div>
+  <div><span>{{ totals.tool_calls }}</span>tool calls</div>
+  <div><span>{{ totals.tool_errors }}</span>tool errors</div>
+  <div><span>{{ "{:,}".format(totals.cache_read_tokens) }}</span>input tokens read from cache</div>
+  <div><span>{{ "{:,}".format(totals.input_tokens) }}</span>input tokens not cached</div>
+  <div><span>{{ "{:,}".format(totals.output_tokens) }}</span>output tokens</div>
+  <div><span>${{ "%.4f" | format(totals.cost_usd) }}</span>cost</div>
+</div>
+{% if not turns %}<p class="muted">Nothing yet.</p>{% endif %}
+{% for turn in turns %}
+<section class="turn">
+  <h2>{{ "Turn %d" % turn.number if turn.number else "Before the first message" }}</h2>
+  <ol class="timeline">
+  {% for i in turn.items %}
+    {% set p = i.data.payload or {} %}
+    <li class="ev ev-{{ i.kind }}">
+      <time>{{ i.at.strftime("%H:%M:%S") }}</time>
+      {% if i.kind == "user" %}
+        <div class="label">Tenant</div><div class="said">{{ i.data.text }}</div>
+      {% elif i.kind == "assistant" %}
+        <div class="label">Reply shown</div><div class="said">{{ i.data.text }}</div>
+      {% elif i.kind == "model_call" %}
+        <div class="label">Model call {{ p.call }}</div>
+        <div>
+          {{ p.model }} ·
+          {% if p.error %}<span class="error">{{ p.error }}</span>
+          {% else %}stop <code>{{ p.stop_reason }}</code>{% if p.tools %} → {% for t in p.tools %}<code>{{ t }}</code>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+          · {{ i.data.cache_read_tokens or 0 }} cached + {{ i.data.input_tokens }} uncached in / {{ i.data.output_tokens }} out
+          · ${{ "%.4f" | format(i.data.cost_usd or 0) }} · {{ i.data.latency_ms }} ms{% endif %}
+        </div>
+      {% elif i.kind == "tool_call" %}
+        <div class="label">Tool <code>{{ p.tool }}</code>{% if p.by == "loop" %} (by the loop){% endif %}</div>
+        <details><summary>input and result</summary>
+          <pre>{{ p.input | pretty }}</pre><pre>{{ p.result | pretty }}</pre>
+        </details>
+      {% elif i.kind == "tool_error" %}
+        <div class="label">Tool refused <code>{{ p.tool }}</code></div>
+        <div class="error">{{ p.error }}</div>
+        <details><summary>input</summary><pre>{{ p.input | pretty }}</pre></details>
+      {% elif i.kind == "output_blocked" %}
+        <div class="label">Output guard blocked the reply</div>
+        <div class="error">matched: {{ p.kinds | join(", ") }} (the blocked text is never stored)</div>
+      {% elif i.kind == "reply" %}
+        <div class="label">Reply{% if p.fallback %} (safe fallback, escalated){% endif %}</div>
+        <div>
+          {% if i.data.clauses %}cites:
+          {% for c in i.data.clauses %}
+            <details class="clause"><summary>{{ c.number }} · {{ c.title }} <code>{{ c.id }}</code></summary><blockquote>{{ c.text }}</blockquote></details>
+          {% endfor %}
+          {% else %}<span class="muted">no clause cited</span>{% endif %}
+        </div>
+      {% elif i.kind == "transition" %}
+        <div class="label">Case {{ i.data.case_id }}</div>
+        <div><code>{{ i.data["from"] or "new" }}</code> → <code>{{ i.data.to }}</code> by <strong>{{ i.data.actor }}</strong></div>
+      {% elif i.kind == "approval_requested" %}
+        <div class="label">Approval requested</div><div>case {{ i.data.case_id }}, {{ i.data.amount_eur }} EUR, sent to the owner</div>
+      {% elif i.kind == "approval_decided" %}
+        <div class="label">Owner decision</div><div>case {{ i.data.case_id }}: <strong>{{ i.data.decision }}</strong> (operator, acting as owner)</div>
+      {% elif i.kind == "notification" %}
+        <div class="label">Notification</div><div><code>{{ i.data.kind }}</code> to the {{ i.data.recipient }} (outbox)</div>
+      {% else %}
+        <div class="label">{{ i.kind }}</div><pre>{{ p | pretty }}</pre>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% endblock %}

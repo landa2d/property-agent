@@ -1,0 +1,20 @@
+<aside id="cases" class="cases"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <h2>Tus avisos</h2>
+  {% for c in cases %}
+  <div class="case state-{{ c.state }}">
+    <div class="case-head">
+      <span>{{ labels.CATEGORIES.get(c.category, c.category) }}</span>
+      <span class="badge">{{ labels.CASE_STATES.get(c.state, c.state) }}</span>
+    </div>
+    <dl>
+      {% if c.payer %}<dt>Paga</dt><dd>{{ labels.PAYERS[c.payer] }}</dd>{% endif %}
+      {% if c.estimate is not none %}<dt>Presupuesto</dt><dd>{{ c.estimate }} €</dd>{% endif %}
+      {% if c.visit %}<dt>{{ "Visita" if c.booking == "confirmed" else "Cita reservada" }}</dt><dd>{{ c.visit }}</dd>{% endif %}
+      {% if c.approval %}<dt>Aprobación</dt><dd>{{ labels.APPROVALS[c.approval] }}</dd>{% endif %}
+    </dl>
+    <div class="muted small">Aviso {{ c.id }}</div>
+  </div>
+  {% else %}
+  <p class="muted">Ningún aviso de avería.</p>
+  {% endfor %}
+</aside>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set lang = "es" %}
+{% block title %}Chat · {{ conversation.tenant }}{% endblock %}
+{% block main %}
+<div class="chat-head">
+  <div>
+    <h1>{{ conversation.tenant }}</h1>
+    <div class="muted">{{ conversation.address }} · contrato {{ conversation.contract_id }}</div>
+  </div>
+  <a class="button" href="/trace/{{ public_id }}" target="_blank">Qué hizo el asistente y por qué →</a>
+</div>
+<div class="chat-layout">
+  <section>
+    <div id="messages" class="messages">
+      {% if not history %}<p class="muted">Pregunta por tu contrato o avisa de una avería.</p>{% endif %}
+      {% for m in history %}{% with role = m.role, content = m.content %}{% include "_message.html" %}{% endwith %}{% endfor %}
+      {% if waiting %}{% with steps = [], n = 0, gave_up = false %}{% include "_progress.html" %}{% endwith %}{% endif %}
+    </div>
+    <form hx-post="/chat/{{ public_id }}/messages" hx-target="#messages" hx-swap="beforeend"
+          hx-on::after-request="if (event.detail.successful) this.reset()"
+          hx-on::before-request="document.getElementById('send-error').textContent = ''"
+          hx-on::response-error="let m; try { m = JSON.parse(event.detail.xhr.responseText).detail } catch (e) { m = 'No se pudo enviar.' } document.getElementById('send-error').textContent = m">
+      {% with busy = waiting %}{% include "_composer.html" %}{% endwith %}
+      <div id="send-error" class="error small"></div>
+    </form>
+  </section>
+  {% include "_cases.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,204 @@
+"""The three screens (SPEC §9, D9): tenant chat, trace, operator inbox.
+
+Server-rendered with Jinja; HTMX swaps fragments. The chat screen is tenant-facing and in
+Spanish (D12); the trace and operator screens are for the management team and in English.
+
+A turn runs after the response is sent (a background task), and the page polls the logged
+steps of that turn until the reply is stored: the per-step progress indicator of SPEC §9,
+without token streaming (D9, D26).
+
+Every POST here must come from HTMX (`HX-Request` header). A cross-site form cannot set that
+header without a CORS preflight, which this app never grants, so another site open in the
+same browser cannot approve a repair or speak as a tenant (D26).
+"""
+
+from __future__ import annotations
+
+import json
+from contextlib import suppress
+from pathlib import Path
+from typing import Annotated, Literal
+from urllib.parse import parse_qs
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.templating import Jinja2Templates
+
+from agent.interface import Agent, Session
+from agent.loop import TurnInProgress
+from app.api.conversations import get_agent, open_conversation, session_for
+from app.api.operator import apply_decision
+from app.api.operator import approvals as pending_approvals
+from app.api.operator import escalations as open_escalations
+from app.web import labels, queries
+from db.web import connect_web
+
+router = APIRouter(include_in_schema=False)
+STATIC = Path(__file__).parent / "static"
+templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+templates.env.globals["labels"] = labels
+templates.env.filters["pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
+
+MAX_FORM_BYTES = 16_000
+POLL_MS = 700
+POLL_LIMIT = 200  # about two and a half minutes, then the page stops waiting
+
+
+async def form(request: Request) -> dict[str, str]:
+    """A url-encoded HTMX form (no multipart, no extra dependency), refused if not from HTMX."""
+    if request.headers.get("hx-request") != "true":
+        raise HTTPException(403, "forms are accepted only from this app's pages")
+    body = await request.body()
+    if len(body) > MAX_FORM_BYTES:
+        raise HTTPException(413, "form too large")
+    return {k: v[0] for k, v in parse_qs(body.decode("utf-8", "replace")).items()}
+
+
+Form = Annotated[dict[str, str], Depends(form)]
+
+
+def _page(request: Request, name: str, **context) -> HTMLResponse:
+    return templates.TemplateResponse(request, name, context)
+
+
+# ---------------------------------------------------------------- tenant chat (Spanish)
+
+
+@router.get("/")
+def home() -> RedirectResponse:
+    return RedirectResponse("/chat")
+
+
+@router.get("/chat")
+def picker(request: Request) -> HTMLResponse:
+    with connect_web() as web:
+        people = queries.tenants(web)
+    return _page(request, "picker.html", tenants=people)
+
+
+@router.post("/chat")
+def start(fields: Form) -> Response:
+    created = open_conversation(fields.get("tenant_id", ""), fields.get("contract_id") or None)
+    return Response(status_code=204, headers={"HX-Redirect": f"/chat/{created['id']}"})
+
+
+@router.get("/chat/{public_id}")
+def chat(request: Request, public_id: UUID) -> HTMLResponse:
+    session = session_for(public_id)
+    with connect_web() as web:
+        context = _chat_context(web, session)
+        history = queries.messages(web, session.conversation_id)
+        # Reloaded while the agent is still answering: keep showing its progress.
+        waiting = history and history[-1]["role"] == "user"
+        after = history[-1]["id"] - 1 if waiting else 0
+    return _page(
+        request, "chat.html", public_id=public_id, history=history, waiting=waiting,
+        after=after, poll_ms=POLL_MS, **context,
+    )  # fmt: skip
+
+
+def _chat_context(web, session: Session) -> dict:
+    return {
+        "conversation": queries.conversation(web, session.conversation_id),
+        "cases": queries.cases(web, session.tenant_id, session.contract_id),
+    }
+
+
+def _run_turn(agent: Agent, session: Session, text: str) -> None:
+    with suppress(TurnInProgress):  # a second send slipped past the check; the first answers
+        agent.turn(session, text)
+
+
+@router.post("/chat/{public_id}/messages")
+def send(
+    request: Request,
+    public_id: UUID,
+    fields: Form,
+    background: BackgroundTasks,
+    agent: Annotated[Agent, Depends(get_agent)],
+) -> HTMLResponse:
+    session = session_for(public_id)
+    text = fields.get("text", "").strip()
+    if not 1 <= len(text) <= 4000:
+        raise HTTPException(422, "el mensaje debe tener entre 1 y 4000 caracteres")
+    with connect_web() as web:
+        if queries.turn_running(web, session.conversation_id):
+            raise HTTPException(409, "todavía estoy respondiendo al mensaje anterior")
+        after = queries.last_message_id(web, session.conversation_id)
+    background.add_task(_run_turn, agent, session, text)
+    return _page(
+        request, "_sent.html", public_id=public_id, text=text, after=after, n=0,
+        steps=[], poll_ms=POLL_MS,
+    )  # fmt: skip
+
+
+@router.get("/chat/{public_id}/progress")
+def progress(request: Request, public_id: UUID, after: int, n: int = 0) -> HTMLResponse:
+    session = session_for(public_id)
+    with connect_web() as web:
+        replies = [
+            m for m in queries.messages(web, session.conversation_id, after)
+            if m["role"] == "assistant"
+        ]  # fmt: skip
+        if replies:
+            return _page(
+                request, "_answered.html", public_id=public_id, reply=replies[-1],
+                **_chat_context(web, session),
+            )  # fmt: skip
+        found = queries.steps(web, session.conversation_id, after)
+    steps = [labels.step(kind, payload) for kind, payload in found]
+    return _page(
+        request, "_progress.html", public_id=public_id, after=after, n=n + 1, steps=steps,
+        poll_ms=POLL_MS, gave_up=n + 1 >= POLL_LIMIT,
+    )  # fmt: skip
+
+
+# ---------------------------------------------------------------- trace (English)
+
+
+@router.get("/trace/{public_id}")
+def trace(request: Request, public_id: UUID) -> HTMLResponse:
+    session = session_for(public_id)
+    with connect_web() as web:
+        conversation = queries.conversation(web, session.conversation_id)
+        turns, totals = queries.trace(web, session.conversation_id)
+    return _page(
+        request, "trace.html", public_id=public_id, conversation=conversation, turns=turns,
+        totals=totals,
+    )  # fmt: skip
+
+
+# ---------------------------------------------------------------- operator (English)
+
+
+@router.get("/operator")
+def operator(request: Request) -> HTMLResponse:
+    return _page(request, "operator.html", **_operator_context())
+
+
+def _operator_context(flash: str = "", error: bool = False) -> dict:
+    return {
+        "approvals": pending_approvals(),
+        "escalations": open_escalations(),
+        "flash": flash,
+        "error": error,
+    }
+
+
+@router.post("/operator/approvals/{approval_id}")
+def decide(request: Request, approval_id: int, fields: Form) -> HTMLResponse:
+    decision = fields.get("decision")
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(422, "decision must be approved or rejected")
+    choice: Literal["approved", "rejected"] = decision  # type: ignore[assignment]
+    try:
+        result = apply_decision(approval_id, choice)
+        flash, error = (
+            f"Approval {approval_id} {decision}: case {result['case_id']} is now"
+            f" {result['case_state']}.",
+            False,
+        )
+    except HTTPException as e:
+        flash, error = f"Approval {approval_id} not applied: {e.detail}", True
+    return _page(request, "_operator_body.html", **_operator_context(flash, error))

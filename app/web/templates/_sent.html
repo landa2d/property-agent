@@ -1,0 +1,3 @@
+{% with role = "user", content = text %}{% include "_message.html" %}{% endwith %}
+{% with gave_up = false %}{% include "_progress.html" %}{% endwith %}
+{% with oob = true, busy = true %}{% include "_composer.html" %}{% endwith %}

@@ -1,0 +1,207 @@
+"""What the screens read, always through the read-only web role (D26)."""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass, field
+
+import psycopg
+
+from agent.context import when
+
+
+def tenants(web: psycopg.Connection) -> list[dict]:
+    rows = web.execute(
+        "SELECT t.id, t.name, ct.contract_id, p.address FROM tenants t"
+        " JOIN contract_tenants ct ON ct.tenant_id = t.id"
+        " JOIN contracts c ON c.id = ct.contract_id JOIN properties p ON p.id = c.property_id"
+        " ORDER BY t.id, ct.contract_id"
+    ).fetchall()
+    return [{"id": r[0], "name": r[1], "contract_id": r[2], "address": r[3]} for r in rows]
+
+
+def conversation(web: psycopg.Connection, conversation_id: int) -> dict:
+    row = web.execute(
+        "SELECT v.tenant_id, t.name, v.contract_id, p.address, v.created_at FROM conversations v"
+        " JOIN tenants t ON t.id = v.tenant_id JOIN contracts c ON c.id = v.contract_id"
+        " JOIN properties p ON p.id = c.property_id WHERE v.id = %s",
+        (conversation_id,),
+    ).fetchone()
+    keys = ("tenant_id", "tenant", "contract_id", "address", "created_at")
+    return dict(zip(keys, row, strict=True))
+
+
+def messages(web: psycopg.Connection, conversation_id: int, after: int = 0) -> list[dict]:
+    rows = web.execute(
+        "SELECT id, role, content FROM messages WHERE conversation_id = %s AND id > %s ORDER BY id",
+        (conversation_id, after),
+    ).fetchall()
+    return [{"id": r[0], "role": r[1], "content": r[2]} for r in rows]
+
+
+def last_message_id(web: psycopg.Connection, conversation_id: int) -> int:
+    return web.execute(
+        "SELECT coalesce(max(id), 0) FROM messages WHERE conversation_id = %s", (conversation_id,)
+    ).fetchone()[0]
+
+
+def turn_running(web: psycopg.Connection, conversation_id: int) -> bool:
+    """Whether a turn holds the conversation's lock (D20), without taking it.
+
+    A one-bigint advisory lock shows in pg_locks as classid 0, objid the key, objsubid 1; the
+    two-key locks of the open-cases trigger use objsubid 2, so they never match.
+    """
+    return web.execute(
+        "SELECT EXISTS (SELECT 1 FROM pg_locks l JOIN pg_database d ON d.oid = l.database"
+        " WHERE l.locktype = 'advisory' AND d.datname = current_database()"
+        " AND l.classid = 0 AND l.objid = %s AND l.objsubid = 1 AND l.granted)",
+        (conversation_id,),
+    ).fetchone()[0]
+
+
+def steps(web: psycopg.Connection, conversation_id: int, after: int) -> list[tuple[str, dict]]:
+    """The logged steps of the turn that started after message `after` (kinds and payloads)."""
+    return web.execute(
+        "SELECT e.kind, e.payload FROM agent_events e WHERE e.conversation_id = %s"
+        " AND e.turn = (SELECT count(*) FROM messages WHERE conversation_id = %s"
+        " AND role = 'user')"
+        " AND EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = %s AND m.id > %s"
+        " AND m.role = 'user')"
+        " ORDER BY e.seq",
+        (conversation_id, conversation_id, conversation_id, after),
+    ).fetchall()
+
+
+def cases(web: psycopg.Connection, tenant_id: str, contract_id: str) -> list[dict]:
+    """The tenant's repair cases on this contract, newest first, as the chat badge shows them."""
+    rows = web.execute(
+        "SELECT k.id, k.category, k.state, k.payer, k.estimated_cost_eur,"
+        " (SELECT s.starts_at FROM bookings b JOIN slots s ON s.id = b.slot_id"
+        "  WHERE b.case_id = k.id AND b.status <> 'cancelled'),"
+        " (SELECT b.status FROM bookings b WHERE b.case_id = k.id AND b.status <> 'cancelled'),"
+        " (SELECT a.status FROM approvals a WHERE a.case_id = k.id ORDER BY a.id DESC LIMIT 1)"
+        " FROM cases k WHERE k.tenant_id = %s AND k.contract_id = %s ORDER BY k.id DESC",
+        (tenant_id, contract_id),
+    ).fetchall()
+    return [
+        {"id": r[0], "category": r[1], "state": r[2], "payer": r[3], "estimate": r[4],
+         "visit": r[5] and when(r[5]), "booking": r[6], "approval": r[7]}
+        for r in rows
+    ]  # fmt: skip
+
+
+# ---------------------------------------------------------------- trace
+
+
+@dataclass
+class Item:
+    """One line of the trace, from whichever table recorded it."""
+
+    at: dt.datetime
+    rank: int  # tie-break inside one transaction: the step, then its consequences
+    id: int
+    kind: str
+    data: dict = field(default_factory=dict)
+
+    @property
+    def key(self) -> tuple:
+        return (self.at, self.rank, self.id)
+
+
+@dataclass
+class Turn:
+    number: int
+    items: list[Item] = field(default_factory=list)
+
+
+def trace(web: psycopg.Connection, conversation_id: int) -> tuple[list[Turn], dict]:
+    """Every step of a conversation in time order, grouped by turn, and the totals.
+
+    The agent's steps come from agent_events; what the DB and the owner did come from
+    case_transitions, approvals and notifications (D25 L7). Items before the first tenant
+    message, or after a turn's reply, belong to the turn they follow.
+    """
+    items: list[Item] = []
+    for mid, role, content, at in web.execute(
+        "SELECT id, role, content, created_at FROM messages WHERE conversation_id = %s",
+        (conversation_id,),
+    ):
+        items.append(Item(at, 0 if role == "user" else 4, mid, role, {"text": content}))
+    for row in web.execute(
+        "SELECT id, kind, payload, input_tokens, output_tokens, cache_read_tokens, cost_usd,"
+        " latency_ms, created_at FROM agent_events WHERE conversation_id = %s",
+        (conversation_id,),
+    ):
+        eid, kind, payload, tin, tout, tcache, cost, latency, at = row
+        payload = {k: v for k, v in payload.items() if k != "detail"}  # raw DB errors stay out
+        items.append(
+            Item(at, 1, eid, kind, {
+                "payload": payload, "input_tokens": tin, "output_tokens": tout,
+                "cache_read_tokens": tcache, "cost_usd": float(cost) if cost is not None else None,
+                "latency_ms": latency,
+            })
+        )  # fmt: skip
+    case_ids = [
+        r[0]
+        for r in web.execute("SELECT id FROM cases WHERE conversation_id = %s", (conversation_id,))
+    ]
+    for tid, case_id, src, dst, actor, at in web.execute(
+        "SELECT id, case_id, from_state, to_state, actor, at FROM case_transitions"
+        " WHERE case_id = ANY(%s)",
+        (case_ids,),
+    ):
+        items.append(Item(at, 2, tid, "transition", {
+            "case_id": case_id, "from": src, "to": dst, "actor": actor}))  # fmt: skip
+    for aid, case_id, amount, status, created, decided in web.execute(
+        "SELECT id, case_id, amount_eur, status, created_at, decided_at FROM approvals"
+        " WHERE case_id = ANY(%s)",
+        (case_ids,),
+    ):
+        items.append(Item(created, 2, aid, "approval_requested", {
+            "case_id": case_id, "amount_eur": amount}))  # fmt: skip
+        if decided:
+            items.append(Item(decided, 2, aid, "approval_decided", {
+                "case_id": case_id, "decision": status}))  # fmt: skip
+    for nid, case_id, rtype, kind, at in web.execute(
+        "SELECT id, case_id, recipient_type, kind, created_at FROM notifications"
+        " WHERE case_id = ANY(%s)",
+        (case_ids,),
+    ):
+        items.append(Item(at, 3, nid, "notification", {
+            "case_id": case_id, "recipient": rtype, "kind": kind}))  # fmt: skip
+    items.sort(key=lambda i: i.key)
+
+    cited = {
+        c for i in items if i.kind == "reply" for c in i.data["payload"].get("cited_clause_ids", [])
+    }
+    clauses = {
+        r[0]: {"number": r[1], "title": r[2], "text": r[3]}
+        for r in web.execute(
+            "SELECT id, number, title, text FROM clauses WHERE id = ANY(%s)", (sorted(cited),)
+        )
+    }
+    turns: list[Turn] = [Turn(0)]
+    for item in items:
+        if item.kind == "user":
+            turns.append(Turn(len(turns)))
+        if item.kind == "reply":
+            item.data["clauses"] = [
+                {"id": c, **clauses[c]} for c in item.data["payload"].get("cited_clause_ids", [])
+                if c in clauses
+            ]  # fmt: skip
+        turns[-1].items.append(item)
+    if not turns[0].items:
+        turns.pop(0)
+
+    calls = [i.data for i in items if i.kind == "model_call"]
+    totals = {
+        "turns": sum(1 for i in items if i.kind == "user"),
+        "model_calls": len(calls),
+        "tool_calls": sum(1 for i in items if i.kind == "tool_call"),
+        "tool_errors": sum(1 for i in items if i.kind == "tool_error"),
+        "input_tokens": sum(c["input_tokens"] or 0 for c in calls),
+        "output_tokens": sum(c["output_tokens"] or 0 for c in calls),
+        "cache_read_tokens": sum(c["cache_read_tokens"] or 0 for c in calls),
+        "cost_usd": sum(c["cost_usd"] or 0 for c in calls),
+    }
+    return turns, totals

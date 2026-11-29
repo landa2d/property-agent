@@ -54,10 +54,15 @@ def approvals() -> list[dict]:
 
 @router.post("/approvals/{approval_id}")
 def decide(approval_id: int, body: Decision) -> dict:
+    return apply_decision(approval_id, body.decision)
+
+
+def apply_decision(approval_id: int, decision: Literal["approved", "rejected"]) -> dict:
+    """The owner's decision, made by the operator (API and screen). 409 if it cannot apply."""
     with _admin() as admin:
         try:
             with admin.transaction():
-                case_id = decide_approval(admin, approval_id, body.decision)
+                case_id = decide_approval(admin, approval_id, decision)
         except ValueError as e:  # unknown or already decided
             raise HTTPException(409, str(e)) from e
         except InvalidTransition as e:  # the case moved on (e.g. the tenant cancelled it)

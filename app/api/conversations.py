@@ -47,27 +47,32 @@ class NewMessage(BaseModel):
 
 @router.post("", status_code=201)
 def create(body: NewConversation) -> dict:
+    return open_conversation(body.tenant_id, body.contract_id)
+
+
+def open_conversation(tenant_id: str, contract_id: str | None) -> dict:
+    """Start a conversation as a tenant (API and chat screen)."""
     with connect_web() as web:
         contracts = [
             r[0]
             for r in web.execute(
                 "SELECT contract_id FROM contract_tenants WHERE tenant_id = %s ORDER BY 1",
-                (body.tenant_id,),
+                (tenant_id,),
             )
         ]
-    if body.contract_id is not None:
-        contracts = [c for c in contracts if c == body.contract_id]
+    if contract_id is not None:
+        contracts = [c for c in contracts if c == contract_id]
     if len(contracts) != 1:
         raise HTTPException(404 if not contracts else 400, "unknown tenant or contract")
-    with connect_agent() as conn, tenant_transaction(conn, body.tenant_id, contracts[0]):
-        conversation_id = start_conversation(conn, body.tenant_id, contracts[0])
+    with connect_agent() as conn, tenant_transaction(conn, tenant_id, contracts[0]):
+        conversation_id = start_conversation(conn, tenant_id, contracts[0])
         public_id = conn.execute(
             "SELECT public_id FROM conversations WHERE id = %s", (conversation_id,)
         ).fetchone()[0]
-    return {"id": str(public_id), "tenant_id": body.tenant_id, "contract_id": contracts[0]}
+    return {"id": str(public_id), "tenant_id": tenant_id, "contract_id": contracts[0]}
 
 
-def _session(public_id: UUID) -> Session:
+def session_for(public_id: UUID) -> Session:
     with connect_web() as web:
         row = web.execute(
             "SELECT id, tenant_id, contract_id FROM conversations WHERE public_id = %s",
@@ -80,7 +85,7 @@ def _session(public_id: UUID) -> Session:
 
 @router.post("/{public_id}/messages")
 def message(public_id: UUID, body: NewMessage, agent: Annotated[Agent, Depends(get_agent)]) -> dict:
-    session = _session(public_id)
+    session = session_for(public_id)
     try:
         reply = agent.turn(session, body.text)
     except TurnInProgress as e:
@@ -90,7 +95,7 @@ def message(public_id: UUID, body: NewMessage, agent: Annotated[Agent, Depends(g
 
 @router.get("/{public_id}/trace")
 def trace(public_id: UUID) -> dict:
-    conversation_id = _session(public_id).conversation_id
+    conversation_id = session_for(public_id).conversation_id
     with connect_web() as web:
         cols = ("turn", "seq", "kind", "payload", "input_tokens", "output_tokens",
                 "cache_read_tokens", "cost_usd", "latency_ms", "created_at")  # fmt: skip

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{ lang | default('en') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}property-agent{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx-2.0.4.min.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <strong>property-agent</strong>
+    <nav>
+      <a href="/chat">Tenant chat</a>
+      <a href="/operator">Operator</a>
+    </nav>
+    <span class="note">Synthetic data · demo without login</span>
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<div class="msg assistant progress"
+  {% if not gave_up %}hx-get="/chat/{{ public_id }}/progress?after={{ after }}&n={{ n }}" hx-trigger="load delay:{{ poll_ms }}ms" hx-swap="outerHTML"{% endif %}>
+  <div class="who">Asistente</div>
+  {% if gave_up %}
+  <div class="text">Sigo sin respuesta. Recarga la página dentro de un momento.</div>
+  {% include "_composer_oob_idle.html" %}
+  {% else %}
+  <ol class="steps">
+    {% for s in steps %}<li>{{ s }}</li>{% endfor %}
+    <li class="current">{{ "Leyendo tu mensaje" if not steps else "…" }}</li>
+  </ol>
+  {% endif %}
+</div>

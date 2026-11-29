@@ -1,0 +1,4 @@
+<fieldset id="composer"{% if oob %} hx-swap-oob="true"{% endif %}{% if busy %} disabled{% endif %}>
+  <textarea name="text" rows="2" maxlength="4000" required placeholder="Escribe tu mensaje…"></textarea>
+  <button type="submit">{{ "Respondiendo…" if busy else "Enviar" }}</button>
+</fieldset>
