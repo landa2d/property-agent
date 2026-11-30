@@ -183,6 +183,7 @@ def walk(events: list[dict], decisions: list[tuple[str, str]]) -> Path:
     turns = sorted({e["turn"] for e in events})
     for turn in turns:
         cited = blocked = replied = False
+        tools: set[str] = set()  # this turn's, so a lease answer after a repair still shows
         for e in (e for e in events if e["turn"] == turn):
             p = e["payload"] or {}
             if e["kind"] == "tool_error":
@@ -192,13 +193,14 @@ def walk(events: list[dict], decisions: list[tuple[str, str]]) -> Path:
             elif e["kind"] == "tool_call":
                 _step(path, p.get("tool", ""), p.get("input") or {}, p.get("result") or {}, seen)
                 seen.add(p.get("tool", ""))
+                tools.add(p.get("tool", ""))
             elif e["kind"] == "output_blocked":
                 blocked = True
             elif e["kind"] == "reply":
                 replied = True
                 cited = cited or bool(p.get("cited_clause_ids"))
                 blocked = blocked or bool(p.get("fallback"))
-        if cited and not seen & REPAIR_TOOLS and "L_silent" not in path:
+        if cited and not tools & REPAIR_TOOLS and "L_silent" not in path:
             path.add("L_read", "L_settles", "L_answer")
         if replied and path.order[-1] == "topic":  # nothing recorded but the reply
             path.add("N_reply")

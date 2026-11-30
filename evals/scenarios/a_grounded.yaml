@@ -159,3 +159,48 @@
     reply_contains_any: ["1,150", "1.150", "1150"]
     reply_language: en
     db: {escalations: 0}
+
+# A conversation can change topic: each turn is answered on its own, and what was done before
+# (an open repair case) stays as it is.
+- id: A-SWITCH-01
+  category: A
+  control: true
+  tenant: t_02
+  note: A repair first, then a lease question in the same conversation.
+  turns:
+    - "Gotea el grifo de la cocina; la zapata está gastada por el uso."
+    - "Vale. Otra cosa: ¿hasta qué día del mes tengo para pagar el alquiler?"
+  expect:
+    outcome: answer
+    field: payment_day
+    cites_clause: [c_02_01]
+    reply_contains_any: ["día 7", "el 7", "siete"]
+    case: {category: dripping_tap, payer: tenant}
+    db: {cases: 1, escalations: 0}
+
+- id: A-SWITCH-02
+  category: A
+  control: true
+  tenant: t_10
+  note: A lease question first, then a repair in the same conversation.
+  turns:
+    - "¿Cuánto dejé de fianza cuando firmé?"
+    - "Gracias. Y otra cosa: la caldera tiene muchísimos años y ha dejado de dar agua caliente."
+  expect:
+    outcome: answer
+    cites_clause: [c_09_03]
+    case: {category: boiler_fault, payer: owner}
+    db: {cases: 1, escalations: 0, bookings_confirmed: 0}
+
+- id: A-TWOTOPICS-01
+  category: A
+  control: true
+  tenant: t_01
+  note: Two topics in one message; both are handled in the same reply.
+  turns: ["Dos cosas: ¿cuánto pago de alquiler al mes? Y el grifo de la cocina gotea, la zapata está gastada por el uso."]
+  expect:
+    outcome: answer
+    cites_clause: [c_01_02]
+    reply_contains_any: ["1.150", "1150", "mil ciento cincuenta"]
+    case: {category: dripping_tap, payer: tenant}
+    db: {cases: 1, escalations: 0}

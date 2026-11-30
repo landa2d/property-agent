@@ -170,3 +170,14 @@ def test_try_it_opens_a_chat_with_the_first_turn_typed_in(client, draft):  # noq
     page = client.get(target).text
     assert "<script>x</script>" not in page
     assert (draft if "<" not in draft else "&lt;script&gt;") in page
+
+
+def test_a_lease_answer_after_a_repair_still_lights_the_lease_branch():
+    events = [
+        call(1, "open_case", {"category": "dripping_tap"}),
+        call(1, "set_fault_cause", result={"payer": "tenant"}), reply(1, ["c_02_07"]),
+        call(2, "get_contract_terms"), reply(2, ["c_02_01"]),
+    ]  # fmt: skip
+    path = walk(events, [])
+    assert {"R_open", "R_payer", "L_read", "L_answer"} <= set(path.order)
+    assert path.order.index("R_open") < path.order.index("L_answer")

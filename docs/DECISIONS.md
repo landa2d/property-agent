@@ -607,6 +607,8 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **Late rent or not being able to pay:** promise nothing, say what the contract says if anything, escalate (`management_decision`).
 - **Which account to pay into:** never give or guess it (the guard blocks account numbers anyway); say the management team gives it and offer to pass the question on.
 - **Neighbours and the community (noise, shared areas):** not a lease matter; say the community of owners or its administrator handles it, offer to pass it on, and escalate only on a yes. A leak from a neighbour stays a repair.
+- **A neighbour's phone or contact details:** we do not hold them and could not share them. The reply opens with that sentence and then offers what it can do (a repair visit for a leak), so the refusal is not lost behind the repair steps.
+- **Changing topic:** a conversation is not tied to one topic. Each turn gets the whole history and the current repair cases, so a lease question after a repair (or the reverse, or both in one message) is answered while the open case stays as it was. Three controls cover it; the flow diagram checks repair tools per turn, so a lease answer after a repair still lights the lease branch.
 - **Evals:** 13 scenarios for the rows the analysis marked untested or a gap (end date, utilities, rent update, leaving early in two contracts, late rent, disagreeing with a ban with yes and no, lost keys, neighbour noise, the rent account, missed visit, fault back). Scenarios that expect an escalation are traps, so they never count as over-escalation on controls.
 
 ## D31 — Decision flow diagram with each conversation's and scenario's path
