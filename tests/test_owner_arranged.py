@@ -13,7 +13,19 @@ from agent.tools.repairs import (
     request_owner_approval,
     set_fault_cause,
 )
-from domain.models import RepairCatalogItem
+from db.cases import transition_case
+from db.session import connect_agent, tenant_transaction
+from domain.cases import (
+    OWNER_ARRANGED_EXITS,
+    TRANSITIONS,
+    Actor,
+    CaseState,
+    InvalidTransition,
+    check_transition,
+)
+from domain.models import Party, RepairCatalogItem
+from domain.repairs import approval_required
+from evals.reference_flow import new_case, session
 from tests.test_repairs import call, session_for, state
 
 
@@ -74,3 +86,43 @@ def test_the_database_refuses_a_price_on_an_owner_arranged_entry(seeded):
         seeded.execute(
             "UPDATE repair_catalog SET typical_cost_eur = 100 WHERE category = 'other_appliance'"
         )
+
+
+# ---------------------------------------------- the domain and the DB agree (rule 2, D36)
+
+
+@pytest.mark.parametrize("to", list(CaseState))
+def test_an_owner_arranged_case_can_only_go_to_a_person_or_be_cancelled(to):
+    allowed = to in OWNER_ARRANGED_EXITS
+    for actor in Actor:
+        if actor not in TRANSITIONS.get((CaseState.reported, to), ()):
+            continue
+        if allowed:
+            check_transition(CaseState.reported, to, actor, owner_arranged=True)
+        else:
+            with pytest.raises(InvalidTransition, match="owner arranges"):
+                check_transition(CaseState.reported, to, actor, owner_arranged=True)
+    assert {CaseState.escalated, CaseState.cancelled} == OWNER_ARRANGED_EXITS
+
+
+def test_the_db_refuses_the_booking_path_even_to_sql_as_the_agent(seeded):
+    """A bug that skips the domain check still cannot book an unpriced repair (security review)."""
+    with seeded.transaction():
+        _, case = new_case(seeded, "t_01", "c_01", category="other_appliance")
+    with connect_agent() as agent:
+        with (
+            pytest.raises(psycopg.errors.RaiseException, match="escalated or cancelled"),
+            tenant_transaction(agent, *session("t_01")),
+        ):
+            agent.execute("UPDATE cases SET state = 'payer_decided', payer = 'owner' WHERE id = %s",
+                          (case,))  # fmt: skip
+        with tenant_transaction(agent, *session("t_01")):
+            with pytest.raises(InvalidTransition, match="owner arranges"):
+                transition_case(agent, case, CaseState.payer_decided, Actor.agent)
+            transition_case(agent, case, CaseState.cancelled, Actor.agent)
+    assert state(seeded, case) == "cancelled"
+
+
+def test_an_owner_paid_repair_with_no_estimate_needs_approval():
+    assert approval_required(Party.owner, None, 200)
+    assert not approval_required(Party.tenant, None, 200)

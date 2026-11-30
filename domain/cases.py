@@ -58,8 +58,20 @@ class InvalidTransition(Exception):
     pass
 
 
-def check_transition(from_state: CaseState, to_state: CaseState, actor: Actor) -> None:
+# A case for an appliance the owner arranges (D34) has no price, so it never goes down the
+# booking path: it can only be handed to a person or cancelled. The DB enforces the same (0013).
+OWNER_ARRANGED_EXITS = frozenset({S.escalated, S.cancelled})
+
+
+def check_transition(
+    from_state: CaseState, to_state: CaseState, actor: Actor, *, owner_arranged: bool = False
+) -> None:
     """Raise InvalidTransition with a message the agent can act on."""
+    if owner_arranged and to_state not in OWNER_ARRANGED_EXITS:
+        raise InvalidTransition(
+            f"The owner arranges this repair (no catalogue price): the case can only be "
+            f"escalated or cancelled, not moved to '{to_state}'."
+        )
     allowed = TRANSITIONS.get((from_state, to_state))
     if allowed is None:
         raise InvalidTransition(f"A case in state '{from_state}' cannot move to '{to_state}'.")

@@ -28,6 +28,11 @@ def test_the_embedded_chat_has_no_site_header_and_can_be_framed_here_only(client
     assert 'class="embed"' in embedded.text and "Decision flow" not in embedded.text
     assert "Decision flow" in client.get(f"/chat/{public_id}").text
     assert embedded.headers["content-security-policy"] == "frame-ancestors 'self'"
+    assert embedded.headers["x-frame-options"] == "SAMEORIGIN"
+    for page in (f"/chat/{public_id}", "/operator", f"/live/{public_id}"):
+        r = client.get(page)
+        assert r.headers["x-frame-options"] == "DENY", page
+        assert r.headers["content-security-policy"] == "frame-ancestors 'none'", page
 
 
 def test_the_panels_show_the_booking_with_its_address_path_and_log(client, seeded):  # noqa: F811

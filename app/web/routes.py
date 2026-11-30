@@ -115,10 +115,14 @@ def chat(request: Request, public_id: UUID, draft: str = "", embed: bool = False
         # Reloaded while the agent is still answering: keep showing its progress.
         waiting = history and history[-1]["role"] == "user"
         after = history[-1]["id"] - 1 if waiting else 0
-    return _page(
+    page = _page(
         request, "chat.html", public_id=public_id, history=history, waiting=waiting,
         after=after, poll_ms=POLL_MS, draft=draft[:4000], embed=embed, **context,
     )  # fmt: skip
+    if embed:  # framed by the live view: this app's own pages only (D33, D36)
+        page.headers["X-Frame-Options"] = "SAMEORIGIN"
+        page.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
+    return page
 
 
 def _chat_context(conn, session: Session) -> dict:

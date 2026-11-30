@@ -91,6 +91,11 @@ def test_a_failing_category_and_a_slow_model_are_marked(tmp_path):
     assert "| A. Grounded answers (controls) | 1/2 ✗ | 2/2 | 2/2 |" in lines
 
 
+def test_a_sha_from_a_results_file_never_reaches_git_as_an_option():
+    assert readme._commit_time("--output=/tmp/x") == 0
+    assert readme._commit_time("not a sha") == 0
+
+
 def test_no_complete_comparison_and_no_markers_are_errors(tmp_path):
     save(tmp_path, "one.json", result("claude-sonnet-5-5", "abc"))
     with pytest.raises(SystemExit):

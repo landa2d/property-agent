@@ -155,8 +155,8 @@ def test_no_page_can_be_framed(client):
         client.post("/operator/approvals/1", data={"decision": "approved"}),  # 403
     ]
     for r in responses:
-        assert r.headers["x-frame-options"] == "SAMEORIGIN"
-        assert r.headers["content-security-policy"] == "frame-ancestors 'self'"
+        assert r.headers["x-frame-options"] == "DENY"
+        assert r.headers["content-security-policy"] == "frame-ancestors 'none'"
 
 
 @pytest.mark.parametrize("path", ["/api/operator/approvals/1", "/api/conversations"])

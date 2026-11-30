@@ -78,6 +78,7 @@ def owner_review_allowed(payer: Party | None, reviews_so_far: int) -> bool:
     return payer == Party.tenant and reviews_so_far == 0
 
 
-def approval_required(payer: Party | None, estimate_eur: int, threshold_eur: int) -> bool:
-    """The owner must approve a repair they pay when it costs more than they pre-authorised."""
-    return payer == Party.owner and estimate_eur > threshold_eur
+def approval_required(payer: Party | None, estimate_eur: int | None, threshold_eur: int) -> bool:
+    """The owner must approve a repair they pay when it costs more than they pre-authorised.
+    With no estimate (an owner-arranged appliance, D34) the cost is unknown: approval needed."""
+    return payer == Party.owner and (estimate_eur is None or estimate_eur > threshold_eur)

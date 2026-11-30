@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -41,7 +42,10 @@ def _load(path: Path) -> dict:
 
 
 def _commit_time(sha: str) -> int:
-    """Order runs from the same day; 0 when git or the commit is not available."""
+    """Order runs from the same day; 0 when git or the commit is not available.
+    The sha comes from a results file, so it is checked before it reaches git (D36)."""
+    if not re.fullmatch(r"[0-9a-f]{7,40}(-dirty)?", sha):
+        return 0
     try:
         out = subprocess.run(
             ["git", "show", "-s", "--format=%ct", sha.removesuffix("-dirty")],

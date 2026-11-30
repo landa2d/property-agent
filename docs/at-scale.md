@@ -17,6 +17,7 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Parallel test runs with one template database per worker when the suite gets slow.
 - Workload Identity Federation (GitHub Actions OIDC, cloud IAM) for the manual eval workflow and any deployment, so no static Claude API key exists anywhere (D19).
 - Rate limiting per client and a spending cap on the agent endpoint (D21).
-- A per-tenant daily cap on repair cases and escalations (D25).
+- A per-tenant daily cap on repair cases and escalations (D25), including owner-arranged appliance cases, which go straight to a person (D36).
 - A diagnosis visit and a quote for appliances the catalogue does not price (oven, hob…), sent to the owner to approve, instead of handing the case to a person (D34).
 - Route by message: a cheaper model (Haiku 5.5) for read-only questions and Sonnet 5.5 for repairs, if a measured run shows Haiku meets the gates on those categories (D35).
+- Contracts uploaded by property managers: treat extracted clause text as untrusted input to the agent (a crafted PDF could carry instructions), for example a review step before a contract goes live (D36).

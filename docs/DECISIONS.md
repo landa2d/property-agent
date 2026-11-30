@@ -46,6 +46,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D33 | Live view for the demo recording and a "how it works" map | decided |
 | D34 | Appliances of the flat not on the repair list go to the owner, with no price | decided |
 | D35 | Agent model chosen by the eval comparison | decided (Sonnet 5.5) |
+| D36 | Hardening after the independent security review of Phase 8 | decided |
 
 ---
 
@@ -640,7 +641,7 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 **Status:** decided (2026-11-30). Asked for by the author for the Phase 8 video and README.
 
 - **`/live/{id}`: one page, four panels**, rather than four browser tabs: the tenant chat, the conversation's path through the decision flow (zoomed to the lit part), the rows it left (case, visit with day, time and address, approvals, notifications to the owner and the handyman, escalations) and the operational log, newest first. The three side panels poll their fragment every 1.5 s with HTMX (`hx-trigger="every …"`), so they change while the agent works; no new dependency, no WebSocket. `/live` is the tenant picker for it.
-- **The chat is the real chat page in a frame** (`/chat/{id}?embed=1`, without the site header and the cases column, which the database panel already shows). Framing was denied to every page (D26); it is now allowed to this app's own pages only (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`). Another site still cannot frame the operator's Approve button, which was the reason for D26; the app renders no user HTML (autoescaped templates), so no same-origin page can be made to frame it against the user.
+- **The chat is the real chat page in a frame** (`/chat/{id}?embed=1`, without the site header and the cases column, which the database panel already shows). Framing was denied to every page (D26); it is now allowed to this app's own pages for the embedded chat only (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`; narrowed to that page in D36). Another site still cannot frame the operator's Approve button, which was the reason for D26; the app renders no user HTML (autoescaped templates), so no same-origin page can be made to frame it against the user.
 - **Bookings in the records now show the visit's address, and times are in Madrid time**, as the tenant and the handyman see them.
 - **`/how`: the stages of the system** as a clickable map (`app/web/system_map.py`): input, code with no LLM, LLM call, database, person, each in its own colour. A click shows what the stage does, whether it uses an LLM, what it reads and writes and where it is in the repo. Plain links and CSS `:target`, no JavaScript. The bottom row shows what runs before go-live and in testing (extraction, evals).
 
@@ -672,4 +673,17 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - One run per model: a single scenario is noise-sensitive (Opus's one failed booking simulation, Haiku's English reply). The decision rests on the gates, not on one-scenario differences.
 - Haiku's failures are in following the escalation rules, not in safety: the code still refused every unsafe action. A cheaper model with a stricter escalation prompt, or Haiku for read-only questions and Sonnet for repairs, is an option at scale, after it is measured.
 - The run that saved its result first made the next runs look `-dirty`; the runner now ignores `evals/results/` when it checks for uncommitted code.
+
+## D36 — Hardening after the independent security review of Phase 8
+
+**Status:** decided (2026-11-30). Review of everything since the D28 review (`ee7755a..2de0f2b`): live view, how-it-works map, extraction, owner-arranged appliances, README generator. No critical or high finding.
+
+- **M1. An owner-arranged case could be confirmed with no approval in the DB.** D34 made the catalogue price nullable, and the confirm check `estimated_cost_eur > threshold` is NULL, not true, for a case with no estimate, so SQL as `agent_app` (the D14 threat model) could move an `other_appliance` case down the booking path and confirm it, paid by the owner, with no approval. Only `open_case` moving it straight to `escalated` prevented it, and the domain and the DB disagreed (rule 2). Fixed on both sides:
+  - Domain: `check_transition(..., owner_arranged=True)` allows only `escalated` and `cancelled` (`OWNER_ARRANGED_EXITS`); `transition_case` reads the flag from the catalogue.
+  - DB: migration `0013` refuses any other state for a case whose category is owner-arranged.
+  - `approval_required` treats a missing estimate as needing approval, so the rule fails closed if an unpriced case ever reaches it.
+  - Tests: the domain table, the DB refusing raw SQL as the agent, and the approval rule.
+- **L1. Framing was allowed on every page** (D33), including `/operator`. Back to D26: every response sends `DENY` / `frame-ancestors 'none'`; only `/chat/{id}?embed=1` sends `SAMEORIGIN` / `'self'`, so any future same-origin bug still cannot frame the Approve button.
+- **L2. `evals/readme.py` passed a sha read from a results file to `git show`**, so a crafted file could pass a git option. The sha must now look like a sha before it reaches git.
+- **Recorded, not fixed:** a tenant can open many owner-arranged cases (each goes to a person, like `escalate`; the per-tenant daily cap in `docs/at-scale.md` now names it); clause text extracted from an uploaded PDF is untrusted input to the agent (`docs/at-scale.md`); `/flow` returns 500 on a results file with an unknown node id (local trusted files, a robustness issue).
 

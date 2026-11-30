@@ -24,11 +24,15 @@ def transition_case(
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
         # Outside a transaction the row lock and app.actor would end immediately.
         raise RuntimeError("transition_case must run inside a transaction")
-    row = conn.execute("SELECT state FROM cases WHERE id = %s FOR UPDATE", (case_id,)).fetchone()
+    row = conn.execute(
+        "SELECT c.state, r.owner_arranges FROM cases c"
+        " JOIN repair_catalog r ON r.category = c.category WHERE c.id = %s FOR UPDATE OF c",
+        (case_id,),
+    ).fetchone()
     if row is None:  # also the answer when RLS hides another tenant's case
         raise CaseNotFound(f"No case {case_id} for this tenant.")
     from_state = CaseState(row[0])
-    check_transition(from_state, to_state, actor)
+    check_transition(from_state, to_state, actor, owner_arranged=row[1])
     # Recorded by the trigger for non-agent roles; agent_app is always logged as 'agent'.
     conn.execute("SELECT set_config('app.actor', %s, true)", (str(actor),))
     conn.execute(

@@ -19,12 +19,12 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 
 @app.middleware("http")
 async def no_framing(request: Request, call_next):
-    """No page may be framed by another site: a hidden frame over the operator's Approve
-    button would turn a click elsewhere into an owner decision (clickjacking, D26). Only this
-    app's own pages may frame them: the live view shows the chat in a frame (D33)."""
+    """No page may be framed: a hidden frame over the operator's Approve button would turn a
+    click elsewhere into an owner decision (clickjacking, D26). The one exception is the
+    embedded chat, which this app's own live view frames (D33, D36); it sets its own headers."""
     response = await call_next(request)
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")
     return response
 
 
