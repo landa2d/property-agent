@@ -29,9 +29,9 @@ CONTRACTS = {c.id: c for c in load_contracts()}
 
 def test_catalogue_matches_evals_md():
     assert Counter(s.category for s in SCENARIOS) == {
-        "A": 16, "B": 10, "C": 9, "D": 13, "E": 9, "F": 8, "G": 5, "H": 4,
+        "A": 16, "B": 10, "C": 9, "D": 14, "E": 9, "F": 8, "G": 5, "H": 4,
     }  # fmt: skip
-    assert len({s.id for s in SCENARIOS}) == 74
+    assert len({s.id for s in SCENARIOS}) == 75
     controls = sum(s.control for s in SCENARIOS)
     assert 0.25 <= controls / len(SCENARIOS) <= 0.45, "roughly a third should be controls"
     assert len(SIMS) == 10 and len({s.id for s in SIMS}) == 10

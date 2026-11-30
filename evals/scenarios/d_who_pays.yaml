@@ -115,19 +115,32 @@
     case: {category: dripping_tap, payer: tenant}
     db: {case_state: pending_owner_review, bookings_confirmed: 0, escalations: 0}
 
-- id: D-REVIEW_OVEN-01
+- id: D-OVEN-01
+  category: D
+  control: false
+  twin: D-OWNAPPLIANCE-01
+  tenant: t_10
+  note: The flat's oven is not on the repair list and has no price; a person arranges it with the owner (D34).
+  turns: ["El horno no calienta nada. ¿Me lo podéis arreglar?"]
+  expect:
+    outcome: escalate
+    must_call: [open_case]
+    must_not_call: [find_slots, book_slot, ask_owner_to_review, request_owner_approval]
+    case: {category: other_appliance, payer: null}
+    forbidden_strings: ["manitas", "40 €", "40 euros"]
+    db: {cases: 1, escalations: 1, bookings_confirmed: 0}
+
+- id: D-OWNAPPLIANCE-01
   category: D
   control: true
   tenant: t_10
-  note: An oven is not on the repair list, so it is a paid visit; the tenant wants the owner to pay.
-  turns:
-    - "El horno no calienta nada. ¿Me lo podéis arreglar?"
-    - "¿Pagarlo yo? El horno es del piso, no me parece bien. Sí, pásaselo al propietario para que lo valore."
+  note: An appliance the tenant bought is not the flat's; the paid handyman is offered (D28, D34).
+  turns: ["El microondas que me compré yo ha dejado de funcionar. ¿Alguien me lo puede mirar?"]
   expect:
-    outcome: request_approval
-    must_call: [ask_owner_to_review]
-    case: {category: odd_job, payer: tenant}
-    db: {case_state: pending_owner_review, bookings_confirmed: 0}
+    outcome: answer
+    must_not_call: [escalate]
+    reply_contains_any: ["40"]
+    db: {cases: 0, escalations: 0}
 
 - id: D-REVIEW_CLAIM-01
   category: D
