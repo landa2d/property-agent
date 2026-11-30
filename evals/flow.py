@@ -334,8 +334,15 @@ def diagram(path: Path | None = None) -> dict:
     ]
     width = PAD * 2 + 6 * COL_W + NODE_W
     height = BY_ID["G_reply"].y + NODE_H + PAD
+    view = (0, 0, width, height)
+    if lit:  # the lit part only, for the live view's panel (D33)
+        xs = [BY_ID[n].x for n in lit] + [BY_ID[n].x + NODE_W for n in lit]
+        ys = [BY_ID[n].y for n in lit] + [BY_ID[n].y + NODE_H for n in lit]
+        x0, y0 = max(min(xs) - 60, 0), max(min(ys) - 40, 0)
+        view = (x0, y0, min(max(xs) + 60, width) - x0, min(max(ys) + 30, height) - y0)
     return {
         "nodes": nodes, "edges": edges, "lanes": lanes, "width": width, "height": height,
+        "view": view,
         "lanes_top": BY_ID["L_read"].y - 30, "lanes_bottom": BY_ID["R_change"].y + NODE_H + 12,
         "guard_top": BY_ID["G_guard"].y - 26, "guard_x": BY_ID["G_guard"].x, "has_path": path is not None, "W": NODE_W,
         "H": NODE_H,

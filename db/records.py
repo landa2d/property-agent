@@ -2,7 +2,8 @@
 
 Shown under the decision diagram on the trace and scenario screens, and saved with each eval
 scenario, so a reader sees the rows behind each step: the case, the booking, the approval, the
-notifications to the owner, the handyman and the tenant, and the escalations. Read with the
+notifications to the owner, the handyman and the tenant, and the escalations. Times are in
+Madrid time; a booking shows the visit's address. Read with the
 read-only web role or as admin in the eval runner; never as the agent.
 """
 
@@ -10,9 +11,11 @@ from __future__ import annotations
 
 import datetime as dt
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 import psycopg
 
+MADRID = ZoneInfo("Europe/Madrid")
 TABLES = {
     "cases": (
         ("id", "category", "state", "payer", "estimate_eur", "cause"),
@@ -20,9 +23,10 @@ TABLES = {
         " WHERE conversation_id = %(c)s ORDER BY id",
     ),
     "bookings": (
-        ("case", "status", "visit", "handyman"),
-        "SELECT b.case_id, b.status, s.starts_at, b.handyman_id FROM bookings b"
+        ("case", "status", "visit", "handyman", "address"),
+        "SELECT b.case_id, b.status, s.starts_at, b.handyman_id, p.address FROM bookings b"
         " JOIN slots s ON s.id = b.slot_id JOIN cases k ON k.id = b.case_id"
+        " JOIN contracts c ON c.id = k.contract_id JOIN properties p ON p.id = c.property_id"
         " WHERE k.conversation_id = %(c)s ORDER BY b.id",
     ),
     "approvals": (
@@ -46,8 +50,8 @@ TABLES = {
 
 
 def _plain(value):
-    if isinstance(value, dt.datetime):
-        return value.isoformat(timespec="minutes")
+    if isinstance(value, dt.datetime):  # Madrid time, as the tenant and the handyman see it
+        return value.astimezone(MADRID).strftime("%Y-%m-%d %H:%M")
     if isinstance(value, Decimal):
         return float(value)
     return value

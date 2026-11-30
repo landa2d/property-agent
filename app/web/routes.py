@@ -33,7 +33,7 @@ from app.api.conversations import get_agent, open_conversation, session_for
 from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
-from app.web import labels, queries
+from app.web import labels, queries, system_map
 from db.records import records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
@@ -100,14 +100,14 @@ def picker(request: Request) -> HTMLResponse:
 @router.post("/chat")
 def start(fields: Form) -> Response:
     created = open_conversation(fields.get("tenant_id", ""), fields.get("contract_id") or None)
-    target = f"/chat/{created['id']}"
+    target = f"/{'live' if fields.get('live') else 'chat'}/{created['id']}"
     if draft := fields.get("draft", "").strip()[:4000]:  # a scenario's first turn (D31)
         target += "?" + urlencode({"draft": draft})
     return Response(status_code=204, headers={"HX-Redirect": target})
 
 
 @router.get("/chat/{public_id}")
-def chat(request: Request, public_id: UUID, draft: str = "") -> HTMLResponse:
+def chat(request: Request, public_id: UUID, draft: str = "", embed: bool = False) -> HTMLResponse:
     session = session_for(public_id)
     with tenant_reads(session) as conn:
         context = _chat_context(conn, session)
@@ -117,7 +117,7 @@ def chat(request: Request, public_id: UUID, draft: str = "") -> HTMLResponse:
         after = history[-1]["id"] - 1 if waiting else 0
     return _page(
         request, "chat.html", public_id=public_id, history=history, waiting=waiting,
-        after=after, poll_ms=POLL_MS, draft=draft[:4000], **context,
+        after=after, poll_ms=POLL_MS, draft=draft[:4000], embed=embed, **context,
     )  # fmt: skip
 
 
@@ -195,6 +195,55 @@ def trace(request: Request, public_id: UUID) -> HTMLResponse:
         request, "trace.html", public_id=public_id, conversation=conversation, turns=turns,
         totals=totals, flow=flow.diagram(path), records=rows,
     )  # fmt: skip
+
+
+# ---------------------------------------------------------------- live view (English)
+
+LIVE_PANELS = ("records", "flow", "log")
+LIVE_POLL_MS = 1500
+
+
+@router.get("/live")
+def live_picker(request: Request) -> HTMLResponse:
+    with connect_web() as web:
+        people = queries.tenants(web)
+    return _page(request, "picker.html", tenants=people, live=True)
+
+
+@router.get("/live/{public_id}")
+def live(request: Request, public_id: UUID) -> HTMLResponse:
+    """Four panels for a demo recording (D33): the chat, and three that refresh themselves
+    while it runs: the rows in the database, the path through the decision flow, the log."""
+    session = session_for(public_id)
+    with connect_web() as web:
+        conversation = queries.conversation(web, session.conversation_id)
+    return _page(
+        request, "live.html", public_id=public_id, conversation=conversation,
+        panels=LIVE_PANELS, poll_ms=LIVE_POLL_MS,
+    )  # fmt: skip
+
+
+@router.get("/live/{public_id}/{panel}")
+def live_panel(request: Request, public_id: UUID, panel: str) -> HTMLResponse:
+    if panel not in LIVE_PANELS:
+        raise HTTPException(404, "no such panel")
+    session = session_for(public_id)
+    with connect_web() as web:
+        if panel == "records":
+            return _page(request, "_records.html", records=records(web, session.conversation_id))
+        if panel == "flow":
+            path = flow.conversation_path(web, session.conversation_id)
+            return _page(request, "_flow.html", flow=flow.diagram(path), zoom=True)
+        turns, totals = queries.trace(web, session.conversation_id)
+    return _page(request, "_log.html", turns=turns, totals=totals)
+
+
+# ---------------------------------------------------------------- how the system works
+
+
+@router.get("/how")
+def how(request: Request) -> HTMLResponse:
+    return _page(request, "how.html", system=system_map.diagram())
 
 
 # ---------------------------------------------------------------- decision flow (English)

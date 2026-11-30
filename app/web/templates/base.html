@@ -7,16 +7,20 @@
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/htmx-2.0.4.min.js" defer></script>
 </head>
-<body>
+<body{% if embed %} class="embed"{% endif %}>
+  {% if not embed %}
   <header class="top">
     <strong>property-agent</strong>
     <nav>
       <a href="/chat">Tenant chat</a>
       <a href="/operator">Operator</a>
       <a href="/flow">Decision flow</a>
+      <a href="/live">Live view</a>
+      <a href="/how">How it works</a>
     </nav>
     <span class="note">Synthetic data · demo without login</span>
   </header>
+  {% endif %}
   <main{% block main_class %}{% endblock %}>{% block main %}{% endblock %}</main>
 </body>
 </html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Live · {{ conversation.tenant }}{% endblock %}
+{% block main_class %} class="live-main"{% endblock %}
+{% block main %}
+<div class="live-head">
+  <strong>{{ conversation.tenant }}</strong>
+  <span class="muted">{{ conversation.address }} · contract {{ conversation.contract_id }} · panels refresh every {{ poll_ms / 1000 }} s</span>
+  <a href="/trace/{{ public_id }}" target="_blank" rel="noopener">Full trace →</a>
+</div>
+<div class="live-grid">
+  <section class="live-panel tall">
+    <h2>1 · Tenant chat</h2>
+    <iframe src="/chat/{{ public_id }}?embed=1" title="Tenant chat"></iframe>
+  </section>
+  <section class="live-panel tall">
+    <h2>2 · Path through the decision flow</h2>
+    <div class="live-body live-flow" hx-get="/live/{{ public_id }}/flow" hx-trigger="load, every {{ poll_ms }}ms"></div>
+  </section>
+  <section class="live-panel">
+    <h2>3 · Database: case, visit, approvals, messages to owner and handyman</h2>
+    <div class="live-body" hx-get="/live/{{ public_id }}/records" hx-trigger="load, every {{ poll_ms }}ms"></div>
+  </section>
+  <section class="live-panel">
+    <h2>4 · Operational log (newest first)</h2>
+    <div class="live-body" hx-get="/live/{{ public_id }}/log" hx-trigger="load, every {{ poll_ms }}ms"></div>
+  </section>
+</div>
+{% endblock %}

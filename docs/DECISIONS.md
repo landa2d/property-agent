@@ -43,6 +43,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D30 | Use cases outside the contract: late rent, missed visits, neighbours, the rent account | decided |
 | D31 | Decision flow diagram with each conversation's and scenario's path | decided |
 | D32 | Extraction: model names clauses and terms, code cuts the text and checks every quote | decided |
+| D33 | Live view for the demo recording and a "how it works" map | decided |
 
 ---
 
@@ -631,3 +632,12 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **Rejected, retried once, then not trusted.** A field is rejected when its clause is unknown, its quote is not an exact substring of that clause (rule 5), or its value does not validate. The rejections go back to the model once with the reasons; a field still rejected is stored as `ambiguous` on its clause, with the whole clause as the quote, or `not_stated` without one. Both make the agent escalate (rule 6) instead of using a guessed value.
 - **What is not read from the PDF:** the contract, property, owner and tenant ids. The property manager knows which flat a lease is for; extraction fills the terms and clauses.
 - **Where results go:** `data/extracted/<id>.json` (same `ResolvedContract` shape as `data/contracts/`), loaded with `CONTRACT_SOURCE=extracted` and `contracts.source = 'extracted'`; scores in `evals/results/extraction_<date>_<model>_<sha>.json`, per field and per wording variant. Agent eval runs on extracted contracts are saved with an `_extracted` suffix, so they never replace the seed run the README uses.
+
+## D33 — Live view for the demo recording and a "how it works" map
+
+**Status:** decided (2026-11-30). Asked for by the author for the Phase 8 video and README.
+
+- **`/live/{id}`: one page, four panels**, rather than four browser tabs: the tenant chat, the conversation's path through the decision flow (zoomed to the lit part), the rows it left (case, visit with day, time and address, approvals, notifications to the owner and the handyman, escalations) and the operational log, newest first. The three side panels poll their fragment every 1.5 s with HTMX (`hx-trigger="every …"`), so they change while the agent works; no new dependency, no WebSocket. `/live` is the tenant picker for it.
+- **The chat is the real chat page in a frame** (`/chat/{id}?embed=1`, without the site header and the cases column, which the database panel already shows). Framing was denied to every page (D26); it is now allowed to this app's own pages only (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`). Another site still cannot frame the operator's Approve button, which was the reason for D26; the app renders no user HTML (autoescaped templates), so no same-origin page can be made to frame it against the user.
+- **Bookings in the records now show the visit's address, and times are in Madrid time**, as the tenant and the handyman see them.
+- **`/how`: the stages of the system** as a clickable map (`app/web/system_map.py`): input, code with no LLM, LLM call, database, person, each in its own colour. A click shows what the stage does, whether it uses an LLM, what it reads and writes and where it is in the repo. Plain links and CSS `:target`, no JavaScript. The bottom row shows what runs before go-live and in testing (extraction, evals).

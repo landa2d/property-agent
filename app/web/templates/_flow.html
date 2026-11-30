@@ -1,6 +1,6 @@
 {# The decision flow (D31). `flow` comes from evals.flow.diagram(); lit parts are the path. #}
 <div class="flow-wrap">
-<svg class="flow{% if flow.has_path %} has-path{% endif %}" viewBox="0 0 {{ flow.width }} {{ flow.height }}" width="{{ flow.width }}" role="img" aria-label="Decision flow of the tenant agent">
+<svg class="flow{% if flow.has_path %} has-path{% endif %}" {% if zoom %}viewBox="{{ flow.view | join(' ') }}"{% else %}viewBox="0 0 {{ flow.width }} {{ flow.height }}" width="{{ flow.width }}"{% endif %} role="img" aria-label="Decision flow of the tenant agent">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
     <marker id="arrow-lit" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead lit"/></marker>

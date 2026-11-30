@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}How it works · property-agent{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block main %}
+<h1>How the system works</h1>
+<p class="muted">
+  One tenant message goes left to right along the top row. The agent model can loop through the
+  tools several times before it answers. Click a box to see what it does, whether it uses an LLM,
+  and what it reads and writes. The bottom row runs before go-live and in testing.
+</p>
+<div class="how-legend">
+  {% for k, label in system.kinds.items() %}<span class="chip k-{{ k }}">{{ label }}</span>{% endfor %}
+</div>
+<div class="how-layout">
+  <div class="flow-wrap">
+    <svg class="how" viewBox="0 0 {{ system.width }} {{ system.height }}" width="{{ system.width }}" role="img" aria-label="Stages of the agent system">
+      <defs>
+        <marker id="how-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+      </defs>
+      <text class="lane-label" x="20" y="34">At run time: one tenant message</text>
+      <line class="divider" x1="10" x2="{{ system.width - 10 }}" y1="{{ system.offline_y - 10 }}" y2="{{ system.offline_y - 10 }}"/>
+      <text class="lane-label" x="20" y="{{ system.offline_y + 8 }}">Before go-live and in testing</text>
+      {% for e in system.edges %}
+      <line class="edge" x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" marker-end="url(#how-arrow)"/>
+      {% if e.label %}<text class="edge-label" x="{{ e.lx }}" y="{{ e.ly }}" text-anchor="{{ e.anchor }}">{{ e.label }}</text>{% endif %}
+      {% endfor %}
+      {% for s in system.stages %}
+      <a href="#stage-{{ s.id }}" class="stage k-{{ s.kind }}">
+        <rect x="{{ s.x }}" y="{{ s.y }}" width="{{ system.box_w }}" height="{{ system.box_h }}" rx="9"/>
+        <text class="kind" x="{{ s.x + 10 }}" y="{{ s.y + 16 }}">{{ system.kinds[s.kind] }}</text>
+        <text class="title" x="{{ s.x + 10 }}" y="{{ s.y + 35 }}">{{ s.title }}</text>
+        <text class="sub" x="{{ s.x + 10 }}" y="{{ s.y + 51 }}">{{ s.subtitle }}</text>
+      </a>
+      {% endfor %}
+    </svg>
+  </div>
+  <aside class="how-cards">
+    <div class="how-hint muted">Click a box in the diagram.</div>
+    {% for s in system.stages %}
+    <article id="stage-{{ s.id }}" class="how-card k-{{ s.kind }}">
+      <span class="chip k-{{ s.kind }}">{{ system.kinds[s.kind] }}</span>
+      <h2>{{ s.title }}</h2>
+      <p>{{ s.what }}</p>
+      <dl>
+        <dt>Uses an LLM</dt><dd>{{ "Yes" if s.kind == "llm" else "No" }}</dd>
+        <dt>Reads</dt><dd>{{ s.reads }}</dd>
+        <dt>Writes</dt><dd>{{ s.writes }}</dd>
+        <dt>In the repo</dt><dd><code>{{ s.where }}</code></dd>
+      </dl>
+    </article>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{# The operational log of a conversation, newest first (D33). `turns`/`totals` from queries.trace. #}
+<div class="log-totals small muted">
+  {{ totals.turns }} turns · {{ totals.model_calls }} model calls · {{ totals.tool_calls }} tool calls
+  · {{ totals.tool_errors }} refused · ${{ "%.4f" | format(totals.cost_usd) }}
+</div>
+{% if not turns %}<p class="muted small">Waiting for the first message.</p>{% endif %}
+<ol class="log">
+{% for turn in turns | reverse %}
+  {% for i in turn.items | reverse %}
+  {% set p = i.data.payload or {} %}
+  <li class="log-{{ i.kind }}">
+    <time>{{ i.at.strftime("%H:%M:%S") }}</time>
+    {% if i.kind == "user" %}<b>tenant</b> {{ i.data.text | truncate(90) }}
+    {% elif i.kind == "assistant" %}<b>reply shown</b> {{ i.data.text | truncate(90) }}
+    {% elif i.kind == "model_call" %}<b class="k-llm">LLM</b> {{ p.model }}{% if p.error %} <span class="error">{{ p.error | truncate(60) }}</span>{% else %} → {% if p.tools %}{{ p.tools | join(", ") }}{% else %}text{% endif %} · {{ i.data.latency_ms }} ms · ${{ "%.4f" | format(i.data.cost_usd or 0) }}{% endif %}
+    {% elif i.kind == "tool_call" %}<b class="k-code">tool</b> <code>{{ p.tool }}</code>{% if p.input %} <span class="muted">{{ p.input | tojson | truncate(70) }}</span>{% endif %}
+    {% elif i.kind == "tool_error" %}<b class="error">refused</b> <code>{{ p.tool }}</code> {{ p.error | truncate(80) }}
+    {% elif i.kind == "output_blocked" %}<b class="error">guard blocked</b> {{ p.kinds | join(", ") }}
+    {% elif i.kind == "reply" %}<b class="k-code">guard ok</b> cites {{ (p.cited_clause_ids or []) | join(", ") or "none" }}{% if p.fallback %} · fallback{% endif %}
+    {% elif i.kind == "transition" %}<b class="k-db">case {{ i.data.case_id }}</b> {{ i.data["from"] or "new" }} → {{ i.data.to }} ({{ i.data.actor }})
+    {% elif i.kind == "approval_requested" %}<b class="k-db">approval</b> case {{ i.data.case_id }}, {{ i.data.amount_eur }} € → owner
+    {% elif i.kind == "approval_decided" %}<b class="k-person">owner</b> case {{ i.data.case_id }}: {{ i.data.decision }}
+    {% elif i.kind == "notification" %}<b class="k-db">outbox</b> {{ i.data.kind }} → {{ i.data.recipient }}
+    {% else %}<b>{{ i.kind }}</b>{% endif %}
+  </li>
+  {% endfor %}
+{% endfor %}
+</ol>
