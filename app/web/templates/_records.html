@@ -1,14 +1,17 @@
 {# What the conversation left in the database (D31). `records` comes from db.records. #}
 <div class="records">
-{% for name, rows in records.items() %}
+{% set empty = records | dictsort | selectattr(1, "equalto", []) | map(attribute=0) | list %}
+{% if empty %}
+  <p class="records-empty">{% for name in records if name in empty %}<span class="pill empty">{{ name | capitalize }} 0</span>{% endfor %}
+  {% if empty | length == records | length %}<span class="muted small">Nothing written yet.</span>{% endif %}</p>
+{% endif %}
+{% for name, rows in records.items() if rows %}
   <section>
-    <h3>{{ name | capitalize }} <span class="muted">({{ rows | length }})</span></h3>
-    {% if rows %}
+    <h3>{{ name | capitalize }} <span class="count">{{ rows | length }}</span></h3>
     <table>
       <thead><tr>{% for k in rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr></thead>
-      <tbody>{% for r in rows %}<tr>{% for k, v in r.items() %}<td>{% if v is mapping %}{% for a, b in v.items() %}<code>{{ a }}</code> {{ b }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif v is none %}<span class="muted">–</span>{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      <tbody>{% for r in rows %}<tr>{% for k, v in r.items() %}<td{% if k in ("state", "status") %} class="val val-{{ v }}"{% endif %}>{% if v is mapping %}{% for a, b in v.items() %}<code>{{ a }}</code> {{ b }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% elif v is none %}<span class="muted">–</span>{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
     </table>
-    {% else %}<p class="muted small">none</p>{% endif %}
   </section>
 {% endfor %}
 </div>

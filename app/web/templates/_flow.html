@@ -30,8 +30,9 @@
   {% endfor %}
 </svg>
 </div>
-<p class="legend small">
-  <span class="key step"></span>step <span class="key decision"></span>decision <span class="key escalate"></span>to a person
-  <span class="key owner"></span>owner <span class="key end"></span>outcome
-  {% if flow.has_path %}· numbers: order reached · lit: proven by the records (tool calls, escalations, citations, owner decisions); a step that leaves no record, such as an offer the tenant declined, stays dim · red: a tool refused the call there{% endif %}
-</p>
+<div class="legend small">
+  <span><span class="key step"></span>step</span> <span><span class="key decision"></span>decision</span>
+  <span><span class="key escalate"></span>to a person</span> <span><span class="key owner"></span>owner</span>
+  <span><span class="key end"></span>outcome</span>
+  {% if flow.has_path %}<details><summary>How to read the path</summary>Numbers give the order the steps were reached. A step is lit only when the records prove it (tool calls, escalations, citations, owner decisions); a step that leaves no record, such as an offer the tenant declined, stays dim. A red dashed box is where a tool refused the call.</details>{% endif %}
+</div>

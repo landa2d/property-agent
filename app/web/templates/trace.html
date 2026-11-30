@@ -5,7 +5,7 @@
 <h1>What the agent did and why</h1>
 <p class="muted">
   Conversation with {{ conversation.tenant }} ({{ conversation.tenant_id }}), contract {{ conversation.contract_id }},
-  {{ conversation.address }}. Started {{ conversation.created_at.strftime("%d/%m/%Y %H:%M") }} UTC.
+  {{ conversation.address }}. Started {{ conversation.created_at | madrid("%d/%m/%Y %H:%M") }} (Madrid time).
   <a href="/chat/{{ public_id }}">Back to the chat</a>
 </p>
 <div class="totals">
@@ -31,7 +31,7 @@
   {% for i in turn.items %}
     {% set p = i.data.payload or {} %}
     <li class="ev ev-{{ i.kind }}">
-      <time>{{ i.at.strftime("%H:%M:%S") }}</time>
+      <time>{{ i.at | madrid }}</time>
       {% if i.kind == "user" %}
         <div class="label">Tenant</div><div class="said">{{ i.data.text }}</div>
       {% elif i.kind == "assistant" %}

@@ -68,6 +68,7 @@ def test_the_panels_show_the_booking_with_its_address_path_and_log(client, seede
     ).fetchone()[0]
     assert "Bookings" in rows and "confirmed" in rows and address in rows
     assert "booking_confirmed" in rows and "handyman" in rows
+    assert "starts_at" in rows and "+00:00" not in rows, "payload times in Madrid time too"
     flow = client.get(f"/live/{public_id}/flow").text
     assert 'class="flow has-path"' in flow and "viewBox" in flow and 'width="' not in flow[:400]
     log = client.get(f"/live/{public_id}/log").text
@@ -86,3 +87,19 @@ def test_how_it_works_explains_every_stage(client):  # noqa: F811
     assert kinds == set(system_map.KINDS)
     ends = {b for _, b, _ in system_map.EDGES} | {a for a, _, _ in system_map.EDGES}
     assert ends <= set(system_map.BY_ID)
+
+
+def test_payload_times_are_shown_in_madrid_time():
+    from db.records import _plain
+
+    shown = _plain({"slot_id": 2, "starts_at": "2026-12-02T15:00:00+00:00", "note": "2026"})
+    assert shown == {"slot_id": 2, "starts_at": "2026-12-02 16:00", "note": "2026"}
+
+
+def test_log_times_are_madrid_time():
+    import datetime as dt
+
+    from app.web.routes import templates
+
+    utc = dt.datetime(2026, 11, 30, 18, 46, 53, tzinfo=dt.UTC)
+    assert templates.env.filters["madrid"](utc) == "19:46:53"

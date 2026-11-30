@@ -34,7 +34,7 @@ from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.web import labels, queries, system_map
-from db.records import records
+from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
 from evals import flow
@@ -45,6 +45,8 @@ STATIC = Path(__file__).parent / "static"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals["labels"] = labels
 templates.env.filters["pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
+# Times on screen in Madrid time, like the records panel and what the tenant is told (D33).
+templates.env.filters["madrid"] = lambda t, fmt="%H:%M:%S": t.astimezone(MADRID).strftime(fmt)
 
 MAX_FORM_BYTES = 16_000
 POLL_MS = 700

@@ -54,6 +54,19 @@ def _plain(value):
         return value.astimezone(MADRID).strftime("%Y-%m-%d %H:%M")
     if isinstance(value, Decimal):
         return float(value)
+    if isinstance(value, dict):  # a notification's payload: its times too
+        return {k: _plain(_when(v)) for k, v in value.items()}
+    return value
+
+
+def _when(value):
+    """An ISO timestamp with a zone inside a JSON payload, as a datetime; anything else as is."""
+    if isinstance(value, str) and len(value) >= 20 and value[10:11] == "T":
+        try:
+            parsed = dt.datetime.fromisoformat(value)
+        except ValueError:
+            return value
+        return parsed if parsed.tzinfo else value
     return value
 
 

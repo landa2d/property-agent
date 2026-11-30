@@ -10,13 +10,12 @@
 <body{% if embed %} class="embed"{% endif %}>
   {% if not embed %}
   <header class="top">
-    <strong>property-agent</strong>
+    <strong class="brand">property-agent</strong>
     <nav>
-      <a href="/chat">Tenant chat</a>
-      <a href="/operator">Operator</a>
-      <a href="/flow">Decision flow</a>
-      <a href="/live">Live view</a>
-      <a href="/how">How it works</a>
+      {% set here = request.url.path %}
+      {% for href, label in [("/chat", "Tenant chat"), ("/operator", "Operator"), ("/flow", "Decision flow"), ("/live", "Live view"), ("/how", "How it works")] %}
+      <a href="{{ href }}"{% if here == href or here.startswith(href ~ "/") %} class="current" aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
     </nav>
     <span class="note">Synthetic data · demo without login</span>
   </header>

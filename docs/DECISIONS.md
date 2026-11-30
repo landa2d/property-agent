@@ -644,6 +644,13 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **The chat is the real chat page in a frame** (`/chat/{id}?embed=1`, without the site header and the cases column, which the database panel already shows). Framing was denied to every page (D26); it is now allowed to this app's own pages for the embedded chat only (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`; narrowed to that page in D36). Another site still cannot frame the operator's Approve button, which was the reason for D26; the app renders no user HTML (autoescaped templates), so no same-origin page can be made to frame it against the user.
 - **Bookings in the records now show the visit's address, and times are in Madrid time**, as the tenant and the handyman see them.
 - **`/how`: the stages of the system** as a clickable map (`app/web/system_map.py`): input, code with no LLM, LLM call, database, person, each in its own colour. A click shows what the stage does, whether it uses an LLM, what it reads and writes and where it is in the repo. Plain links and CSS `:target`, no JavaScript. The bottom row shows what runs before go-live and in testing (extraction, evals).
+- **Visual pass for the recording (2026-11-30, asked for by the author).**
+  - Darker borders and secondary text (muted text about 7:1 on white), a dark top bar that marks the current page, and numbered panel titles with a short subtitle.
+  - The embedded chat no longer repeats the tenant's name and address shown above it.
+  - Empty tables collapse into one line of counts.
+  - States are coloured by meaning, and each log entry has a coloured kind label.
+  - The flow legend's explanation is folded under "How to read the path".
+  - Every time on screen is Madrid time: the log, the trace, and the times inside a notification's details.
 
 ## D34 — Appliances of the flat not on the repair list go to the owner, with no price
 
