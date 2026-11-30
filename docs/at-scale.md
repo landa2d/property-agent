@@ -19,3 +19,4 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Rate limiting per client and a spending cap on the agent endpoint (D21).
 - A per-tenant daily cap on repair cases and escalations (D25).
 - A diagnosis visit and a quote for appliances the catalogue does not price (oven, hob…), sent to the owner to approve, instead of handing the case to a person (D34).
+- Route by message: a cheaper model (Haiku 5.5) for read-only questions and Sonnet 5.5 for repairs, if a measured run shows Haiku meets the gates on those categories (D35).

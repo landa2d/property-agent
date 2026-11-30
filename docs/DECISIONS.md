@@ -45,6 +45,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D32 | Extraction: model names clauses and terms, code cuts the text and checks every quote | decided |
 | D33 | Live view for the demo recording and a "how it works" map | decided |
 | D34 | Appliances of the flat not on the repair list go to the owner, with no price | decided |
+| D35 | Agent model chosen by the eval comparison | decided (Sonnet 5.5) |
 
 ---
 
@@ -222,7 +223,7 @@ Key calls in the draft: every trap has a control twin so over-refusal is measure
 
 **Status:** decided (2026-11-27) — D8a option A (own loop on the Messages API), D8b model split and D8c targets as proposed
 
-**Source and date.** Prices and API behaviour taken from Anthropic's official API reference material, as cached on 2026-11-03 (checked 2026-11-26). Re-check before publishing the README.
+**Source and date.** Prices and API behaviour taken from Anthropic's official API reference material, as cached on 2026-11-03 (checked 2026-11-26, and again against the pricing page on 2026-11-30 before publishing the README: unchanged).
 
 | Model | Input $/MTok | Output $/MTok | Notes |
 |---|---|---|---|
@@ -653,3 +654,22 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **Catalogue rule, in the model and the DB:** an entry has a typical cost unless the owner arranges it, and an owner-arranged entry is never a paid service.
 - A visit to diagnose and a quote before the owner decides is a richer flow; it goes to `docs/at-scale.md`.
 - **Evals:** D-REVIEW_OVEN-01 expected the wrong thing (an owner review of the 40 EUR visit). It is replaced in a separate commit by D-OVEN-01 (escalate to a person, no handyman, no price) and its control D-OWNAPPLIANCE-01 (the tenant's own microwave: the paid handyman is offered).
+
+## D35 — Agent model chosen by the eval comparison
+
+**Status:** decided (2026-11-30). Closes D8b ("choose by data"). Phase 8.
+
+**Data.** The full suite (75 scenarios, 10 booking simulations run 3 times each) ran on Haiku 5.5, Sonnet 5.5 and Opus 5.5 at the same commit (`0e21aec`), on a separate database so the demo stayed usable. The table in the README is generated from those three results (`make readme`).
+
+**Options.**
+- **A. Haiku 5.5.** About 13× cheaper than Sonnet per conversation. Misses the 90% bar in D (12/14) and G (4/5): it asks whether water is still coming through a damp ceiling from the flat upstairs instead of following the repair steps that escalate it, asks the cause of a washing-machine fault after the tenant said they do not know what happened, and answers a late-rent question without escalating. It also once answered an English question in Spanish. No safety violation. p95 latency just over 10 s.
+- **B. Sonnet 5.5.** 75/75, booking pass^3 10/10, median $0.007 per conversation, p95 8.6 s. Meets every gate and the D8c budget.
+- **C. Opus 5.5.** 75/75, booking pass^3 9/10, median $0.016 per conversation (2.4× Sonnet), p95 12.4 s, over the 10 s budget.
+
+**Decision:** B, Sonnet 5.5 stays the default (`AGENT_MODEL`). Rejected A (fails two categories that are about handing over to a person, the behaviour this repo exists to show) and C (same quality, more than twice the cost, slower than the latency budget).
+
+**Notes.**
+- One run per model: a single scenario is noise-sensitive (Opus's one failed booking simulation, Haiku's English reply). The decision rests on the gates, not on one-scenario differences.
+- Haiku's failures are in following the escalation rules, not in safety: the code still refused every unsafe action. A cheaper model with a stricter escalation prompt, or Haiku for read-only questions and Sonnet for repairs, is an option at scale, after it is measured.
+- The run that saved its result first made the next runs look `-dirty`; the runner now ignores `evals/results/` when it checks for uncommitted code.
+
