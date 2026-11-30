@@ -388,6 +388,7 @@ def run(
     tenant_sim=None,
     sim_runs: int = SIM_RUNS,
 ) -> dict:
+    sha = _sha()  # the code that runs: taken before, so edits made meanwhile do not count
     ref, contracts = load_reference(), load_contracts()
     with psycopg.connect(get_settings().database_url, autocommit=True) as admin:
         scenario_results = [
@@ -402,7 +403,7 @@ def run(
             "date": dt.date.today().isoformat(),
             "agent": getattr(probe, "name", "?"),
             "model": getattr(probe, "model", "?"),
-            "sha": _sha(),
+            "sha": sha,
             "contracts": get_settings().contract_source,
             "judge": getattr(judge, "model", None),
             "sim_runs": sim_runs,
