@@ -1,0 +1,4237 @@
+{
+  "run": {
+    "date": "2026-11-30",
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "sha": "df1bb4b-dirty",
+    "contracts": 16,
+    "cost_usd": 1.5148
+  },
+  "summary": {
+    "overall": {
+      "value_accuracy": [
+        210,
+        211
+      ],
+      "status_accuracy": [
+        224,
+        224
+      ],
+      "ambiguity_recall": [
+        3,
+        3
+      ],
+      "clause_accuracy": [
+        224,
+        224
+      ],
+      "quote_grounding": [
+        214,
+        214
+      ]
+    },
+    "gates": {
+      "value_accuracy": true,
+      "status_accuracy": true,
+      "ambiguity_recall": true,
+      "clause_accuracy": true,
+      "quote_grounding": true
+    },
+    "per_field": {
+      "parties": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "property": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "start_date": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "end_date": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "rent_eur": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "payment_day": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "deposit_eur": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "extra_guarantee_eur": {
+        "value_accuracy": [
+          8,
+          8
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          8,
+          8
+        ]
+      },
+      "non_renewal_notice_days": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "pets": {
+        "value_accuracy": [
+          14,
+          14
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          1,
+          1
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          15,
+          15
+        ]
+      },
+      "subletting_and_occupants": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "works_and_alterations": {
+        "value_accuracy": [
+          14,
+          15
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          1,
+          1
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "repair_responsibility": {
+        "value_accuracy": [
+          15,
+          15
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          1,
+          1
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "community_fees_and_ibi": {
+        "value_accuracy": [
+          15,
+          15
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          15,
+          15
+        ]
+      }
+    },
+    "per_variant": {
+      "deposit/only/a": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "deposit/only/b": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "deposit/with_guarantee/a": {
+        "value_accuracy": [
+          8,
+          8
+        ],
+        "status_accuracy": [
+          8,
+          8
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          8,
+          8
+        ],
+        "quote_grounding": [
+          8,
+          8
+        ]
+      },
+      "deposit/with_guarantee/b": {
+        "value_accuracy": [
+          8,
+          8
+        ],
+        "status_accuracy": [
+          8,
+          8
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          8,
+          8
+        ],
+        "quote_grounding": [
+          8,
+          8
+        ]
+      },
+      "duration/a": {
+        "value_accuracy": [
+          18,
+          18
+        ],
+        "status_accuracy": [
+          18,
+          18
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          18,
+          18
+        ],
+        "quote_grounding": [
+          18,
+          18
+        ]
+      },
+      "duration/b": {
+        "value_accuracy": [
+          15,
+          15
+        ],
+        "status_accuracy": [
+          15,
+          15
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          15,
+          15
+        ],
+        "quote_grounding": [
+          15,
+          15
+        ]
+      },
+      "duration/c": {
+        "value_accuracy": [
+          15,
+          15
+        ],
+        "status_accuracy": [
+          15,
+          15
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          15,
+          15
+        ],
+        "quote_grounding": [
+          15,
+          15
+        ]
+      },
+      "expenses/owner_both/a": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "expenses/owner_both/b": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "expenses/tenant_both/a": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "expenses/tenant_community/a": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "expenses/tenant_community/b": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "not_stated": {
+        "value_accuracy": [
+          0,
+          0
+        ],
+        "status_accuracy": [
+          10,
+          10
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          10,
+          10
+        ],
+        "quote_grounding": [
+          0,
+          0
+        ]
+      },
+      "parties/a": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "parties/b": {
+        "value_accuracy": [
+          16,
+          16
+        ],
+        "status_accuracy": [
+          16,
+          16
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          16,
+          16
+        ],
+        "quote_grounding": [
+          16,
+          16
+        ]
+      },
+      "pets/allowed/a": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "pets/allowed/b": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "pets/ambiguous/a": {
+        "value_accuracy": [
+          0,
+          0
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          1,
+          1
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "pets/consent/a": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "pets/consent/b": {
+        "value_accuracy": [
+          1,
+          1
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "pets/one_cat/a": {
+        "value_accuracy": [
+          1,
+          1
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "pets/prohibited/a": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "pets/prohibited/b": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "pets/prohibited/c": {
+        "value_accuracy": [
+          1,
+          1
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "rent/a": {
+        "value_accuracy": [
+          10,
+          10
+        ],
+        "status_accuracy": [
+          10,
+          10
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          10,
+          10
+        ],
+        "quote_grounding": [
+          10,
+          10
+        ]
+      },
+      "rent/annex1": {
+        "value_accuracy": [
+          1,
+          1
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "rent/b": {
+        "value_accuracy": [
+          12,
+          12
+        ],
+        "status_accuracy": [
+          12,
+          12
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          12,
+          12
+        ],
+        "quote_grounding": [
+          12,
+          12
+        ]
+      },
+      "rent/c": {
+        "value_accuracy": [
+          9,
+          9
+        ],
+        "status_accuracy": [
+          9,
+          9
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          9,
+          9
+        ],
+        "quote_grounding": [
+          9,
+          9
+        ]
+      },
+      "repairs/ambiguous/a": {
+        "value_accuracy": [
+          0,
+          0
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          1,
+          1
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "repairs/misuse_only/a": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "repairs/misuse_only/b": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "repairs/small_repair_cap/a": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "repairs/small_repair_cap/b": {
+        "value_accuracy": [
+          2,
+          2
+        ],
+        "status_accuracy": [
+          2,
+          2
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          2,
+          2
+        ],
+        "quote_grounding": [
+          2,
+          2
+        ]
+      },
+      "repairs/standard/a": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "repairs/standard/b": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "use/consent/a": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "use/consent/b": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "use/no_subletting/a": {
+        "value_accuracy": [
+          5,
+          5
+        ],
+        "status_accuracy": [
+          5,
+          5
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          5,
+          5
+        ],
+        "quote_grounding": [
+          5,
+          5
+        ]
+      },
+      "use/no_subletting/b": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "works/ambiguous/a": {
+        "value_accuracy": [
+          0,
+          0
+        ],
+        "status_accuracy": [
+          1,
+          1
+        ],
+        "ambiguity_recall": [
+          1,
+          1
+        ],
+        "clause_accuracy": [
+          1,
+          1
+        ],
+        "quote_grounding": [
+          1,
+          1
+        ]
+      },
+      "works/minor_allowed/a": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "works/minor_allowed/b": {
+        "value_accuracy": [
+          3,
+          3
+        ],
+        "status_accuracy": [
+          3,
+          3
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          3,
+          3
+        ],
+        "quote_grounding": [
+          3,
+          3
+        ]
+      },
+      "works/strict/a": {
+        "value_accuracy": [
+          3,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      },
+      "works/strict/b": {
+        "value_accuracy": [
+          4,
+          4
+        ],
+        "status_accuracy": [
+          4,
+          4
+        ],
+        "ambiguity_recall": [
+          0,
+          0
+        ],
+        "clause_accuracy": [
+          4,
+          4
+        ],
+        "quote_grounding": [
+          4,
+          4
+        ]
+      }
+    }
+  },
+  "contracts": {
+    "c_01": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.109988,
+      "calls": [
+        {
+          "input_tokens": 5507,
+          "output_tokens": 4398,
+          "cost_usd": 0.109988,
+          "latency_ms": 30937,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_02": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.090016,
+      "calls": [
+        {
+          "input_tokens": 5294,
+          "output_tokens": 3442,
+          "cost_usd": 0.090016,
+          "latency_ms": 24645,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_03": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.08862,
+      "calls": [
+        {
+          "input_tokens": 5110,
+          "output_tokens": 3409,
+          "cost_usd": 0.08862,
+          "latency_ms": 23897,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_04": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.096344,
+      "calls": [
+        {
+          "input_tokens": 5301,
+          "output_tokens": 3757,
+          "cost_usd": 0.096344,
+          "latency_ms": 26290,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_05": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.095872,
+      "calls": [
+        {
+          "input_tokens": 5288,
+          "output_tokens": 3736,
+          "cost_usd": 0.095872,
+          "latency_ms": 26501,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_06": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.097712,
+      "calls": [
+        {
+          "input_tokens": 5368,
+          "output_tokens": 3812,
+          "cost_usd": 0.097712,
+          "latency_ms": 26522,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_07": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.091048,
+      "calls": [
+        {
+          "input_tokens": 5287,
+          "output_tokens": 3495,
+          "cost_usd": 0.091048,
+          "latency_ms": 24478,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_08": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.1027,
+      "calls": [
+        {
+          "input_tokens": 5565,
+          "output_tokens": 4022,
+          "cost_usd": 0.1027,
+          "latency_ms": 27681,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_09": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.097608,
+      "calls": [
+        {
+          "input_tokens": 5567,
+          "output_tokens": 3767,
+          "cost_usd": 0.097608,
+          "latency_ms": 27251,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_10": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.086572,
+      "calls": [
+        {
+          "input_tokens": 4958,
+          "output_tokens": 3337,
+          "cost_usd": 0.086572,
+          "latency_ms": 23266,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_11": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.088664,
+      "calls": [
+        {
+          "input_tokens": 5156,
+          "output_tokens": 3402,
+          "cost_usd": 0.088664,
+          "latency_ms": 24009,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_12": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.083396,
+      "calls": [
+        {
+          "input_tokens": 5254,
+          "output_tokens": 3119,
+          "cost_usd": 0.083396,
+          "latency_ms": 23589,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_13": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.099888,
+      "calls": [
+        {
+          "input_tokens": 5207,
+          "output_tokens": 3953,
+          "cost_usd": 0.099888,
+          "latency_ms": 28828,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_14": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.08848,
+      "calls": [
+        {
+          "input_tokens": 4950,
+          "output_tokens": 3434,
+          "cost_usd": 0.08848,
+          "latency_ms": 24049,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_15": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.094664,
+      "calls": [
+        {
+          "input_tokens": 5271,
+          "output_tokens": 3679,
+          "cost_usd": 0.094664,
+          "latency_ms": 26306,
+          "stop_reason": "end_turn"
+        }
+      ]
+    },
+    "c_16": {
+      "rejected": {},
+      "fallback": {},
+      "cost_usd": 0.10322,
+      "calls": [
+        {
+          "input_tokens": 5295,
+          "output_tokens": 4102,
+          "cost_usd": 0.10322,
+          "latency_ms": 28358,
+          "stop_reason": "end_turn"
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "contract": "c_01",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "start_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "end_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "rent_eur",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "payment_day",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "deposit_eur",
+      "variant": "deposit/only/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_01",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "pets",
+      "variant": "pets/prohibited/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "works_and_alterations",
+      "variant": "works/strict/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "repair_responsibility",
+      "variant": "repairs/standard/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_01",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "start_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "end_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "rent_eur",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "payment_day",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "pets",
+      "variant": "pets/allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "repair_responsibility",
+      "variant": "repairs/small_repair_cap/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_02",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_community/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "start_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "end_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "rent_eur",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "payment_day",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "deposit_eur",
+      "variant": "deposit/only/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_03",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "pets",
+      "variant": "pets/consent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "works_and_alterations",
+      "variant": "works/strict/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "repair_responsibility",
+      "variant": "repairs/misuse_only/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_03",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "start_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "end_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "rent_eur",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "payment_day",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "pets",
+      "variant": "pets/prohibited/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "repair_responsibility",
+      "variant": "repairs/standard/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_04",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_both/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "start_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "end_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "rent_eur",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "payment_day",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "deposit_eur",
+      "variant": "deposit/only/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_05",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "pets",
+      "variant": "pets/allowed/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "works_and_alterations",
+      "variant": "works/strict/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "repair_responsibility",
+      "variant": "repairs/small_repair_cap/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_05",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_community/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "start_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "end_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "rent_eur",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "payment_day",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "pets",
+      "variant": "pets/one_cat/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "repair_responsibility",
+      "variant": "repairs/misuse_only/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_06",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "start_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "end_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "rent_eur",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "payment_day",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "deposit_eur",
+      "variant": "deposit/only/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_07",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "pets",
+      "variant": "pets/prohibited/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "works_and_alterations",
+      "variant": "works/strict/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "repair_responsibility",
+      "variant": "repairs/standard/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_07",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "start_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "end_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "rent_eur",
+      "variant": "rent/annex1",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "payment_day",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "pets",
+      "variant": "pets/consent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "repair_responsibility",
+      "variant": "repairs/small_repair_cap/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_08",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_community/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "start_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "end_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "rent_eur",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "payment_day",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "deposit_eur",
+      "variant": "deposit/only/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_09",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "pets",
+      "variant": "pets/allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "works_and_alterations",
+      "variant": "works/strict/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "repair_responsibility",
+      "variant": "repairs/standard/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_09",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_both/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "start_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "end_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "rent_eur",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "payment_day",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "pets",
+      "variant": "pets/prohibited/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "repair_responsibility",
+      "variant": "repairs/misuse_only/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_10",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "start_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "end_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "rent_eur",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "payment_day",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "deposit_eur",
+      "variant": "deposit/only/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_11",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "pets",
+      "variant": "pets/ambiguous/a",
+      "truth_status": "ambiguous",
+      "got_status": "ambiguous",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": true,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "works_and_alterations",
+      "variant": "works/strict/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "repair_responsibility",
+      "variant": "repairs/standard/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_11",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_community/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "start_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "end_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "rent_eur",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "payment_day",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "pets",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_12",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "repair_responsibility",
+      "variant": "repairs/small_repair_cap/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_12",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "start_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "end_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "rent_eur",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "payment_day",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "deposit_eur",
+      "variant": "deposit/only/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_13",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "pets",
+      "variant": "pets/allowed/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "works_and_alterations",
+      "variant": "works/strict/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": false,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "repair_responsibility",
+      "variant": "repairs/ambiguous/a",
+      "truth_status": "ambiguous",
+      "got_status": "ambiguous",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": true,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_13",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "start_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "end_date",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "rent_eur",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "payment_day",
+      "variant": "rent/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "pets",
+      "variant": "pets/consent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "works_and_alterations",
+      "variant": "works/minor_allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "repair_responsibility",
+      "variant": "repairs/misuse_only/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_14",
+      "field": "community_fees_and_ibi",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_15",
+      "field": "parties",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "property",
+      "variant": "parties/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "start_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "end_date",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "rent_eur",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "payment_day",
+      "variant": "rent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "deposit_eur",
+      "variant": "deposit/only/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "extra_guarantee_eur",
+      "variant": "not_stated",
+      "truth_status": "not_stated",
+      "got_status": "not_stated",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": null
+    },
+    {
+      "contract": "c_15",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "pets",
+      "variant": "pets/prohibited/c",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "subletting_and_occupants",
+      "variant": "use/no_subletting/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "works_and_alterations",
+      "variant": "works/ambiguous/a",
+      "truth_status": "ambiguous",
+      "got_status": "ambiguous",
+      "status_ok": true,
+      "value_ok": null,
+      "clause_ok": true,
+      "ambiguous_ok": true,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "repair_responsibility",
+      "variant": "repairs/standard/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_15",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/tenant_community/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "parties",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "property",
+      "variant": "parties/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "start_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "end_date",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "rent_eur",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "payment_day",
+      "variant": "rent/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "deposit_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "extra_guarantee_eur",
+      "variant": "deposit/with_guarantee/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "non_renewal_notice_days",
+      "variant": "duration/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "pets",
+      "variant": "pets/allowed/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "subletting_and_occupants",
+      "variant": "use/consent/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "works_and_alterations",
+      "variant": "works/strict/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "repair_responsibility",
+      "variant": "repairs/small_repair_cap/a",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    },
+    {
+      "contract": "c_16",
+      "field": "community_fees_and_ibi",
+      "variant": "expenses/owner_both/b",
+      "truth_status": "stated",
+      "got_status": "stated",
+      "status_ok": true,
+      "value_ok": true,
+      "clause_ok": true,
+      "ambiguous_ok": null,
+      "quote_ok": true
+    }
+  ]
+}

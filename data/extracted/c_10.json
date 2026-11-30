@@ -1,0 +1,243 @@
+{
+  "id": "c_10",
+  "property_id": "p_10",
+  "owner_id": "o_07",
+  "tenant_ids": [
+    "t_11"
+  ],
+  "clauses": [
+    {
+      "id": "c_10_00",
+      "number": "Preámbulo",
+      "title": "Partes y vivienda",
+      "text": "CONTRATO otorgado en Madrid el 27/06/2025. LAS PARTES. De un lado, Carmen Lozano Benítez, en adelante la «PARTE ARRENDADORA»; de otro, Irene Vega Pastor, en adelante la «PARTE ARRENDATARIA». LA VIVIENDA. La PARTE ARRENDADORA cede en arrendamiento a la PARTE ARRENDATARIA el piso situado en Calle de la Retama Clara 27, 3.º C, 28045 Madrid, para que constituya su vivienda habitual, en los términos siguientes.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_01",
+      "number": "PRIMERA",
+      "title": "Renta mensual y forma de pago",
+      "text": "La renta pactada es de 820 € mensuales, que se abonará mediante domiciliación bancaria. El pago deberá efectuarse no más tarde del día 5 de cada mes natural. La renta se actualizará en cada anualidad conforme al índice de referencia aplicable en ese momento.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_02",
+      "number": "SEGUNDA",
+      "title": "Duración",
+      "text": "El presente contrato entrará en vigor el 1 de julio de 2025 y su duración se extenderá hasta el 30 de junio de 2026. Llegado su vencimiento, se prorrogará por plazos anuales sucesivos salvo que alguna de las partes manifieste su voluntad de no renovarlo. Si la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos treinta (30) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_03",
+      "number": "TERCERA",
+      "title": "Fianza y garantía adicional",
+      "text": "La PARTE ARRENDATARIA entrega OCHOCIENTOS VEINTE EUROS (820 €) en concepto de fianza legal. Además, en garantía del cumplimiento de sus obligaciones, la PARTE ARRENDATARIA entrega MIL SEISCIENTOS CUARENTA EUROS (1.640 €) como garantía adicional, que se devolverá junto con la fianza legal a la finalización del arrendamiento, una vez descontadas las cantidades que se adeuden.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_04",
+      "number": "CUARTA",
+      "title": "Ocupación y subarriendo",
+      "text": "El subarriendo parcial requiere la autorización previa y por escrito de la PARTE ARRENDADORA. La Vivienda debe destinarse a hogar; no se permiten los alquileres de corta duración o vacacionales ni el uso empresarial. Ocupación máxima: 2 personas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_05",
+      "number": "QUINTA",
+      "title": "Animales",
+      "text": "No se admiten mascotas de ningún tipo en la Vivienda.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_06",
+      "number": "SEXTA",
+      "title": "Obras",
+      "text": "La PARTE ARRENDATARIA podrá, sin necesidad de consentimiento, colgar cuadros y realizar pequeños orificios en paredes de yeso, que deberá tapar al finalizar el arrendamiento. Se prohíbe taladrar superficies alicatadas e instalar aparatos de aire acondicionado. Cualquier otra obra requerirá el consentimiento previo y por escrito de la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_07",
+      "number": "SÉPTIMA",
+      "title": "Reparaciones",
+      "text": "Todas las reparaciones de la Vivienda, incluidas las derivadas del desgaste normal por el uso, serán abonadas por la PARTE ARRENDADORA. La PARTE ARRENDATARIA solo pagará la reparación de los daños causados por su mal uso o negligencia. Los defectos en los elementos comunes del edificio los gestionará la PARTE ARRENDADORA con la comunidad de propietarios.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_08",
+      "number": "OCTAVA",
+      "title": "Gastos generales",
+      "text": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_09",
+      "number": "NOVENA",
+      "title": "Suministros",
+      "text": "La PARTE ARRENDATARIA pagará las facturas de los suministros (electricidad, agua, gas e internet) desde la fecha de inicio. Los contadores se leerán el día de la entrega de llaves.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_10",
+      "number": "DÉCIMA",
+      "title": "Devolución de la vivienda",
+      "text": "A la finalización del arrendamiento, la PARTE ARRENDATARIA devolverá las llaves y la Vivienda en el mismo estado en que la recibió, salvo el deterioro producido por el mero paso del tiempo.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_10_11",
+      "number": "UNDÉCIMA",
+      "title": "Jurisdicción",
+      "text": "El presente contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid para cualquier controversia derivada del mismo.",
+      "page": 2,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Carmen Lozano Benítez",
+        "owner_representative": null,
+        "tenants": [
+          "Irene Vega Pastor"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_10_00",
+      "quote": "De un lado, Carmen Lozano Benítez, en adelante la «PARTE ARRENDADORA»; de otro, Irene Vega Pastor, en adelante la «PARTE ARRENDATARIA»."
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Retama Clara 27, 3.º C, 28045 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_10_00",
+      "quote": "el piso situado en Calle de la Retama Clara 27, 3.º C, 28045 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-07-01",
+      "status": "stated",
+      "clause_id": "c_10_02",
+      "quote": "entrará en vigor el 1 de julio de 2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-06-30",
+      "status": "stated",
+      "clause_id": "c_10_02",
+      "quote": "su duración se extenderá hasta el 30 de junio de 2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 820,
+      "status": "stated",
+      "clause_id": "c_10_01",
+      "quote": "La renta pactada es de 820 € mensuales"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_10_01",
+      "quote": "El pago deberá efectuarse no más tarde del día 5 de cada mes natural."
+    },
+    {
+      "field": "deposit_eur",
+      "value": 820,
+      "status": "stated",
+      "clause_id": "c_10_03",
+      "quote": "OCHOCIENTOS VEINTE EUROS (820 €) en concepto de fianza legal"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 1640,
+      "status": "stated",
+      "clause_id": "c_10_03",
+      "quote": "MIL SEISCIENTOS CUARENTA EUROS (1.640 €) como garantía adicional"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_10_02",
+      "quote": "con al menos treinta (30) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "prohibited",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_10_05",
+      "quote": "No se admiten mascotas de ningún tipo en la Vivienda."
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 2,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_10_04",
+      "quote": "El subarriendo parcial requiere la autorización previa y por escrito de la PARTE ARRENDADORA. La Vivienda debe destinarse a hogar; no se permiten los alquileres de corta duración o vacacionales ni el uso empresarial. Ocupación máxima: 2 personas."
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_10_06",
+      "quote": "podrá, sin necesidad de consentimiento, colgar cuadros y realizar pequeños orificios en paredes de yeso, que deberá tapar al finalizar el arrendamiento. Se prohíbe taladrar superficies alicatadas e instalar aparatos de aire acondicionado."
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": false,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_10_07",
+      "quote": "Todas las reparaciones de la Vivienda, incluidas las derivadas del desgaste normal por el uso, serán abonadas por la PARTE ARRENDADORA. La PARTE ARRENDATARIA solo pagará la reparación de los daños causados por su mal uso o negligencia."
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_10_08",
+      "quote": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA."
+    }
+  ]
+}

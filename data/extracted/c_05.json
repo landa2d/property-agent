@@ -1,0 +1,239 @@
+{
+  "id": "c_05",
+  "property_id": "p_05",
+  "owner_id": "o_03",
+  "tenant_ids": [
+    "t_06"
+  ],
+  "clauses": [
+    {
+      "id": "c_05_00",
+      "number": "Preámbulo",
+      "title": "Reunidos",
+      "text": "En Madrid, a 23 de septiembre de 2025. De una parte, Elena Castaño Ruiz, quien interviene por medio de su apoderado, Andrés Molina Peral, en virtud de poder notarial, en calidad de PARTE ARRENDADORA; y, de otra parte, Javier Delgado Fuentes, en calidad de PARTE ARRENDATARIA. La PARTE ARRENDADORA es propietaria de la vivienda sita en Calle del Pozo Dorado 22, 5.º A, 28020 Madrid (en adelante, la «Vivienda»), que se arrienda con el mobiliario y los electrodomésticos que constan en el inventario anexo a este contrato. Ambas partes se reconocen la capacidad legal necesaria para otorgar el presente contrato y lo formalizan con arreglo a las siguientes cláusulas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_01",
+      "number": "1",
+      "title": "Renta",
+      "text": "La PARTE ARRENDATARIA abonará a la PARTE ARRENDADORA una renta mensual de OCHOCIENTOS SETENTA EUROS (870 €). La renta se pagará por meses anticipados dentro de los diez (10) primeros días de cada mes, mediante transferencia bancaria a la cuenta que designe la PARTE ARRENDADORA.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_02",
+      "number": "2",
+      "title": "Plazo del arrendamiento",
+      "text": "El plazo del arrendamiento es de un año, a contar desde el 01/10/2025 y hasta el 30/09/2026. El preaviso de no renovación por parte de la PARTE ARRENDATARIA deberá realizarse por escrito con una antelación mínima de 30 días naturales al término del plazo. A falta de dicho preaviso, el contrato se prorrogará de año en año.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_03",
+      "number": "3",
+      "title": "Fianza",
+      "text": "En el momento de la firma, la PARTE ARRENDATARIA entrega a la PARTE ARRENDADORA la cantidad de OCHOCIENTOS SETENTA EUROS (870 €), equivalente a una mensualidad de renta, en concepto de fianza legal, que la PARTE ARRENDADORA depositará en el organismo autonómico competente. La fianza se devolverá a la finalización del arrendamiento, previa comprobación del estado de la Vivienda, descontando las cantidades que en su caso adeude la PARTE ARRENDATARIA.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_04",
+      "number": "4",
+      "title": "Destino de la vivienda",
+      "text": "La Vivienda se destinará exclusivamente a residencia habitual y permanente de la PARTE ARRENDATARIA y de un máximo de dos (2) personas en total. La PARTE ARRENDATARIA no podrá subarrendar la Vivienda, total ni parcialmente, ni ceder el contrato, ni alquilar habitaciones o la totalidad de la Vivienda para uso turístico o de temporada. No podrá ejercerse en la Vivienda ninguna actividad profesional, comercial o empresarial.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_05",
+      "number": "5",
+      "title": "Mascotas",
+      "text": "Se permiten mascotas. La PARTE ARRENDATARIA deberá mantenerlas bajo control en todo momento y pagará los daños, la limpieza o la desinfección que hagan necesarios al término del arrendamiento.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_06",
+      "number": "6",
+      "title": "Obras",
+      "text": "La PARTE ARRENDATARIA no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_07",
+      "number": "7",
+      "title": "Reparaciones y mantenimiento",
+      "text": "Las reparaciones por desgaste del uso diario serán a cargo de la PARTE ARRENDATARIA solo cuando su coste no supere 100 €; por encima de esa cifra, la PARTE ARRENDADORA pagará el coste completo. La PARTE ARRENDADORA paga también toda reparación necesaria para mantener la Vivienda en condiciones de habitabilidad, y la PARTE ARRENDATARIA paga los daños causados por mal uso. En cuanto a los elementos comunes, la PARTE ARRENDADORA coordinará las reparaciones con la comunidad de propietarios.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_08",
+      "number": "8",
+      "title": "Gastos del edificio",
+      "text": "La PARTE ARRENDATARIA reembolsará a la PARTE ARRENDADORA las cuotas mensuales de comunidad del edificio. El impuesto sobre bienes inmuebles (IBI) seguirá a cargo de la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_09",
+      "number": "9",
+      "title": "Suministros y servicios",
+      "text": "Los suministros de electricidad, agua, gas y telecomunicaciones serán contratados y abonados por la PARTE ARRENDATARIA según su consumo real. La PARTE ARRENDATARIA no podrá cambiar la titularidad de los contratos de suministro sin el consentimiento de la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_10",
+      "number": "10",
+      "title": "Devolución de la vivienda",
+      "text": "A la finalización del arrendamiento, la PARTE ARRENDATARIA devolverá las llaves y la Vivienda en el mismo estado en que la recibió, salvo el deterioro producido por el mero paso del tiempo.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_05_11",
+      "number": "11",
+      "title": "Jurisdicción",
+      "text": "El presente contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid para cualquier controversia derivada del mismo.",
+      "page": 3,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Elena Castaño Ruiz",
+        "owner_representative": "Andrés Molina Peral",
+        "tenants": [
+          "Javier Delgado Fuentes"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_05_00",
+      "quote": "De una parte, Elena Castaño Ruiz, quien interviene por medio de su apoderado, Andrés Molina Peral, en virtud de poder notarial, en calidad de PARTE ARRENDADORA; y, de otra parte, Javier Delgado Fuentes"
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Pozo Dorado 22, 5.º A, 28020 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_05_00",
+      "quote": "la vivienda sita en Calle del Pozo Dorado 22, 5.º A, 28020 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-10-01",
+      "status": "stated",
+      "clause_id": "c_05_02",
+      "quote": "a contar desde el 01/10/2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-09-30",
+      "status": "stated",
+      "clause_id": "c_05_02",
+      "quote": "hasta el 30/09/2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 870,
+      "status": "stated",
+      "clause_id": "c_05_01",
+      "quote": "una renta mensual de OCHOCIENTOS SETENTA EUROS (870 €)"
+    },
+    {
+      "field": "payment_day",
+      "value": 10,
+      "status": "stated",
+      "clause_id": "c_05_01",
+      "quote": "dentro de los diez (10) primeros días de cada mes"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 870,
+      "status": "stated",
+      "clause_id": "c_05_03",
+      "quote": "la cantidad de OCHOCIENTOS SETENTA EUROS (870 €), equivalente a una mensualidad de renta, en concepto de fianza legal"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_05_02",
+      "quote": "con una antelación mínima de 30 días naturales al término del plazo"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_05_05",
+      "quote": "Se permiten mascotas."
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": 2,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_05_04",
+      "quote": "La Vivienda se destinará exclusivamente a residencia habitual y permanente de la PARTE ARRENDATARIA y de un máximo de dos (2) personas en total. La PARTE ARRENDATARIA no podrá subarrendar la Vivienda"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_05_06",
+      "quote": "La PARTE ARRENDATARIA no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado."
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": 100,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_05_07",
+      "quote": "Las reparaciones por desgaste del uso diario serán a cargo de la PARTE ARRENDATARIA solo cuando su coste no supere 100 €; por encima de esa cifra, la PARTE ARRENDADORA pagará el coste completo. La PARTE ARRENDADORA paga también toda reparación necesaria para mantener la Vivienda en condiciones de habitabilidad, y la PARTE ARRENDATARIA paga los daños causados por mal uso."
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "tenant",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_05_08",
+      "quote": "La PARTE ARRENDATARIA reembolsará a la PARTE ARRENDADORA las cuotas mensuales de comunidad del edificio. El impuesto sobre bienes inmuebles (IBI) seguirá a cargo de la PARTE ARRENDADORA."
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "id": "c_07",
+  "property_id": "p_07",
+  "owner_id": "o_05",
+  "tenant_ids": [
+    "t_08"
+  ],
+  "clauses": [
+    {
+      "id": "c_07_00",
+      "number": "Preámbulo",
+      "title": "Reunidos",
+      "text": "En Madrid, a 19 de febrero de 2026. De una parte, Pilar Navarro Esteve, en calidad de PARTE ARRENDADORA; y, de otra parte, Miguel Santos Calvo, en calidad de PARTE ARRENDATARIA. La PARTE ARRENDADORA es propietaria de la vivienda sita en Calle del Alcornoque Viejo 18, 2.º B, 28010 Madrid (en adelante, la «Vivienda»), que se arrienda con el mobiliario y los electrodomésticos que constan en el inventario anexo a este contrato. Ambas partes se reconocen la capacidad legal necesaria para otorgar el presente contrato y lo formalizan con arreglo a las siguientes cláusulas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_01",
+      "number": "I",
+      "title": "Duración",
+      "text": "El presente contrato entrará en vigor el 1 de marzo de 2026 y su duración se extenderá hasta el 28 de febrero de 2027. Llegado su vencimiento, se prorrogará por plazos anuales sucesivos salvo que alguna de las partes manifieste su voluntad de no renovarlo. Si la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_02",
+      "number": "II",
+      "title": "Renta mensual y forma de pago",
+      "text": "La renta pactada es de 1.900 € mensuales, que se abonará mediante domiciliación bancaria. El pago deberá efectuarse no más tarde del día 3 de cada mes natural. La renta se actualizará en cada anualidad conforme al índice de referencia aplicable en ese momento.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_03",
+      "number": "III",
+      "title": "Fianza",
+      "text": "La PARTE ARRENDATARIA entrega una fianza de 1.900 €. La fianza no servirá para cubrir rentas y la PARTE ARRENDATARIA no podrá aplicarla al pago de la última mensualidad.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_04",
+      "number": "IV",
+      "title": "Gastos de comunidad e IBI",
+      "text": "La PARTE ARRENDADORA asume las cuotas ordinarias de la comunidad de propietarios del edificio y el impuesto anual sobre bienes inmuebles (IBI) de la Vivienda. Las derramas extraordinarias de la comunidad serán igualmente a cargo de la PARTE ARRENDADORA.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_05",
+      "number": "V",
+      "title": "Suministros y servicios",
+      "text": "Los suministros de electricidad, agua, gas y telecomunicaciones serán contratados y abonados por la PARTE ARRENDATARIA según su consumo real. La PARTE ARRENDATARIA no podrá cambiar la titularidad de los contratos de suministro sin el consentimiento de la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_06",
+      "number": "VI",
+      "title": "Destino de la vivienda",
+      "text": "La Vivienda se arrienda exclusivamente para su uso como vivienda, y no para actividades profesionales o comerciales. La PARTE ARRENDATARIA solo podrá subarrendar parte de la Vivienda con el consentimiento previo y por escrito de la PARTE ARRENDADORA; en ningún caso se permiten los alquileres turísticos o de temporada. La Vivienda no podrá ser ocupada por más de cinco (5) personas.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_07",
+      "number": "VII",
+      "title": "Conservación y reparaciones",
+      "text": "La PARTE ARRENDADORA realizará todas las reparaciones necesarias para conservar la Vivienda en condiciones de habitabilidad, salvo cuando el deterioro sea imputable a la PARTE ARRENDATARIA. Las pequeñas reparaciones que exija el desgaste por el uso ordinario de la Vivienda serán de cargo de la PARTE ARRENDATARIA, así como la reparación de los daños causados por el mal uso o la negligencia de la PARTE ARRENDATARIA o de las personas que convivan con ella. Los daños en los elementos comunes del edificio se comunicarán a la PARTE ARRENDADORA, que los gestionará con la comunidad de propietarios.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_08",
+      "number": "VIII",
+      "title": "Obras y modificaciones",
+      "text": "No podrá realizarse en la Vivienda obra alguna, por pequeña que sea, sin la autorización escrita de la PARTE ARRENDADORA. No podrán instalarse aparatos de aire acondicionado en ningún caso.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_09",
+      "number": "IX",
+      "title": "Animales domésticos",
+      "text": "La PARTE ARRENDATARIA no podrá tener en la Vivienda ningún animal, doméstico o de otro tipo, ni siquiera de forma temporal. El incumplimiento de esta cláusula será causa de resolución del contrato.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_10",
+      "number": "X",
+      "title": "Seguro",
+      "text": "La PARTE ARRENDADORA mantiene un seguro del edificio sobre la Vivienda. Se recomienda a la PARTE ARRENDATARIA contratar un seguro de contenido y de responsabilidad civil.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_11",
+      "number": "XI",
+      "title": "Devolución de la vivienda",
+      "text": "A la finalización del arrendamiento, la PARTE ARRENDATARIA devolverá las llaves y la Vivienda en el mismo estado en que la recibió, salvo el deterioro producido por el mero paso del tiempo.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_12",
+      "number": "XII",
+      "title": "Notificaciones",
+      "text": "Las notificaciones entre las partes se realizarán por correo electrónico a las siguientes direcciones. PARTE ARRENDADORA: pilar.navarro@example.com. PARTE ARRENDATARIA: miguel.santos@example.com.",
+      "page": 3,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_07_13",
+      "number": "XIII",
+      "title": "Jurisdicción",
+      "text": "El presente contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid para cualquier controversia derivada del mismo.",
+      "page": 3,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Pilar Navarro Esteve",
+        "owner_representative": null,
+        "tenants": [
+          "Miguel Santos Calvo"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_07_00",
+      "quote": "De una parte, Pilar Navarro Esteve, en calidad de PARTE ARRENDADORA; y, de otra parte, Miguel Santos Calvo, en calidad de PARTE ARRENDATARIA."
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Alcornoque Viejo 18, 2.º B, 28010 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_07_00",
+      "quote": "la vivienda sita en Calle del Alcornoque Viejo 18, 2.º B, 28010 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2026-03-01",
+      "status": "stated",
+      "clause_id": "c_07_01",
+      "quote": "El presente contrato entrará en vigor el 1 de marzo de 2026"
+    },
+    {
+      "field": "end_date",
+      "value": "2027-02-28",
+      "status": "stated",
+      "clause_id": "c_07_01",
+      "quote": "su duración se extenderá hasta el 28 de febrero de 2027"
+    },
+    {
+      "field": "rent_eur",
+      "value": 1900,
+      "status": "stated",
+      "clause_id": "c_07_02",
+      "quote": "La renta pactada es de 1.900 € mensuales"
+    },
+    {
+      "field": "payment_day",
+      "value": 3,
+      "status": "stated",
+      "clause_id": "c_07_02",
+      "quote": "El pago deberá efectuarse no más tarde del día 3 de cada mes natural."
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1900,
+      "status": "stated",
+      "clause_id": "c_07_03",
+      "quote": "La PARTE ARRENDATARIA entrega una fianza de 1.900 €."
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_07_01",
+      "quote": "con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "prohibited",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_07_09",
+      "quote": "La PARTE ARRENDATARIA no podrá tener en la Vivienda ningún animal, doméstico o de otro tipo, ni siquiera de forma temporal."
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "owner_written_consent",
+        "max_occupants": 5,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_07_06",
+      "quote": "La PARTE ARRENDATARIA solo podrá subarrendar parte de la Vivienda con el consentimiento previo y por escrito de la PARTE ARRENDADORA"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_07_08",
+      "quote": "No podrá realizarse en la Vivienda obra alguna, por pequeña que sea, sin la autorización escrita de la PARTE ARRENDADORA. No podrán instalarse aparatos de aire acondicionado en ningún caso."
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": true,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_07_07",
+      "quote": "Las pequeñas reparaciones que exija el desgaste por el uso ordinario de la Vivienda serán de cargo de la PARTE ARRENDATARIA, así como la reparación de los daños causados por el mal uso o la negligencia de la PARTE ARRENDATARIA"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_07_04",
+      "quote": "La PARTE ARRENDADORA asume las cuotas ordinarias de la comunidad de propietarios del edificio y el impuesto anual sobre bienes inmuebles (IBI) de la Vivienda."
+    }
+  ]
+}

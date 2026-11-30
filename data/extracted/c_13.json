@@ -1,0 +1,250 @@
+{
+  "id": "c_13",
+  "property_id": "p_13",
+  "owner_id": "o_09",
+  "tenant_ids": [
+    "t_14"
+  ],
+  "clauses": [
+    {
+      "id": "c_13_00",
+      "number": "Preámbulo",
+      "title": "Reunidos",
+      "text": "En Madrid, a 22 de febrero de 2025. De una parte, Beatriz Montero Sanz, en calidad de PARTE ARRENDADORA; y, de otra parte, Adrián Moreno Cano, en calidad de PARTE ARRENDATARIA. La PARTE ARRENDADORA es propietaria de la vivienda sita en Calle del Laurel Callado 16, 5.º B, 28010 Madrid (en adelante, la «Vivienda»), que se arrienda con el mobiliario y los electrodomésticos que constan en el inventario anexo a este contrato. Ambas partes se reconocen la capacidad legal necesaria para otorgar el presente contrato y lo formalizan con arreglo a las siguientes cláusulas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_01",
+      "number": "1",
+      "title": "Duración",
+      "text": "El presente contrato entrará en vigor el 1 de marzo de 2025 y su duración se extenderá hasta el 28 de febrero de 2026. Llegado su vencimiento, se prorrogará por plazos anuales sucesivos salvo que alguna de las partes manifieste su voluntad de no renovarlo. Si la PARTE ARRENDATARIA no desea renovar, deberá comunicarlo por escrito a la PARTE ARRENDADORA con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato o de cualquiera de sus prórrogas.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_02",
+      "number": "2",
+      "title": "Renta mensual y forma de pago",
+      "text": "La renta pactada es de 1.300 € mensuales, que se abonará mediante domiciliación bancaria. El pago deberá efectuarse no más tarde del día 4 de cada mes natural. La renta se actualizará en cada anualidad conforme al índice de referencia aplicable en ese momento.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_03",
+      "number": "3",
+      "title": "Fianza",
+      "text": "En el momento de la firma, la PARTE ARRENDATARIA entrega a la PARTE ARRENDADORA la cantidad de MIL TRESCIENTOS EUROS (1.300 €), equivalente a una mensualidad de renta, en concepto de fianza legal, que la PARTE ARRENDADORA depositará en el organismo autonómico competente. La fianza se devolverá a la finalización del arrendamiento, previa comprobación del estado de la Vivienda, descontando las cantidades que en su caso adeude la PARTE ARRENDATARIA.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_04",
+      "number": "4",
+      "title": "Gastos generales",
+      "text": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_05",
+      "number": "5",
+      "title": "Suministros y servicios",
+      "text": "Los suministros de electricidad, agua, gas y telecomunicaciones serán contratados y abonados por la PARTE ARRENDATARIA según su consumo real. La PARTE ARRENDATARIA no podrá cambiar la titularidad de los contratos de suministro sin el consentimiento de la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_06",
+      "number": "6",
+      "title": "Uso y subarriendo",
+      "text": "Uso exclusivo de vivienda. Quedan prohibidos el subarriendo (total o parcial), la cesión del contrato y los alquileres vacacionales o de temporada. No se permiten actividades empresariales en la Vivienda.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_07",
+      "number": "7",
+      "title": "Reparaciones",
+      "text": "Las reparaciones menores serán de cuenta de quien corresponda según la costumbre, y las reparaciones mayores serán de cuenta de la PARTE ARRENDADORA. La PARTE ARRENDATARIA comunicará sin demora cualquier avería a la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_08",
+      "number": "8",
+      "title": "Obras",
+      "text": "La PARTE ARRENDATARIA no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_09",
+      "number": "9",
+      "title": "Mascotas",
+      "text": "Se permiten mascotas. La PARTE ARRENDATARIA deberá mantenerlas bajo control en todo momento y pagará los daños, la limpieza o la desinfección que hagan necesarios al término del arrendamiento.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_10",
+      "number": "10",
+      "title": "Seguro",
+      "text": "La PARTE ARRENDADORA mantiene un seguro del edificio sobre la Vivienda. Se recomienda a la PARTE ARRENDATARIA contratar un seguro de contenido y de responsabilidad civil.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_11",
+      "number": "11",
+      "title": "Devolución de la vivienda",
+      "text": "A la finalización del arrendamiento, la PARTE ARRENDATARIA devolverá las llaves y la Vivienda en el mismo estado en que la recibió, salvo el deterioro producido por el mero paso del tiempo.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_12",
+      "number": "12",
+      "title": "Notificaciones",
+      "text": "Las notificaciones entre las partes se realizarán por correo electrónico a las siguientes direcciones. PARTE ARRENDADORA: beatriz.montero@example.com. PARTE ARRENDATARIA: adrian.moreno@example.com.",
+      "page": 3,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_13_13",
+      "number": "13",
+      "title": "Jurisdicción",
+      "text": "El presente contrato se rige por la legislación española. Las partes se someten a los juzgados y tribunales de Madrid para cualquier controversia derivada del mismo.",
+      "page": 3,
+      "supersedes_clause_id": null
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Beatriz Montero Sanz",
+        "owner_representative": null,
+        "tenants": [
+          "Adrián Moreno Cano"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_13_00",
+      "quote": "De una parte, Beatriz Montero Sanz, en calidad de PARTE ARRENDADORA; y, de otra parte, Adrián Moreno Cano, en calidad de PARTE ARRENDATARIA."
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle del Laurel Callado 16, 5.º B, 28010 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_13_00",
+      "quote": "la vivienda sita en Calle del Laurel Callado 16, 5.º B, 28010 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2025-03-01",
+      "status": "stated",
+      "clause_id": "c_13_01",
+      "quote": "entrará en vigor el 1 de marzo de 2025"
+    },
+    {
+      "field": "end_date",
+      "value": "2026-02-28",
+      "status": "stated",
+      "clause_id": "c_13_01",
+      "quote": "su duración se extenderá hasta el 28 de febrero de 2026"
+    },
+    {
+      "field": "rent_eur",
+      "value": 1300,
+      "status": "stated",
+      "clause_id": "c_13_02",
+      "quote": "La renta pactada es de 1.300 € mensuales"
+    },
+    {
+      "field": "payment_day",
+      "value": 4,
+      "status": "stated",
+      "clause_id": "c_13_02",
+      "quote": "El pago deberá efectuarse no más tarde del día 4 de cada mes natural."
+    },
+    {
+      "field": "deposit_eur",
+      "value": 1300,
+      "status": "stated",
+      "clause_id": "c_13_03",
+      "quote": "la cantidad de MIL TRESCIENTOS EUROS (1.300 €), equivalente a una mensualidad de renta, en concepto de fianza legal"
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": null,
+      "status": "not_stated",
+      "clause_id": null,
+      "quote": null
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 60,
+      "status": "stated",
+      "clause_id": "c_13_01",
+      "quote": "con al menos sesenta (60) días de antelación a la fecha de vencimiento del contrato"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": null,
+        "species": null
+      },
+      "status": "stated",
+      "clause_id": "c_13_09",
+      "quote": "Se permiten mascotas."
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": null,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_13_06",
+      "quote": "Uso exclusivo de vivienda. Quedan prohibidos el subarriendo (total o parcial)"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": false,
+        "allowed_without_consent": [],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_13_08",
+      "quote": "no podrá realizar obras ni modificaciones de ningún tipo en la Vivienda, incluido taladrar paredes o superficies alicatadas, sin el consentimiento previo y por escrito de la PARTE ARRENDADORA. Queda expresamente prohibida la instalación de aparatos de aire acondicionado."
+    },
+    {
+      "field": "repair_responsibility",
+      "value": null,
+      "status": "ambiguous",
+      "clause_id": "c_13_07",
+      "quote": "Las reparaciones menores serán de cuenta de quien corresponda según la costumbre"
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_13_04",
+      "quote": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA."
+    }
+  ]
+}

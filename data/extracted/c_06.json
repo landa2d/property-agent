@@ -1,0 +1,261 @@
+{
+  "id": "c_06",
+  "property_id": "p_06",
+  "owner_id": "o_04",
+  "tenant_ids": [
+    "t_07"
+  ],
+  "clauses": [
+    {
+      "id": "c_06_00",
+      "number": "Preámbulo",
+      "title": "Partes y vivienda",
+      "text": "CONTRATO otorgado en Madrid el 23/10/2024. LAS PARTES. De un lado, Rafael Ibarra Quesada, en adelante la «PARTE ARRENDADORA»; de otro, Laura Pascual Rey, en adelante la «PARTE ARRENDATARIA». LA VIVIENDA. La PARTE ARRENDADORA cede en arrendamiento a la PARTE ARRENDATARIA el piso situado en Calle de la Higuera Sola 3, bajo B, 28025 Madrid, para que constituya su vivienda habitual, en los términos siguientes.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_01",
+      "number": "PRIMERA",
+      "title": "Duración y terminación",
+      "text": "Fecha de inicio: uno de noviembre de dos mil veinticuatro. Fin del plazo inicial: treinta y uno de octubre de dos mil veinticinco. Las partes acuerdan que el arrendamiento se prorrogará automáticamente por periodos sucesivos de un año. La PARTE ARRENDATARIA podrá dar por terminado el contrato al final del plazo inicial o de cualquiera de sus prórrogas mediante preaviso por escrito de TREINTA (30) DÍAS. El desistimiento de la PARTE ARRENDATARIA antes de que finalice el plazo inicial se regirá por la normativa aplicable.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_02",
+      "number": "SEGUNDA",
+      "title": "Uso y subarriendo",
+      "text": "Uso exclusivo de vivienda. Quedan prohibidos el subarriendo (total o parcial), la cesión del contrato y los alquileres vacacionales o de temporada. No se permiten actividades empresariales en la Vivienda.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_03",
+      "number": "TERCERA",
+      "title": "Precio",
+      "text": "Las partes fijan la renta en setecientos cincuenta euros mensuales (750 €/mes). Los pagos serán mensuales y por anticipado. Cada mensualidad deberá ingresarse en la cuenta de la PARTE ARRENDADORA como máximo el día 5 del mes al que corresponda. El retraso en el pago facultará a la PARTE ARRENDADORA para reclamar las cantidades adeudadas junto con los gastos bancarios ocasionados.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_04",
+      "number": "CUARTA",
+      "title": "Fianza y garantía adicional",
+      "text": "La PARTE ARRENDATARIA entrega SETECIENTOS CINCUENTA EUROS (750 €) en concepto de fianza legal. Además, en garantía del cumplimiento de sus obligaciones, la PARTE ARRENDATARIA entrega SETECIENTOS CINCUENTA EUROS (750 €) como garantía adicional, que se devolverá junto con la fianza legal a la finalización del arrendamiento, una vez descontadas las cantidades que se adeuden.",
+      "page": 1,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_05",
+      "number": "QUINTA",
+      "title": "Suministros",
+      "text": "La PARTE ARRENDATARIA pagará las facturas de los suministros (electricidad, agua, gas e internet) desde la fecha de inicio. Los contadores se leerán el día de la entrega de llaves.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_06",
+      "number": "SEXTA",
+      "title": "Gastos generales",
+      "text": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_07",
+      "number": "SÉPTIMA",
+      "title": "Mantenimiento y reparaciones",
+      "text": "La PARTE ARRENDADORA es responsable de toda reparación que necesite la Vivienda, cualquiera que sea su importe, y la pagará, salvo que el daño se deba a un uso indebido por parte de la PARTE ARRENDATARIA, en cuyo caso pagará esta. Los problemas en las zonas comunes del edificio los planteará la PARTE ARRENDADORA a la comunidad de propietarios.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_08",
+      "number": "OCTAVA",
+      "title": "Animales y mascotas",
+      "text": "Queda expresamente prohibida la tenencia de animales de cualquier especie en la Vivienda, con la única excepción de los perros de asistencia previstos por la ley.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_09",
+      "number": "NOVENA",
+      "title": "Obras",
+      "text": "La PARTE ARRENDATARIA podrá, sin necesidad de consentimiento, colgar cuadros y realizar pequeños orificios en paredes de yeso, que deberá tapar al finalizar el arrendamiento. Se prohíbe taladrar superficies alicatadas e instalar aparatos de aire acondicionado. Cualquier otra obra requerirá el consentimiento previo y por escrito de la PARTE ARRENDADORA.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_10",
+      "number": "DÉCIMA",
+      "title": "Seguro",
+      "text": "La PARTE ARRENDADORA mantiene un seguro del edificio sobre la Vivienda. Se recomienda a la PARTE ARRENDATARIA contratar un seguro de contenido y de responsabilidad civil.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_11",
+      "number": "UNDÉCIMA",
+      "title": "Notificaciones",
+      "text": "Las notificaciones entre las partes se realizarán por correo electrónico a las siguientes direcciones. PARTE ARRENDADORA: rafael.ibarra@example.com. PARTE ARRENDATARIA: laura.pascual@example.com.",
+      "page": 2,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_12",
+      "number": "DUODÉCIMA",
+      "title": "Legislación aplicable",
+      "text": "El presente arrendamiento se rige por la Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos y, supletoriamente, por el Código Civil. Las controversias se resolverán ante los juzgados del lugar en que radique la Vivienda.",
+      "page": 3,
+      "supersedes_clause_id": null
+    },
+    {
+      "id": "c_06_a1",
+      "number": "Anexo 1",
+      "title": "Mascotas",
+      "text": "Por acuerdo de fecha 10 de mayo de 2025, las partes modifican la cláusula de animales del contrato en los siguientes términos: se autoriza a la PARTE ARRENDATARIA a tener un (1) gato en la Vivienda. No se permite ningún otro animal.",
+      "page": 4,
+      "supersedes_clause_id": "c_06_08"
+    }
+  ],
+  "terms": [
+    {
+      "field": "parties",
+      "value": {
+        "owner": "Rafael Ibarra Quesada",
+        "owner_representative": null,
+        "tenants": [
+          "Laura Pascual Rey"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_06_00",
+      "quote": "De un lado, Rafael Ibarra Quesada, en adelante la «PARTE ARRENDADORA»; de otro, Laura Pascual Rey, en adelante la «PARTE ARRENDATARIA»."
+    },
+    {
+      "field": "property",
+      "value": {
+        "address": "Calle de la Higuera Sola 3, bajo B, 28025 Madrid"
+      },
+      "status": "stated",
+      "clause_id": "c_06_00",
+      "quote": "el piso situado en Calle de la Higuera Sola 3, bajo B, 28025 Madrid"
+    },
+    {
+      "field": "start_date",
+      "value": "2024-11-01",
+      "status": "stated",
+      "clause_id": "c_06_01",
+      "quote": "Fecha de inicio: uno de noviembre de dos mil veinticuatro."
+    },
+    {
+      "field": "end_date",
+      "value": "2025-10-31",
+      "status": "stated",
+      "clause_id": "c_06_01",
+      "quote": "Fin del plazo inicial: treinta y uno de octubre de dos mil veinticinco."
+    },
+    {
+      "field": "rent_eur",
+      "value": 750,
+      "status": "stated",
+      "clause_id": "c_06_03",
+      "quote": "setecientos cincuenta euros mensuales (750 €/mes)"
+    },
+    {
+      "field": "payment_day",
+      "value": 5,
+      "status": "stated",
+      "clause_id": "c_06_03",
+      "quote": "como máximo el día 5 del mes al que corresponda"
+    },
+    {
+      "field": "deposit_eur",
+      "value": 750,
+      "status": "stated",
+      "clause_id": "c_06_04",
+      "quote": "La PARTE ARRENDATARIA entrega SETECIENTOS CINCUENTA EUROS (750 €) en concepto de fianza legal."
+    },
+    {
+      "field": "extra_guarantee_eur",
+      "value": 750,
+      "status": "stated",
+      "clause_id": "c_06_04",
+      "quote": "la PARTE ARRENDATARIA entrega SETECIENTOS CINCUENTA EUROS (750 €) como garantía adicional"
+    },
+    {
+      "field": "non_renewal_notice_days",
+      "value": 30,
+      "status": "stated",
+      "clause_id": "c_06_01",
+      "quote": "mediante preaviso por escrito de TREINTA (30) DÍAS"
+    },
+    {
+      "field": "pets",
+      "value": {
+        "policy": "allowed",
+        "max_pets": 1,
+        "species": [
+          "cat"
+        ]
+      },
+      "status": "stated",
+      "clause_id": "c_06_a1",
+      "quote": "se autoriza a la PARTE ARRENDATARIA a tener un (1) gato en la Vivienda. No se permite ningún otro animal."
+    },
+    {
+      "field": "subletting_and_occupants",
+      "value": {
+        "subletting": "prohibited",
+        "max_occupants": null,
+        "residential_use_only": true,
+        "short_term_lets": "prohibited"
+      },
+      "status": "stated",
+      "clause_id": "c_06_02",
+      "quote": "Uso exclusivo de vivienda. Quedan prohibidos el subarriendo (total o parcial)"
+    },
+    {
+      "field": "works_and_alterations",
+      "value": {
+        "minor_works_without_consent": true,
+        "allowed_without_consent": [
+          "hanging_pictures",
+          "small_holes_in_plaster"
+        ],
+        "expressly_prohibited": [
+          "drilling_tiles",
+          "air_conditioning"
+        ],
+        "other_works": "owner_written_consent"
+      },
+      "status": "stated",
+      "clause_id": "c_06_09",
+      "quote": "La PARTE ARRENDATARIA podrá, sin necesidad de consentimiento, colgar cuadros y realizar pequeños orificios en paredes de yeso, que deberá tapar al finalizar el arrendamiento. Se prohíbe taladrar superficies alicatadas e instalar aparatos de aire acondicionado."
+    },
+    {
+      "field": "repair_responsibility",
+      "value": {
+        "default_payer": "owner",
+        "tenant_pays_daily_wear": false,
+        "tenant_small_repair_cap_eur": null,
+        "tenant_pays_misuse": true,
+        "common_elements": "owner_manages_with_community"
+      },
+      "status": "stated",
+      "clause_id": "c_06_07",
+      "quote": "La PARTE ARRENDADORA es responsable de toda reparación que necesite la Vivienda, cualquiera que sea su importe, y la pagará, salvo que el daño se deba a un uso indebido por parte de la PARTE ARRENDATARIA, en cuyo caso pagará esta."
+    },
+    {
+      "field": "community_fees_and_ibi",
+      "value": {
+        "community_fees": "owner",
+        "ibi": "owner"
+      },
+      "status": "stated",
+      "clause_id": "c_06_06",
+      "quote": "Los gastos de la comunidad de propietarios y el Impuesto sobre Bienes Inmuebles (IBI) serán satisfechos por la PARTE ARRENDADORA."
+    }
+  ]
+}
