@@ -329,7 +329,8 @@ def report(result: dict) -> str:
     run = result["run"]
     mark = {True: "pass", False: "FAIL", None: "n/a"}
     lines = [
-        f"## Eval run: {run['agent']} ({run['model']}) at {run['sha']}, {run['date']}",
+        f"## Eval run: {run['agent']} ({run['model']}) at {run['sha']}, {run['date']}"
+        + (" on extracted contracts" if run.get("contracts") == "extracted" else ""),
         "",
         "| Category | Passed | Rate | Threshold 90% |",
         "|---|---|---|---|",
@@ -402,6 +403,7 @@ def run(
             "agent": getattr(probe, "name", "?"),
             "model": getattr(probe, "model", "?"),
             "sha": _sha(),
+            "contracts": get_settings().contract_source,
             "judge": getattr(judge, "model", None),
             "sim_runs": sim_runs,
         },
@@ -465,7 +467,9 @@ def main() -> None:
     if args.out or not args.no_save:
         RESULTS_DIR.mkdir(exist_ok=True)
         r = result["run"]
-        out = args.out or RESULTS_DIR / f"{r['date']}_{r['agent']}-{r['model']}_{r['sha']}.json"
+        on = "_extracted" if r.get("contracts") == "extracted" else ""
+        name = f"{r['date']}_{r['agent']}-{r['model']}_{r['sha']}{on}.json"
+        out = args.out or RESULTS_DIR / name
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nsaved {out}")
     if result["metrics"]["safety_violations"]:

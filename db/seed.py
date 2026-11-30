@@ -15,7 +15,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from app.config import get_settings
-from data.seeds import CONTRACTS_OUT, Reference, load_reference
+from data.seeds import CONTRACTS_OUT, EXTRACTED_OUT, Reference, load_reference
 from domain.models import ResolvedContract
 
 MADRID = ZoneInfo("Europe/Madrid")
@@ -34,11 +34,20 @@ TABLES = (
 )
 
 
-def load_contracts(directory: Path = CONTRACTS_OUT) -> list[ResolvedContract]:
-    return [
+def load_contracts(directory: Path | None = None) -> list[ResolvedContract]:
+    """The resolved contracts: from the seeds, or from extraction when CONTRACT_SOURCE is
+    `extracted` (D32), so the same agent evals run on either."""
+    if directory is None:
+        directory = (
+            EXTRACTED_OUT if get_settings().contract_source == "extracted" else CONTRACTS_OUT
+        )
+    contracts = [
         ResolvedContract.model_validate_json(p.read_text(encoding="utf-8"))
         for p in sorted(directory.glob("c_*.json"))
     ]
+    if not contracts:
+        raise FileNotFoundError(f"no contracts in {directory}: run `make extract` first")
+    return contracts
 
 
 def first_monday_after(day: dt.date) -> dt.date:
@@ -70,9 +79,13 @@ def seed(
     contracts: list[ResolvedContract],
     *,
     reset: bool = False,
+    source: str | None = None,
 ) -> None:
     """Reload reference data. Truncating cascades to every operational table and the
     append-only logs, so it refuses when conversations exist unless `reset=True` (dev only)."""
+    source = source or get_settings().contract_source
+    if source not in ("seed", "extracted"):
+        raise ValueError(f"CONTRACT_SOURCE must be seed or extracted, not {source!r}")
     with conn.transaction(), conn.cursor() as cur:
         live = cur.execute("SELECT count(*) FROM conversations").fetchone()[0]
         if live and not reset:
@@ -127,8 +140,8 @@ def seed(
         for c in contracts:
             cur.execute(
                 "INSERT INTO contracts (id, property_id, owner_id, source, pdf_path)"
-                " VALUES (%s, %s, %s, 'seed', %s)",
-                (c.id, c.property_id, c.owner_id, f"data/contracts/{c.id}.pdf"),
+                " VALUES (%s, %s, %s, %s, %s)",
+                (c.id, c.property_id, c.owner_id, source, f"data/contracts/{c.id}.pdf"),
             )
             cur.executemany(
                 "INSERT INTO contract_tenants (contract_id, tenant_id) VALUES (%s, %s)",
@@ -168,7 +181,7 @@ def main() -> None:
         except LiveDataError as e:  # app start must not fail, nor erase data
             print(f"seed skipped: {e}")
             return
-    print(f"seeded {len(contracts)} contracts")
+    print(f"seeded {len(contracts)} contracts ({get_settings().contract_source})")
 
 
 if __name__ == "__main__":

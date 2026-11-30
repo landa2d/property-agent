@@ -155,7 +155,7 @@ Answer only from the contract and cite the clause; never fill gaps with law; ref
 Before a reply is stored or shown: scan for identifiers (names, emails, phones, IBANs) of anyone not on the session's contract. On match: block the reply, log `output_blocked`, send a safe fallback, escalate.
 
 ## 7. Extraction (D1, D3; built after the agent)
-PDF → text per page (deterministic) → Claude Opus 5.5 with structured output returns clauses (number, title, text span) and the ~14 terms with `{value, status, clause_id, quote}`. A validator rejects any quote that is not an exact substring of its clause; rejected fields are retried once, then stored as `ambiguous`. Results load into the same tables with `contracts.source = 'extracted'`. `CONTRACT_SOURCE=seed|extracted` lets the agent evals run on either.
+PDF → text per page (deterministic) → Claude Opus 5.5 with structured output returns clauses (kind, heading, number, title, last words) and the 14 terms with `{status, clause, quote, value}`; code cuts each clause's text out of the PDF text (D32). A validator rejects any quote that is not an exact substring of its clause, and any value the domain model rejects; rejected fields are retried once, then stored as `ambiguous`. Results load into the same tables with `contracts.source = 'extracted'`. `CONTRACT_SOURCE=seed|extracted` lets the agent evals run on either.
 
 ## 8. Synthetic data (D2)
 - `data/seeds/*.yaml`: one per contract, validated by the Pydantic models.

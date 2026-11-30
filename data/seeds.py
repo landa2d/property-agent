@@ -18,6 +18,7 @@ from domain.models import (
 ROOT = Path(__file__).resolve().parent
 SEEDS_DIR = ROOT / "seeds"
 CONTRACTS_OUT = ROOT / "contracts"
+EXTRACTED_OUT = ROOT / "extracted"  # written by `python -m extraction` (D32)
 
 
 def _yaml(path: Path):

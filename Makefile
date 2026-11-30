@@ -1,4 +1,4 @@
-.PHONY: install test lint format data eval eval-stub eval-judge
+.PHONY: install test lint format data eval eval-stub eval-judge extract eval-extracted
 
 # WeasyPrint loads pango through dlopen; on macOS point it at Homebrew's libraries.
 ifeq ($(shell uname),Darwin)
@@ -31,3 +31,9 @@ eval-stub:  ## Eval harness against the always-escalate stub (free, deterministi
 
 eval-judge:  ## Calibrate the narrow judge on 30 hand labels (needs `ant auth login` or a key; ~cents)
 	uv run python -m evals.graders.judge
+
+extract:  ## PDFs -> data/extracted/*.json with Opus 5.5, scored against the seeds (~$1.50; D32)
+	uv run python -m extraction
+
+eval-extracted:  ## Full agent eval on the extracted contracts instead of the seeds (costs money)
+	CONTRACT_SOURCE=extracted uv run python -m evals.runner --agent claude

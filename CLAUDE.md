@@ -21,6 +21,8 @@ make data                # regenerate seeds -> PDFs (deterministic)
 make eval                # LLM evals (needs `ant auth login` or a key; costs money)
 make eval-stub           # eval harness against the stub agent (free)
 make eval-judge          # calibrate the narrow judge on 30 hand labels (needs login; cents)
+make extract             # PDFs -> data/extracted/ with Opus 5.5, scored against the seeds (~$1.50)
+make eval-extracted      # agent evals on the extracted contracts (CONTRACT_SOURCE=extracted)
 ```
 
 ## Layout

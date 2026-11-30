@@ -42,6 +42,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D29 | Reply in the tenant's language | decided |
 | D30 | Use cases outside the contract: late rent, missed visits, neighbours, the rent account | decided |
 | D31 | Decision flow diagram with each conversation's and scenario's path | decided |
+| D32 | Extraction: model names clauses and terms, code cuts the text and checks every quote | decided |
 
 ---
 
@@ -620,3 +621,13 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **Where it shows:** the trace screen draws the conversation's path and the tables it left (cases, bookings, approvals, notifications with recipient and details, escalations); a new `/flow` screen lists the eval scenarios, draws each one's path from the latest saved run that recorded paths, with its turns, replies, checks and rows, and a button opens a chat as that tenant with the first turn typed in.
 - **Eval results** now store each scenario's and simulation's `path` and `records`. The runner gains `--out` to save a partial run outside `evals/results` (so it never becomes the latest run).
 
+## D32 — Extraction: model names clauses and terms, code cuts the text and checks every quote
+
+**Status:** decided (2026-11-30). Phase 7 (SPEC §7, D1, D3).
+
+- **Text layer:** `pypdf` reads each page; line breaks and the double spaces of justified text are collapsed to single spaces and the page footer is dropped. Every clause of the 16 seeds appears verbatim in that text (a test checks it), so clause texts and quotes are stored in that collapsed form. `pypdf` is pure Python, so extraction needs no system library (WeasyPrint does).
+- **The model never copies a clause.** Opus 5.5 with structured output (`output_config.format`, effort `high`) returns each clause's kind, heading and last words as printed, and each field's status, clause number, quote and value. Code finds the heading and the last words in the text, cuts the clause between them, and gives ids the way the generator does (`_00` preamble, `_01`… body, `_a1`… annexes pointing at the clause they modify). A clause that cannot be found sends the whole extraction back once, then fails the contract.
+- **One small shape per field, value as text.** A typed object per field compiled into a grammar the API refused as too large. Every field now has the same shape and its value is text: digits, `YYYY-MM-DD`, or a small JSON object the prompt describes. Code validates it with the same Pydantic models as the seeds, so a wrong value is rejected like a wrong quote.
+- **Rejected, retried once, then not trusted.** A field is rejected when its clause is unknown, its quote is not an exact substring of that clause (rule 5), or its value does not validate. The rejections go back to the model once with the reasons; a field still rejected is stored as `ambiguous` on its clause, with the whole clause as the quote, or `not_stated` without one. Both make the agent escalate (rule 6) instead of using a guessed value.
+- **What is not read from the PDF:** the contract, property, owner and tenant ids. The property manager knows which flat a lease is for; extraction fills the terms and clauses.
+- **Where results go:** `data/extracted/<id>.json` (same `ResolvedContract` shape as `data/contracts/`), loaded with `CONTRACT_SOURCE=extracted` and `contracts.source = 'extracted'`; scores in `evals/results/extraction_<date>_<model>_<sha>.json`, per field and per wording variant. Agent eval runs on extracted contracts are saved with an `_extracted` suffix, so they never replace the seed run the README uses.

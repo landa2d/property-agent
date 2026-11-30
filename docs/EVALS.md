@@ -25,6 +25,8 @@ Principles:
 
 Reported per field and per wording variant, so a weak field or a hard wording is visible.
 
+Run with `make extract` (`python -m extraction`, D32): it writes `data/extracted/<id>.json` and `evals/results/extraction_<date>_<model>_<sha>.json`. The value check compares after normalising list order and spacing. Quote grounding is 100% by construction, since a quote that is not verbatim is never stored; the run reports how many fields were rejected, retried and fell back. The agent scenarios then run on the extracted contracts with `make eval-extracted` (`CONTRACT_SOURCE=extracted`), so a drop against the seed run is caused by extraction, not reasoning (D1).
+
 ## 2. Agent scenario eval (deterministic assertions)
 
 **Unit:** one scenario = fixture state + scripted tenant turns + expected outcome.

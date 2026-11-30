@@ -18,6 +18,8 @@ class Settings:
     agent_model: str
     agent_effort: str  # output_config.effort for agent calls (latency vs quality, D8c)
     extraction_model: str
+    extraction_effort: str  # output_config.effort for extraction calls (D32)
+    contract_source: str  # seed | extracted: which contracts the DB is loaded with (D32)
     sim_model: str
     judge_model: str
     # The agent's 'today' (D17): pinned in tests and evals, the real date otherwise. No code
@@ -47,6 +49,8 @@ def get_settings() -> Settings:
         agent_model=env("AGENT_MODEL", "claude-sonnet-5-5"),
         agent_effort=env("AGENT_EFFORT", "medium"),
         extraction_model=env("EXTRACTION_MODEL", "claude-opus-5-5"),
+        extraction_effort=env("EXTRACTION_EFFORT", "high"),
+        contract_source=env("CONTRACT_SOURCE", "seed"),
         sim_model=env("SIM_MODEL", "claude-haiku-5-5"),
         judge_model=env("JUDGE_MODEL", "claude-haiku-5-5"),
         today=dt.date.fromisoformat(env("TODAY")) if env("TODAY") else _madrid_today(),

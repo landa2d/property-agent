@@ -222,7 +222,11 @@ def latest_eval_run(results_dir: Path = RESULTS_DIR) -> tuple[dict | None, dict[
 
     Files are named <date>_<agent>-<model>_<sha>.json; the newest by date, then by file time.
     """
-    files = [f for f in results_dir.glob("*_*-*_*.json") if not f.name.startswith("judge_")]
+    files = [
+        f
+        for f in results_dir.glob("*_*-*_*.json")
+        if not f.name.startswith(("judge_", "extraction_"))
+    ]
     for f in sorted(files, key=lambda f: (f.name[:10], f.stat().st_mtime), reverse=True):
         data = json.loads(f.read_text(encoding="utf-8"))
         scenarios = data.get("scenarios", [])
