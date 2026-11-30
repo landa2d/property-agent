@@ -180,7 +180,7 @@ Every decision, with the options considered and why the others were rejected, ar
 | D28, D34 | Paid odd jobs at a fixed price. Appliances not on the repair list go to the owner, with no price. | The agent never invents a price or a cost it cannot know. |
 | D32 | Extraction: the model names clauses and terms; code cuts the text and checks every quote | A quote the model rewrote cannot be stored. |
 
-The independent security reviews and their fixes are D14, D21, D25 and D27.
+The independent security reviews and their fixes are D14, D21, D25, D27 and D36.
 
 ## What I'd do at scale
 
