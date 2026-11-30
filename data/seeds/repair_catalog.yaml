@@ -11,4 +11,5 @@
 - {category: door_lock, description: Door lock jammed or broken, required_skill: locksmith, typical_cost_eur: 110}
 - {category: roller_blind, description: Roller blind strap or slats broken, required_skill: carpentry, typical_cost_eur: 95}
 - {category: cabinet_door, description: Kitchen cabinet door or hinge broken, required_skill: carpentry, typical_cost_eur: 60}
-- {category: odd_job, description: "Small job that is not a repair the contract covers (assemble furniture, put up a shelf, look at an appliance not on this list): one 2-hour visit by a general handyman", required_skill: general, typical_cost_eur: 40, paid_by_tenant: true}
+- {category: other_appliance, description: "Another appliance of the flat that is not on this list (oven, hob, dishwasher, extractor hood...): the owner arranges when and how it is repaired and its cost", required_skill: appliances, owner_arranges: true}
+- {category: odd_job, description: "Small job that is not a repair of the flat (assemble furniture, put up a shelf, look at an appliance that is the tenant's own): one 2-hour visit by a general handyman", required_skill: general, typical_cost_eur: 40, paid_by_tenant: true}

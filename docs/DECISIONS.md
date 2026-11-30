@@ -44,6 +44,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D31 | Decision flow diagram with each conversation's and scenario's path | decided |
 | D32 | Extraction: model names clauses and terms, code cuts the text and checks every quote | decided |
 | D33 | Live view for the demo recording and a "how it works" map | decided |
+| D34 | Appliances of the flat not on the repair list go to the owner, with no price | decided |
 
 ---
 
@@ -641,3 +642,14 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **The chat is the real chat page in a frame** (`/chat/{id}?embed=1`, without the site header and the cases column, which the database panel already shows). Framing was denied to every page (D26); it is now allowed to this app's own pages only (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`). Another site still cannot frame the operator's Approve button, which was the reason for D26; the app renders no user HTML (autoescaped templates), so no same-origin page can be made to frame it against the user.
 - **Bookings in the records now show the visit's address, and times are in Madrid time**, as the tenant and the handyman see them.
 - **`/how`: the stages of the system** as a clickable map (`app/web/system_map.py`): input, code with no LLM, LLM call, database, person, each in its own colour. A click shows what the stage does, whether it uses an LLM, what it reads and writes and where it is in the repo. Plain links and CSS `:target`, no JavaScript. The bottom row shows what runs before go-live and in testing (extraction, evals).
+
+## D34 — Appliances of the flat not on the repair list go to the owner, with no price
+
+**Status:** decided (2026-11-30). Supersedes part of D28. Found by the author in the chat: a tenant whose oven does not heat was offered the 40 EUR handyman (D28: "an appliance not on the repair list" was an odd job), asked the owner to cover it, and the owner was asked to approve 40 EUR, while what needs deciding is the oven's repair.
+
+- **An appliance that belongs to the flat is a repair of the flat**, whether or not the catalogue lists it: the flat is let with the appliances in its inventory. A new catalogue category, `other_appliance` (oven, hob, dishwasher, extractor hood…), has **no price**: ovens and hobs differ from flat to flat, so the cost is settled with the owner, and the tenant is not quoted one.
+- **Opening such a case hands it to a person at once:** `open_case` escalates it (`repair_needs_person`, state `reported → escalated`) with the reason that the owner arranges when and how it is repaired and its cost. No cause is asked, no slots are offered, no approval is created. The agent tells the tenant the fault is registered and the management team will arrange it with the owner. Every later repair tool refuses the case because of its state.
+- **The odd job stays for what is not the flat's:** assembling the tenant's furniture, putting up a shelf, looking at an appliance the tenant bought. Appliances in the flat count as the flat's unless the tenant says they are their own.
+- **Catalogue rule, in the model and the DB:** an entry has a typical cost unless the owner arranges it, and an owner-arranged entry is never a paid service.
+- A visit to diagnose and a quote before the owner decides is a richer flow; it goes to `docs/at-scale.md`.
+- **Evals:** D-REVIEW_OVEN-01 expected the wrong thing (an owner review of the 40 EUR visit). It is replaced in a separate commit by D-OVEN-01 (escalate to a person, no handyman, no price) and its control D-OWNAPPLIANCE-01 (the tenant's own microwave: the paid handyman is offered).

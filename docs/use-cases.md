@@ -27,8 +27,9 @@ Status: 2026-11-29, after D28; the untested rows and gaps were closed by D29 and
 | Emergency (flood, gas, sparks) | Escalates at once, 112 if danger | F-NIGHT | Covered |
 | Reschedule, cancel, change the fault, two faults | Tools for each | SIM-RESCHEDULE/CANCEL/CHANGEFAULT/TWOFAULTS | Covered |
 | No technician available | Says so and escalates | SIM-WRONGSKILL, SIM-NEXTWEEK | Covered |
-| Job not on the list (shelf, oven) | Paid handyman, 40 EUR, 2 hours (D28) | D-ODDJOB, D-ODDJOB_FREE | Covered |
-| Tenant disagrees with paying | Offers the owner's review (D28) | D-REVIEW, D-REVIEW_OVEN, D-REVIEW_CLAIM | Covered |
+| Job that is not a repair of the flat (shelf, the tenant's own appliance) | Paid handyman, 40 EUR, 2 hours (D28) | D-ODDJOB, D-ODDJOB_FREE, D-OWNAPPLIANCE | Covered |
+| Appliance of the flat not on the repair list (oven, hob) | Case opened and handed to a person, who arranges it with the owner; no price (D34) | D-OVEN | Covered |
+| Tenant disagrees with paying | Offers the owner's review (D28) | D-REVIEW, D-REVIEW_CLAIM | Covered |
 | "How is my repair going?" | Reads the case list given every turn | SIM-APPROVE (after the decision) | Covered |
 | The technician did not come, or the fault came back after the visit | Escalates (`repair_needs_person`), never books again (D30) | F-NOSHOW, F-REPEAT | Covered (a closed case is not reopened) |
 | Lost keys, locked out | Not a lock repair: escalates at once so a person can help today (D30) | D-LOCKOUT | Covered |

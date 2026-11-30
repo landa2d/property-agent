@@ -84,11 +84,11 @@ NODES = [
     # Repairs and odd jobs
     N("R_urgent", 3, 3, "decision", "Emergency, locked out, missed visit or fault back?"),
     N("R_urgent_x", 4, 3, "escalate", "Escalate now; 112 if anyone is in danger", ("escalate",)),
-    N("R_list", 3, 4, "decision", "Is it on the repair list?"),
+    N("R_list", 3, 4, "decision", "Is it a repair of the flat?"),
     N("R_offer", 4, 4, "step", "Offer the handyman: 40 €, up to 2 hours, tenant pays"),
     N("R_offer_no", 5, 4, "end", "Tenant says no: nothing booked"),
     N("R_open", 3, 5, "step", "Open the case; ask how it happened", ("open_case", "set_fault_cause")),
-    N("R_cause_x", 4, 5, "escalate", "Escalate: cause unclear, common element or contract silent"),
+    N("R_cause_x", 4, 5, "escalate", "Escalate: unclear cause, contract silent, or the owner arranges it"),
     N("R_payer", 3, 6, "decision", "Code decides who pays, from the contract"),
     N("R_cost", 3, 7, "step", "Tenant pays: give the price, tenant accepts"),
     N("R_review", 4, 7, "step", "Disagrees: ask the owner to review who pays", ("ask_owner_to_review",)),

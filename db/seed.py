@@ -123,9 +123,8 @@ def seed(
             materialise_slots(ref),
         )
         cur.executemany(
-            "INSERT INTO repair_catalog"
-            " (category, description, required_skill, typical_cost_eur, paid_by_tenant)"
-            " VALUES (%s, %s, %s, %s, %s)",
+            "INSERT INTO repair_catalog (category, description, required_skill,"
+            " typical_cost_eur, paid_by_tenant, owner_arranges) VALUES (%s, %s, %s, %s, %s, %s)",
             [
                 (
                     r.category,
@@ -133,6 +132,7 @@ def seed(
                     str(r.required_skill),
                     r.typical_cost_eur,
                     r.paid_by_tenant,
+                    r.owner_arranges,
                 )
                 for r in ref.repair_catalog.values()
             ],

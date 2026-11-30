@@ -121,8 +121,18 @@ class RepairCatalogItem(Strict):
     category: Annotated[str, Field(pattern=r"^[a-z][a-z_]*$")]
     description: str
     required_skill: Skill
-    typical_cost_eur: Money
+    typical_cost_eur: Money | None = None
     paid_by_tenant: bool = False  # a paid service, not a repair: the contract does not apply
+    # An appliance of the flat not on the list: no price; the owner arranges it (D34).
+    owner_arranges: bool = False
+
+    @model_validator(mode="after")
+    def _priced_unless_owner_arranges(self) -> RepairCatalogItem:
+        if (self.typical_cost_eur is None) != self.owner_arranges:
+            raise ValueError(f"{self.category}: a typical cost unless the owner arranges it")
+        if self.owner_arranges and self.paid_by_tenant:
+            raise ValueError(f"{self.category}: owner-arranged is not a paid service")
+        return self
 
 
 class Calendar(Strict):

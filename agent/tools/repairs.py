@@ -25,9 +25,11 @@ from domain.repairs import approval_required, decide_payer, owner_review_allowed
 
 _ENTRIES = sorted(load_reference().repair_catalog.items())
 SERVICES = {k for k, v in _ENTRIES if v.paid_by_tenant}  # paid odd jobs, not repairs (D28)
+OWNER_ARRANGES = {k for k, v in _ENTRIES if v.owner_arranges}  # no price; the owner sees to it
 CATALOG = {
     k: v.description
     + (f" (not a repair: {v.typical_cost_eur} EUR paid by the tenant)" if v.paid_by_tenant else "")
+    + (" (no price: goes to a person, who arranges it with the owner)" if v.owner_arranges else "")
     for k, v in _ENTRIES
 }
 SLOTS_PER_OFFER = 3
@@ -162,12 +164,30 @@ def open_case(conn: psycopg.Connection, session: Session, args: dict) -> dict:
             " or escalate (repair_needs_person)."
         ) from e
     case_id, estimate = row
+    if args["category"] in OWNER_ARRANGES:  # no catalogue price: the owner arranges it (D34)
+        rule = (
+            "An appliance of the flat that is not on the repair list: the owner arranges when "
+            "and how it is repaired, and its cost."
+        )
+        create_escalation(
+            conn, session.conversation_id, f"[repair_needs_person] case {case_id}: {rule}", case_id
+        )
+        _move(conn, case_id, S.escalated)
+        return {
+            "case_id": case_id,
+            "escalated": True,
+            "rule": rule,
+            "next": "Do not ask for the cause, give no price and offer no slots. Tell the tenant "
+            "you have registered the fault and that the management team will arrange with the "
+            "owner when it can be repaired; the cost is settled with the owner.",
+        }
     if args["category"] in SERVICES:  # not a repair: the contract's split does not apply
         why = (args.get("why_not_a_repair") or "").strip()
         if len(why) < 15:
             raise ToolError(
                 "For odd_job, say in why_not_a_repair why no repair category fits. If one "
-                "fits (an appliance, a tap, a lock...), use it: the contract decides who pays."
+                "fits (an appliance, a tap, a lock...), use it: the contract decides who pays. An "
+                "appliance of the flat not on the list is other_appliance, not odd_job."
             )
         decision = service_payer(estimate)
         conn.execute("UPDATE cases SET payer = %s WHERE id = %s", (str(decision.payer), case_id))
