@@ -373,7 +373,12 @@ def _sha() -> str:
         sha = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
         ).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
+        # a result saved by an earlier run in the same batch does not make the code dirty
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", ".", ":(exclude)evals/results"],
+            capture_output=True,
+            text=True,
+        )
         return sha + ("-dirty" if dirty.stdout.strip() else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
