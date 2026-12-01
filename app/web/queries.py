@@ -316,18 +316,20 @@ def missing(web: psycopg.Connection, contract_id: str | None = None) -> dict[str
         return found.setdefault(cid, {"contacts": [], "zone": False, "terms": []})
 
     people = web.execute(
-        "SELECT ct.contract_id, 'tenant', t.name, t.email, t.phone FROM contract_tenants ct"
+        "SELECT ct.contract_id, 'tenant', t.name, t.email, t.phone, t.id FROM contract_tenants ct"
         " JOIN tenants t ON t.id = ct.tenant_id WHERE %(c)s::text IS NULL OR ct.contract_id = %(c)s"
         " UNION ALL"
-        " SELECT c.id, 'owner', o.name, o.email, o.phone FROM contracts c"
+        " SELECT c.id, 'owner', o.name, o.email, o.phone, o.id FROM contracts c"
         " JOIN owners o ON o.id = c.owner_id WHERE %(c)s::text IS NULL OR c.id = %(c)s"
         " ORDER BY 1, 2 DESC, 3",
         {"c": contract_id},
     ).fetchall()
-    for cid, role, name, email, phone in people:
+    for cid, role, name, email, phone, person_id in people:
         lacks = [f for f, v in zip(CONTACT_FIELDS, (email, phone), strict=True) if not v.strip()]
         if lacks:
-            entry(cid)["contacts"].append({"role": role, "name": name, "fields": lacks})
+            entry(cid)["contacts"].append(
+                {"id": person_id, "role": role, "name": name, "fields": lacks}
+            )
     for (cid,) in web.execute(
         "SELECT c.id FROM contracts c JOIN properties p ON p.id = c.property_id"
         " WHERE p.zone = 'unassigned' AND (%(c)s::text IS NULL OR c.id = %(c)s)",

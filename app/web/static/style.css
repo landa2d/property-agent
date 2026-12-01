@@ -371,3 +371,13 @@ body.embed .messages { min-height: calc(100vh - 7rem); }
 .dot { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; }
 .dot.warn { background: #c47f00; }
 .dot.info { background: var(--accent); }
+.contact-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: .35rem .6rem; align-items: end;
+  padding: .6rem 0; border-bottom: 1px solid var(--line-soft); }
+.contact-form .who { grid-column: 1 / -1; }
+.contact-form label { display: flex; flex-direction: column; gap: .15rem; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.contact-form label:only-of-type { grid-column: span 2; }
+.contact-form input { font: inherit; font-size: .9rem; color: var(--ink); padding: .3rem .45rem; border: 1px solid var(--line);
+  border-radius: 6px; min-width: 0; }
+.contact-form button { padding: .35rem .8rem; }
+.side-panel .flash { margin: .8rem 0 0; }
+.dot.ok { background: var(--ok); }

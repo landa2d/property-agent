@@ -260,7 +260,7 @@ def test_an_uploaded_lease_is_flagged_with_what_it_lacks(client, can_extract):  
         assert "side-panel" not in text.split("</title>")[0]  # the panel is in the body, once
 
     panel = client.get("/contracts/c_u01/missing").text
-    assert "Contact details" in panel and fake.tenant in panel and "no email" in panel
+    assert "Contact details" in panel and fake.tenant in panel and 'name="email"' in panel
     assert "Handyman zone" in panel
     assert "extra_guarantee_eur" in panel and "not stated" in panel  # c_01's unsettled term
 
@@ -275,3 +275,64 @@ def test_the_upload_card_carries_the_icon(client, can_extract):  # noqa: F811
     job = post_pdf(client).text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
     done = client.get(f"/tenants/upload/{job}").text
     assert 'hx-get="/contracts/c_u01/missing"' in done and "No email or phone" in done
+
+
+# ---------------------------------------------------------------- filling missing contacts
+
+
+def fill(client, person, role="tenant", contract="c_u01", **values):  # noqa: F811
+    r = client.post(f"/contracts/{contract}/people/{role}/{person}", data=values, headers=HX)
+    saved = r.headers.get("HX-Trigger") == "contacts-saved"
+    assert saved == ("Saved the" in r.text)  # the page reloads its icons only after a save
+    return r.text
+
+
+def test_missing_contacts_are_filled_from_the_panel(client, can_extract, uploads):  # noqa: F811
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    panel = client.get("/contracts/c_u01/missing").text
+    assert 'hx-post="/contracts/c_u01/people/tenant/t_u01_1"' in panel
+    assert 'hx-post="/contracts/c_u01/people/owner/o_u01"' in panel
+
+    done = fill(client, "t_u01_1", email="ramona@example.org", phone="+34 611 222 333")
+    assert "Saved the email and phone." in done and "t_u01_1" not in done  # no form left for her
+    done = fill(client, "o_u01", role="owner", email="owner.u01@example.org")
+    assert "Saved the email." in done and 'name="phone"' in done  # the owner still lacks one
+    done = fill(client, "o_u01", role="owner", phone="611 999 888")
+    assert "Everyone on this contract has an email and a phone" in done
+    assert "/contracts/c_u01/missing" not in client.get("/chat").text  # no icon any more
+
+    record = load_uploaded()[0]  # a reseed keeps them
+    assert record.tenants[0].email == "ramona@example.org" and record.owner.phone == "611 999 888"
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):  # the guard knows
+        hits = conn.execute(
+            "SELECT other_party_mentions('Escribe a ramona@example.org o al 611 222 333')"
+        ).fetchone()[0]
+    assert hits == ["tenant_email", "tenant_phone"]
+
+
+@pytest.mark.parametrize(
+    ("person", "role", "values", "reason"),
+    [
+        ("t_u01_1", "tenant", {"email": "not-an-email"}, "is not an email"),
+        ("t_u01_1", "tenant", {"phone": "12 34"}, "is not a phone number"),
+        ("t_u01_1", "tenant", {}, "Nothing to save"),
+        ("t_u01_1", "tenant", {"email": "lucia.ferrer@example.com"}, "Someone else already has"),
+        ("t_u01_1", "tenant", {"phone": "+34 600 000 101"}, "Someone else already has"),
+        ("t_01", "tenant", {"email": "x@example.org"}, "not on this contract"),
+        ("o_u01", "tenant", {"email": "x@example.org"}, "not on this contract"),
+        ("t_u01_1", "admin", {"email": "x@example.org"}, "not on this contract"),
+    ],
+)
+def test_bad_contact_details_are_refused(client, can_extract, person, role, values, reason):  # noqa: F811
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    assert reason in fill(client, person, role=role, **values)
+    assert client.get("/database").text.count("missing</span>") == 4  # nothing was saved
+
+
+def test_a_field_already_set_is_not_changed_here(client):  # noqa: F811
+    text = fill(client, "t_01", contract="c_01", email="new@example.org")
+    assert "already set" in text
+    assert (
+        client.post("/contracts/c_01/people/tenant/t_01", data={"email": "a@b.org"}).status_code
+        == 403
+    )  # not from this app's pages

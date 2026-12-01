@@ -37,6 +37,7 @@ from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.config import get_settings
 from app.web import labels, queries, system_map
+from db import people
 from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
@@ -379,6 +380,12 @@ def database(request: Request) -> HTMLResponse:
 @router.get("/contracts/{contract_id}/missing")
 def missing_panel(request: Request, contract_id: str) -> HTMLResponse:
     """The side panel behind the warning icon: what this contract's records lack (D37)."""
+    return _missing_panel(request, contract_id)
+
+
+def _missing_panel(
+    request: Request, contract_id: str, flash: str = "", error: bool = False
+) -> HTMLResponse:
     with connect_web() as web:
         contract = web.execute(
             "SELECT c.id, c.source, p.address FROM contracts c"
@@ -390,8 +397,38 @@ def missing_panel(request: Request, contract_id: str) -> HTMLResponse:
         item = queries.missing(web, contract_id).get(contract_id)
     return _page(
         request, "_missing_panel.html", contract=dict(zip(("id", "source", "address"), contract,
-        strict=True)), item=item,
+        strict=True)), item=item, flash=flash, error=error,
     )  # fmt: skip
+
+
+@router.post("/contracts/{contract_id}/people/{role}/{person_id}")
+def fill_contacts(
+    request: Request, contract_id: str, role: str, person_id: str, fields: Form
+) -> HTMLResponse:
+    """Fill a missing email or phone from the side panel (D37). Admin role, like the owner's
+    decisions: web_reader stays read-only. Only empty fields, only people on this contract."""
+    flash, error = "", False
+    try:
+        values = people.clean(fields.get("email", ""), fields.get("phone", ""))
+        with psycopg.connect(get_settings().database_url) as conn, conn.transaction():
+            on_contract = conn.execute(
+                "SELECT 1 FROM contract_tenants WHERE %s = 'tenant' AND contract_id = %s"
+                " AND tenant_id = %s UNION ALL"
+                " SELECT 1 FROM contracts WHERE %s = 'owner' AND id = %s AND owner_id = %s",
+                (role, contract_id, person_id, role, contract_id, person_id),
+            ).fetchone()
+            if not on_contract:
+                raise people.ContactError("That person is not on this contract.")
+            people.fill(conn, role, person_id, values)
+            # Inside the transaction: if the record cannot be written, nothing is saved.
+            onboard.update_contacts(contract_id, role, person_id, values)
+        flash = f"Saved the {' and '.join(values)}."
+    except people.ContactError as e:
+        flash, error = str(e), True
+    panel = _missing_panel(request, contract_id, flash=flash, error=error)
+    if not error:  # the page's icons are out of date: panel.js reloads it when the panel closes
+        panel.headers["HX-Trigger"] = "contacts-saved"
+    return panel
 
 
 # ---------------------------------------------------------------- how the system works

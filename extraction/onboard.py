@@ -214,3 +214,20 @@ def onboard(
 def _client() -> anthropic.Anthropic:
     """A hung call must not hold the upload lock for the SDK's default 10 minutes."""
     return anthropic.Anthropic(timeout=CALL_TIMEOUT_S, max_retries=1)
+
+
+def update_contacts(contract_id: str, role: str, person_id: str, values: dict[str, str]) -> None:
+    """Keep the saved record of an uploaded lease in step with contact details added later,
+    so the app's reseed does not lose them. A seed contract has no record: nothing to do."""
+    path = get_settings().uploads_dir / f"{contract_id}.json"
+    if not _UPLOADED_ID.match(contract_id) or not path.exists():
+        return
+    uploaded = UploadedContract.model_validate_json(path.read_text(encoding="utf-8"))
+    if role == "owner" and uploaded.owner.id == person_id:
+        uploaded = uploaded.model_copy(update={"owner": uploaded.owner.model_copy(update=values)})
+    else:
+        tenants = [
+            t.model_copy(update=values) if t.id == person_id else t for t in uploaded.tenants
+        ]
+        uploaded = uploaded.model_copy(update={"tenants": tenants})
+    _write_atomically(path, uploaded.model_dump_json(indent=2))

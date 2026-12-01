@@ -1,17 +1,24 @@
 <h2>Missing data <code>{{ contract.id }}</code></h2>
 <p class="muted small">{{ contract.address }}{% if contract.source == "uploaded" %} · <span class="pill src-uploaded">uploaded</span>{% endif %}</p>
 
+{% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
+
 {% if item and item.contacts %}
 <section>
   <h3><span class="dot warn"></span> Contact details</h3>
-  <ul class="missing-list">
-    {% for p in item.contacts %}
-    <li><strong>{{ p.name }}</strong> <span class="muted">{{ p.role }}</span>
-      <span class="missing-fields">{% for f in p.fields %}<span class="pill val-ambiguous">no {{ f }}</span>{% endfor %}</span></li>
-    {% endfor %}
-  </ul>
   <p class="small muted">A lease does not hold emails or phone numbers. Until someone adds them, the owner's approval requests and the handyman's visit notices have nowhere to go (in this demo they stay in the notifications outbox). The chat works without them.</p>
+  {% for p in item.contacts %}
+  <form class="contact-form" hx-post="/contracts/{{ contract.id }}/people/{{ p.role }}/{{ p.id }}" hx-target="#side-panel-body" hx-swap="innerHTML">
+    <div class="who"><strong>{{ p.name }}</strong> <span class="muted">{{ p.role }}</span></div>
+    {% if "email" in p.fields %}<label>Email <input type="email" name="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></label>{% endif %}
+    {% if "phone" in p.fields %}<label>Phone <input type="tel" name="phone" maxlength="30" placeholder="+34 600 000 000" autocomplete="off"></label>{% endif %}
+    <button type="submit">Save</button>
+  </form>
+  {% endfor %}
+  <p class="small muted">Only empty fields can be filled here. An email or phone someone else already has is refused: the reply guard tells people apart by them.</p>
 </section>
+{% elif flash and not error %}
+<section><h3><span class="dot ok"></span> Contact details</h3><p class="small">Everyone on this contract has an email and a phone.</p></section>
 {% endif %}
 
 {% if item and item.zone %}
