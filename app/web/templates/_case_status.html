@@ -14,6 +14,7 @@
       <p class="small">{% if c.approval_kind == "cost" %}Approve a cost of {{ c.approval_eur }} €, above the {{ c.owner | person }}'s limit? The slot is held until then.{% else %}The tenant asked the owner to review who pays.{% endif %} Answer as the owner:</p>
     </div>
     <form class="confirm-row" hx-post="/cases/{{ c.id }}/owner" hx-target="#case-status" hx-swap="outerHTML">
+      <input type="hidden" name="approval_id" value="{{ c.pending_approval_id[0] }}">
       <button name="decision" value="approved">Approve</button>
       <button name="decision" value="rejected" class="secondary">Reject</button>
     </form>

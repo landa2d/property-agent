@@ -451,11 +451,11 @@ table.board td { vertical-align: top; }
 .timeline .ev-message::before { border-color: var(--accent); }
 .timeline .ev-escalation::before { border-color: var(--warn); }
 .timeline time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .88rem; }
-.who { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; align-self: start;
+.timeline .who, .transcript .who { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; align-self: start;
   padding: .05rem .4rem; border-radius: 4px; background: #f3f2ee; color: var(--muted); text-align: center; }
-.who-owner { background: #eaf5ee; color: var(--ok); }
-.who-agent { background: var(--soft); color: var(--accent); }
-.who-staff { background: #fdf6e7; color: var(--warn); }
+.timeline .who-owner, .transcript .who-owner { background: #eaf5ee; color: var(--ok); }
+.timeline .who-agent, .transcript .who-agent { background: var(--soft); color: var(--accent); }
+.timeline .who-staff, .transcript .who-staff { background: #fdf6e7; color: var(--warn); }
 .owner-ask form button { white-space: nowrap; }
 .plain-list { padding-left: 1.1rem; }
 .plain-list li { margin: .25rem 0; }
@@ -473,4 +473,4 @@ table.board td { vertical-align: top; }
 .to-check.done { background: #f3f2ee; border-color: var(--line-soft); border-left-color: var(--muted); }
 .to-check.done strong { color: var(--muted); }
 .button-link { flex: none; font-weight: 600; white-space: nowrap; }
-.who-tenant { background: #eef3f8; color: #5c7d9e; }
+.transcript .who-tenant { background: #eef3f8; color: #5c7d9e; }

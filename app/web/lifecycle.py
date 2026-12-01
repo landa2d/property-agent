@@ -136,7 +136,9 @@ def timeline(web: psycopg.Connection, case_id: int) -> list[dict]:
                    (case_id,)):  # fmt: skip
         events.append({"at": e["created_at"], "who": "agent", "kind": "escalation",
                        "text": f"Handed to a person: {e['reason']}"})  # fmt: skip
-    return sorted(events, key=lambda e: e["at"])
+    # Same instant (one transaction): the cause first, then the state, then the messages.
+    rank = {"answer": 0, "state": 1, "escalation": 1, "message": 2}
+    return sorted(events, key=lambda e: (e["at"], rank[e["kind"]]))
 
 
 def tenant(web: psycopg.Connection, tenant_id: str) -> dict | None:

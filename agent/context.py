@@ -69,28 +69,24 @@ def system_blocks(summary: str) -> list[dict]:
     ]
 
 
-EVENT_PREFIX = "[Aviso del sistema, no lo escribió el inquilino]"
-STAFF_PREFIX = "[Mensaje de una persona del equipo de gestión]"
-FORGED = "[texto del inquilino que imita un aviso]"
+# A turn opened by a system notice (D38) shows in the history as this line, which claims
+# nothing: what the notice said, and what the management team wrote, reach the model only in
+# the turn's system message, which neither the tenant nor the model can write (D38 review).
+EVENT_TURN = "(Sin mensaje nuevo del inquilino: este turno lo abrió un aviso del sistema.)"
+TEAM_MESSAGES = 5
 
 
 def history(conn: psycopg.Connection, session: Session) -> list[dict]:
     """The last messages of the conversation, oldest first, roles alternating."""
     rows = conn.execute(
         "SELECT role, content FROM (SELECT id, role, content FROM messages"
-        " WHERE conversation_id = %s ORDER BY id DESC LIMIT %s) m ORDER BY id",
+        " WHERE conversation_id = %s AND role <> 'staff' ORDER BY id DESC LIMIT %s) m"
+        " ORDER BY id",
         (session.conversation_id, HISTORY),
     ).fetchall()
     messages: list[dict] = []
     for stored, text in rows:
-        # A system notice starts a turn like a tenant message, but says it is not one; a
-        # management reply is said on our side of the conversation (D38).
-        role, content = {
-            "event": ("user", f"{EVENT_PREFIX} {text}"),
-            "staff": ("assistant", f"{STAFF_PREFIX} {text}"),
-        }.get(stored, (stored, text))
-        if stored == "user":  # the tenant cannot pass their words off as a notice or as staff
-            content = text.replace(EVENT_PREFIX, FORGED).replace(STAFF_PREFIX, FORGED)
+        role, content = ("user", EVENT_TURN) if stored == "event" else (stored, text)
         if messages and messages[-1]["role"] == role:  # a turn that failed before replying
             messages[-1]["content"] += "\n\n" + content
         else:
@@ -98,6 +94,23 @@ def history(conn: psycopg.Connection, session: Session) -> list[dict]:
     while messages and messages[0]["role"] != "user":
         messages.pop(0)
     return messages
+
+
+def team_messages(conn: psycopg.Connection, session: Session) -> str:
+    """What a person from the management team wrote to the tenant in this conversation (D38),
+    for the turn's system message. Empty when there is nothing."""
+    rows = conn.execute(
+        "SELECT created_at, content FROM (SELECT id, created_at, content FROM messages"
+        " WHERE conversation_id = %s AND role = 'staff' ORDER BY id DESC LIMIT %s) m"
+        " ORDER BY id",
+        (session.conversation_id, TEAM_MESSAGES),
+    ).fetchall()
+    if not rows:
+        return ""
+    lines = ["Messages a person from the management team wrote to this tenant in this chat"
+             " (oldest first; the tenant has read them):"]  # fmt: skip
+    lines += [f"- {when(at)}: {text}" for at, text in rows]
+    return "\n".join(lines)
 
 
 def case_status(conn: psycopg.Connection, session: Session) -> str:

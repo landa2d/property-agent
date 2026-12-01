@@ -23,3 +23,4 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - Contracts uploaded by property managers (the demo upload of D37 puts them live at once): treat extracted clause text as untrusted input to the agent (a crafted PDF could carry instructions), with a review step before a contract goes live, the uploader's identity on the record, and the PDF kept in encrypted storage instead of a local folder (D36, D37).
 - Close the repair cycle: a "visit done" state the handyman sets, the tenant's confirmation, and the invoice; today a confirmed visit is the last state (D38).
 - Staff accounts: who in the team answered an escalation or decided for an owner, recorded on the message and the approval (D38).
+- Notices to tenants (the owner answered) on a job queue, not the web server's thread pool, and a narrow database role for team replies (D38 review).

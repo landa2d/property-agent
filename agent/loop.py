@@ -21,7 +21,7 @@ from contextlib import AbstractContextManager, suppress
 import anthropic
 import psycopg
 
-from agent.context import case_status, contract_summary, history, system_blocks
+from agent.context import case_status, contract_summary, history, system_blocks, team_messages
 from agent.interface import Reply, Session
 from agent.output_guard import violations
 from agent.pricing import cost_usd
@@ -52,13 +52,15 @@ LANGUAGE_REMINDER = (
 )
 # A turn started by a system notice, not by the tenant (D38): the owner answered, say so.
 EVENT_INSTRUCTION = (
-    "This turn has no new message from the tenant. The last user message is a notice from the "
-    "system: something changed in their repair cases. Tell the tenant briefly what changed and "
-    "what happens next, taking the facts from the repair cases above, which are the source of "
-    "truth. If the case now needs a visit, you may offer slots. Do not book, cancel or open "
-    "anything, and ask nothing you do not need. Write in the language of the tenant's own last "
-    "message, not the notice's."
+    "This turn has no new message from the tenant: the system opened it because something "
+    "changed in their repair cases. Tell the tenant briefly what changed and what happens next, "
+    "taking the facts from the repair cases above, which are the source of truth. If the case "
+    "now needs a visit, you may offer slots; booking, cancelling or opening anything waits for "
+    "the tenant's next message. Ask nothing you do not need. Write in the language of the "
+    "tenant's own last message."
 )
+# In a turn the system opened, only what reads or offers: no action without the tenant (D38).
+EVENT_TOOLS = frozenset({"get_contract_terms", "get_clause", "find_slots", "escalate"})
 NOTIFY_WAIT_S = 90  # a notice waits this long for a tenant turn in progress to end
 
 Tx = Callable[[], AbstractContextManager[psycopg.Connection]]
@@ -127,13 +129,17 @@ class ClaudeAgent:
                 # write (a mid-conversation system message keeps the cached prefix intact).
                 # The language reminder sits next to the latest message, where it is not lost
                 # after a long contract summary in Spanish and several tool results (D29).
-                status = (
-                    case_status(conn, session)
-                    + "\n"
-                    + (EVENT_INSTRUCTION if role == "event" else LANGUAGE_REMINDER)
-                )
+                # What the system and the team say travels only in this channel (D38 review).
+                parts = [case_status(conn, session), team_messages(conn, session)]
+                if role == "event":
+                    parts += [f"System notice that opened this turn: {text}", EVENT_INSTRUCTION]
+                else:
+                    parts.append(LANGUAGE_REMINDER)
+                status = "\n".join(p for p in parts if p)
                 messages.append({"role": "system", "content": status})
-            reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
+            reply, failure = self._loop(
+                conn, tx, log, session, system_blocks(summary), messages, event=role == "event"
+            )
         except Exception as e:  # anything unexpected still ends in an escalation (D21)
             reply, failure = None, f"agent error ({type(e).__name__})"
 
@@ -162,8 +168,9 @@ class ClaudeAgent:
         return reply
 
     def _loop(
-        self, conn, tx: Tx, log: EventLog, session: Session, system: list, messages: list
-    ) -> tuple[Reply | None, str]:
+        self, conn, tx: Tx, log: EventLog, session: Session, system: list, messages: list,
+        event: bool = False,
+    ) -> tuple[Reply | None, str]:  # fmt: skip
         """The model's final reply, or None and the reason to escalate."""
         escalated = False
         for call in range(1, MAX_MODEL_CALLS + 1):
@@ -205,7 +212,9 @@ class ClaudeAgent:
                 for block in (b for b in response.content if b.type == "tool_use"):
                     # One escalation per turn, whichever tool would make it (D21, D25).
                     once = block.name in ESCALATING_TOOLS and escalated
-                    results.append(self._run_tool(conn, tx, log, session, block, refuse=once))
+                    results.append(
+                        self._run_tool(conn, tx, log, session, block, refuse=once, event=event)
+                    )
                     ok = not results[-1].get("is_error")
                     # set_fault_cause escalates by itself when a person must decide the payer
                     escalated |= ok and (
@@ -241,13 +250,20 @@ class ClaudeAgent:
         return Reply(reply, [c for c in dict.fromkeys(cited) if c in valid]), ""
 
     def _run_tool(
-        self, conn, tx: Tx, log: EventLog, session: Session, block, refuse: bool = False
-    ) -> dict:
+        self, conn, tx: Tx, log: EventLog, session: Session, block, refuse: bool = False,
+        event: bool = False,
+    ) -> dict:  # fmt: skip
         name, args = block.name, dict(block.input)
         tool = self.tools.get(name)
         try:
             if tool is None:
                 raise ToolError(f"There is no tool called {name!r}.")
+            if event and name not in EVENT_TOOLS:
+                raise ToolError(
+                    "The system opened this turn, not the tenant: nothing is booked, cancelled"
+                    " or opened without the tenant's choice. Nothing was done. Tell the tenant"
+                    " what changed; they can ask for it in their next message."
+                )
             if refuse and name != "escalate":  # it might escalate: wait a turn
                 raise ToolError(
                     "This turn already escalated. Do this in the next turn: nothing was done"

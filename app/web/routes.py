@@ -19,7 +19,7 @@ import json
 import logging
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import parse_qs, urlencode
@@ -148,9 +148,22 @@ def _chat_context(conn, session: Session) -> dict:
     }
 
 
+TURN_WAIT_S = 90
+
+
 def _run_turn(agent: Agent, session: Session, text: str) -> None:
-    with suppress(TurnInProgress):  # a second send slipped past the check; the first answers
-        agent.turn(session, text)
+    """A system notice may hold the conversation for a few seconds (D38): wait for it rather
+    than drop the tenant's message. Another tenant turn slipping past the check: the first
+    one answers, as before."""
+    deadline = time.monotonic() + TURN_WAIT_S
+    while True:
+        try:
+            agent.turn(session, text)
+            return
+        except TurnInProgress:
+            if time.monotonic() > deadline:
+                return
+            time.sleep(1)
 
 
 @router.post("/chat/{public_id}/messages")
@@ -184,9 +197,10 @@ def progress(request: Request, public_id: UUID, after: int, n: int = 0) -> HTMLR
     with tenant_reads(session) as conn:
         found = queries.messages(conn, session.conversation_id, after)
         # The reply to the tenant's message, not a reply to a system notice that came after
-        # it: those arrive through the inbox (D38).
+        # it (those arrive through the inbox), even if the team wrote in between (D38).
+        spoken = [m for m in found if m["role"] != "staff"]
         replies = [
-            m for prev, m in itertools.pairwise(found)
+            m for prev, m in itertools.pairwise(spoken)
             if m["role"] == "assistant" and prev["role"] == "user"
         ]  # fmt: skip
         if replies:
@@ -210,7 +224,8 @@ def inbox(request: Request, public_id: UUID, after: int = 0) -> Response:
     Replies to the tenant's own messages come through the progress poll, never here."""
     session = session_for(public_id)
     with tenant_reads(session) as conn:
-        found = queries.messages(conn, session.conversation_id)
+        # From the last message shown: a reply to a notice needs the notice before it.
+        found = queries.messages(conn, session.conversation_id, max(after - 1, 0))
         news = [
             m for i, m in enumerate(found)
             if m["id"] > after and (
@@ -597,13 +612,18 @@ def case_owner_decision(
         raise HTTPException(422, "decision must be approved or rejected")
     with connect_web() as web:
         found = _case_or_404(web, case_id)
-    approval_id = found["pending_approval_id"]
+    pending = found["pending_approval_id"]
     flash, error = "", False
-    if approval_id is None:
+    if pending is None:
         flash, error = "There is no question waiting for the owner on this case.", True
+    elif fields.get("approval_id") != str(pending[0]):  # the question changed since shown
+        flash, error = (
+            "The owner's question changed since this page was shown: read it again.",
+            True,
+        )
     else:
         try:
-            result = apply_decision(approval_id[0], decision)  # type: ignore[arg-type]
+            result = apply_decision(pending[0], decision)  # type: ignore[arg-type]
             flash = f"Answered as the owner: {decision}. The case is now {result['case_state']}."
             _after_owner_decision(background, agent, case_id)
         except HTTPException as e:
