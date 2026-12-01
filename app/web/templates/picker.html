@@ -5,12 +5,13 @@
 <h1>¿Con qué inquilino quieres hablar?</h1>
 {% if live %}<p>Se abrirá la vista en vivo: el chat y, a su lado, la base de datos, el camino por el diagrama y el registro, que se actualizan solos.</p>{% endif %}
 <p class="muted">Demo sin inicio de sesión: eliges una persona y el asistente solo ve su contrato.</p>
+{% include "_upload_box.html" %}
 <ul class="picker">
 {% for t in tenants %}
   <li>
     <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": t.contract_id, "live": "1" if live else ""} | tojson }}'>
       <span class="name">{{ t.name }}</span>
-      <span class="muted">{{ t.address }} · {{ t.contract_id }}</span>
+      <span class="muted">{{ t.address }} · {{ t.contract_id }}{% if t.source == "uploaded" %} <span class="pill src-uploaded">subido</span>{% endif %}</span>
     </button>
   </li>
 {% endfor %}

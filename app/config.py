@@ -7,7 +7,10 @@ environment variable of the same name.
 import datetime as dt
 import os
 from dataclasses import dataclass
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 @dataclass(frozen=True)
@@ -20,6 +23,7 @@ class Settings:
     extraction_model: str
     extraction_effort: str  # output_config.effort for extraction calls (D32)
     contract_source: str  # seed | extracted: which contracts the DB is loaded with (D32)
+    uploads_dir: Path  # leases added from the screens, never committed (D37)
     sim_model: str
     judge_model: str
     # The agent's 'today' (D17): pinned in tests and evals, the real date otherwise. No code
@@ -51,6 +55,7 @@ def get_settings() -> Settings:
         extraction_model=env("EXTRACTION_MODEL", "claude-opus-5-5"),
         extraction_effort=env("EXTRACTION_EFFORT", "high"),
         contract_source=env("CONTRACT_SOURCE", "seed"),
+        uploads_dir=Path(env("UPLOADS_DIR", str(ROOT / "data" / "uploads"))),
         sim_model=env("SIM_MODEL", "claude-haiku-5-5"),
         judge_model=env("JUDGE_MODEL", "claude-haiku-5-5"),
         today=dt.date.fromisoformat(env("TODAY")) if env("TODAY") else _madrid_today(),

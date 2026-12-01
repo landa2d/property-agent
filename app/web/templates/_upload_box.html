@@ -1,0 +1,22 @@
+<section class="upload-box" lang="en">
+  <h2>Add tenant <small>upload a lease PDF: its terms go to the database, then chat as its tenant</small></h2>
+  <form id="upload-form" data-live="{{ '1' if live else '' }}">
+    <label class="file">Lease PDF
+      <input type="file" name="pdf" accept="application/pdf,.pdf" required>
+    </label>
+    <label>Owner approves repairs above (€)
+      <input type="number" name="threshold" value="200" min="0" max="100000" step="1" required>
+    </label>
+    <label>Zone (which handymen can go)
+      <select name="zone">
+        <option value="auto">From the postcode</option>
+        {% for z in zones %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+        <option value="unassigned">None: repairs go to a person</option>
+      </select>
+    </label>
+    <button type="submit">Read the lease</button>
+  </form>
+  <p class="muted small">Read by Opus 5.5 (about 30 s and $0.10), every quote checked by code. The PDF goes to the Claude API and is kept in <code>data/uploads/</code>, which git ignores: use synthetic or anonymised leases.</p>
+  <div id="upload-status" aria-live="polite"></div>
+</section>
+<script src="/static/upload.js" defer></script>

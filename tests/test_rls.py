@@ -256,7 +256,9 @@ WEB_TABLES = {
     "tenants", "owners", "properties", "contracts", "contract_tenants", "clauses",
     "conversations", "messages", "agent_events", "cases", "case_transitions", "bookings",
     "slots", "approvals", "escalations", "notifications",
+    "contract_terms",  # the database screen (D37)
 }  # fmt: skip
+WEB_COLUMNS = {"handymen": {"id", "name", "skills", "zones"}}  # no phone (D37)
 
 
 def test_web_reader_only_reads_the_tables_the_screens_show(conn):
@@ -269,8 +271,15 @@ def test_web_reader_only_reads_the_tables_the_screens_show(conn):
     assert not conn.execute(
         "SELECT count(*) FROM information_schema.column_privileges WHERE grantee = 'web_reader'"
         " AND table_name NOT IN (SELECT unnest(%s::text[]))",
-        (sorted(WEB_TABLES),),
-    ).fetchone()[0]  # no column grant on another table (handymen, contract_terms, ...)
+        (sorted(WEB_TABLES | set(WEB_COLUMNS)),),
+    ).fetchone()[0]  # no column grant on another table (repair_catalog, ...)
+    for table, columns in WEB_COLUMNS.items():
+        granted = conn.execute(
+            "SELECT column_name FROM information_schema.column_privileges"
+            " WHERE grantee = 'web_reader' AND table_name = %s",
+            (table,),
+        ).fetchall()
+        assert {c for (c,) in granted} == columns
 
 
 @pytest.mark.parametrize(
@@ -278,6 +287,7 @@ def test_web_reader_only_reads_the_tables_the_screens_show(conn):
     [
         "UPDATE approvals SET status = 'approved', decided_at = now()",
         "INSERT INTO escalations (conversation_id, reason) VALUES (1, 'x')",
+        "SELECT * FROM repair_catalog",
         "SELECT phone FROM handymen",
         "CREATE TABLE web_owned (x int)",
     ],

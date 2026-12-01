@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Database · property-agent{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block main %}
+<h1>Database</h1>
+<p class="muted">Everyone the agent knows about, read live from Postgres (read-only role). Leases added with “Add tenant” are marked <span class="pill src-uploaded">uploaded</span> and listed first.</p>
+<nav class="db-jump">
+  <a href="#tenants">Tenants <span class="count">{{ tenants | length }}</span></a>
+  <a href="#owners">Owners <span class="count">{{ owners | length }}</span></a>
+  <a href="#handymen">Handymen <span class="count">{{ handymen | length }}</span></a>
+  <a href="#properties">Properties <span class="count">{{ properties | length }}</span></a>
+  <a href="#contracts">Contracts <span class="count">{{ contracts | length }}</span></a>
+</nav>
+
+<section class="db-section" id="tenants">
+  <h2>Tenants</h2>
+  <table>
+    <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th><th>Contract</th><th>Address</th></tr></thead>
+    <tbody>
+    {% for t in tenants %}
+    <tr>
+      <td><code>{{ t.id }}</code></td><td><strong>{{ t.name }}</strong></td>
+      <td>{{ t.email or "—" }}</td><td>{{ t.phone or "—" }}</td>
+      <td><a href="#{{ t.contract_id }}"><code>{{ t.contract_id }}</code></a> {% if t.source == "uploaded" %}<span class="pill src-uploaded">uploaded</span>{% endif %}</td>
+      <td>{{ t.address }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="db-section" id="owners">
+  <h2>Owners</h2>
+  <table>
+    <thead><tr><th>Id</th><th>Name</th><th>Represented by</th><th>Email</th><th>Phone</th><th>Properties</th><th>Approves repairs above</th></tr></thead>
+    <tbody>
+    {% for o in owners %}
+    <tr>
+      <td><code>{{ o.id }}</code></td><td><strong>{{ o.name }}</strong> {% if o.uploaded %}<span class="pill src-uploaded">uploaded</span>{% endif %}</td>
+      <td>{{ o.proxy_name or "—" }}</td><td>{{ o.email or "—" }}</td><td>{{ o.phone or "—" }}</td>
+      <td class="num-cell">{{ o.properties }}</td><td class="num-cell">{{ o.threshold }} €</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="db-section" id="handymen">
+  <h2>Handymen</h2>
+  <table>
+    <thead><tr><th>Id</th><th>Name</th><th>Skills</th><th>Zones</th><th>Free slots from today</th></tr></thead>
+    <tbody>
+    {% for h in handymen %}
+    <tr>
+      <td><code>{{ h.id }}</code></td><td><strong>{{ h.name }}</strong></td>
+      <td>{% for s in h.skills %}<span class="chip">{{ s }}</span>{% endfor %}</td>
+      <td>{% for z in h.zones %}<span class="chip">{{ z }}</span>{% endfor %}</td>
+      <td class="num-cell">{{ h.free_slots }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="db-section" id="properties">
+  <h2>Properties</h2>
+  <table>
+    <thead><tr><th>Id</th><th>Address</th><th>Zone</th><th>Owner</th><th>Approves repairs above</th></tr></thead>
+    <tbody>
+    {% for p in properties %}
+    <tr>
+      <td><code>{{ p.id }}</code></td><td>{{ p.address }}</td>
+      <td>{% if p.zone == unassigned %}<span class="pill val-ambiguous">no handyman</span>{% else %}{{ p.zone }}{% endif %}</td>
+      <td>{{ p.owner }}</td><td class="num-cell">{{ p.approval_threshold_eur }} €</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="db-section" id="contracts">
+  <h2>Contracts <small>open one to see the 14 terms the agent reads</small></h2>
+  {% for c in contracts %}
+  <details class="contract" id="{{ c.id }}"{% if c.source == "uploaded" and loop.first %} open{% endif %}>
+    <summary>
+      <code>{{ c.id }}</code> <span class="pill src-{{ c.source }}">{{ c.source }}</span>
+      <strong>{{ c.tenants }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner }}</span>
+    </summary>
+    <table class="terms">
+      <thead><tr><th>Term</th><th>Status</th><th>Value</th><th>Clause</th></tr></thead>
+      <tbody>
+      {% for t in c.terms %}
+      <tr>
+        <td><code>{{ t.field }}</code></td>
+        <td><span class="pill val-{{ t.status }}">{{ t.status | replace("_", " ") }}</span></td>
+        <td>{% if t.value is not none %}{{ t.value | term_value }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if t.number %}{{ t.number }} · {{ t.title }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% endfor %}
+</section>
+{% endblock %}

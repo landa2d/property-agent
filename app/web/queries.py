@@ -15,12 +15,13 @@ from agent.context import when
 
 def tenants(web: psycopg.Connection) -> list[dict]:
     rows = web.execute(
-        "SELECT t.id, t.name, ct.contract_id, p.address FROM tenants t"
+        "SELECT t.id, t.name, ct.contract_id, p.address, c.source FROM tenants t"
         " JOIN contract_tenants ct ON ct.tenant_id = t.id"
         " JOIN contracts c ON c.id = ct.contract_id JOIN properties p ON p.id = c.property_id"
-        " ORDER BY t.id, ct.contract_id"
+        " ORDER BY c.source = 'uploaded' DESC, t.id, ct.contract_id"  # newest work first (D37)
     ).fetchall()
-    return [{"id": r[0], "name": r[1], "contract_id": r[2], "address": r[3]} for r in rows]
+    keys = ("id", "name", "contract_id", "address", "source")
+    return [dict(zip(keys, r, strict=True)) for r in rows]
 
 
 def conversation(web: psycopg.Connection, conversation_id: int) -> dict:
@@ -233,3 +234,66 @@ def latest_eval_run(results_dir: Path = RESULTS_DIR) -> tuple[dict | None, dict[
         if scenarios and all("path" in s for s in scenarios):
             return {**data["run"], "file": f.name}, {s["id"]: s for s in scenarios}
     return None, {}
+
+
+# ---------------------------------------------------------------- database screen (D37)
+
+
+def _rows(web: psycopg.Connection, sql: str, *params) -> list[dict]:
+    cur = web.execute(sql, params)
+    keys = [c.name for c in cur.description]
+    return [dict(zip(keys, r, strict=True)) for r in cur.fetchall()]
+
+
+def database(web: psycopg.Connection, today: dt.date) -> dict[str, list[dict]]:
+    """Every owner, property, tenant, handyman and contract, for the management team."""
+    contracts = _rows(
+        web,
+        "SELECT c.id, c.source, p.address, o.name AS owner,"
+        " string_agg(t.name, ', ' ORDER BY t.id) AS tenants"
+        " FROM contracts c JOIN properties p ON p.id = c.property_id"
+        " JOIN owners o ON o.id = c.owner_id"
+        " JOIN contract_tenants ct ON ct.contract_id = c.id JOIN tenants t ON t.id = ct.tenant_id"
+        " GROUP BY c.id, c.source, p.address, o.name ORDER BY c.source = 'uploaded' DESC, c.id",
+    )
+    terms: dict[str, list[dict]] = {}
+    for t in _rows(
+        web,
+        "SELECT tm.contract_id, tm.field, tm.value, tm.status, k.number, k.title"
+        " FROM contract_terms tm LEFT JOIN clauses k ON k.id = tm.clause_id",
+    ):
+        terms.setdefault(t["contract_id"], []).append(t)
+    for c in contracts:
+        c["terms"] = terms.get(c["id"], [])
+    return {
+        "contracts": contracts,
+        "tenants": _rows(
+            web,
+            "SELECT t.id, t.name, t.email, t.phone, ct.contract_id, p.address, c.source"
+            " FROM tenants t JOIN contract_tenants ct ON ct.tenant_id = t.id"
+            " JOIN contracts c ON c.id = ct.contract_id JOIN properties p ON p.id = c.property_id"
+            " ORDER BY c.source = 'uploaded' DESC, t.id",
+        ),
+        "owners": _rows(
+            web,
+            "SELECT o.id, o.name, o.proxy_name, o.email, o.phone,"
+            " count(p.id) AS properties, coalesce(max(p.approval_threshold_eur), 0) AS threshold,"
+            " bool_or(o.id LIKE 'o\\_u%%') AS uploaded"
+            " FROM owners o LEFT JOIN properties p ON p.owner_id = o.id"
+            " GROUP BY o.id ORDER BY bool_or(o.id LIKE 'o\\_u%%') DESC, o.id",
+        ),
+        "properties": _rows(
+            web,
+            "SELECT p.id, p.address, p.zone, o.name AS owner, p.approval_threshold_eur"
+            " FROM properties p JOIN owners o ON o.id = p.owner_id"
+            " ORDER BY p.id LIKE 'p\\_u%%' DESC, p.id",
+        ),
+        "handymen": _rows(
+            web,
+            "SELECT h.id, h.name, h.skills, h.zones,"
+            " count(s.id) FILTER (WHERE s.status = 'free' AND s.starts_at >= %s) AS free_slots"
+            " FROM handymen h LEFT JOIN slots s ON s.handyman_id = h.id"
+            " GROUP BY h.id ORDER BY h.id",
+            today,
+        ),
+    }

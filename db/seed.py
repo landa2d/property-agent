@@ -7,6 +7,7 @@ data and the append-only logs, so it refuses once conversations exist unless `re
 """
 
 import datetime as dt
+import re
 import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -16,9 +17,10 @@ from psycopg.types.json import Jsonb
 
 from app.config import get_settings
 from data.seeds import CONTRACTS_OUT, EXTRACTED_OUT, Reference, load_reference
-from domain.models import ResolvedContract
+from domain.models import ResolvedContract, UploadedContract
 
 MADRID = ZoneInfo("Europe/Madrid")
+UPLOADS_LABEL = "data/uploads"
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 TABLES = (
     "contract_terms",
@@ -80,6 +82,7 @@ def seed(
     *,
     reset: bool = False,
     source: str | None = None,
+    uploaded: list[UploadedContract] | tuple = (),
 ) -> None:
     """Reload reference data. Truncating cascades to every operational table and the
     append-only logs, so it refuses when conversations exist unless `reset=True` (dev only)."""
@@ -95,22 +98,7 @@ def seed(
             )
         cur.execute("SELECT set_config('app.reset_logs', 'on', true)")
         cur.execute(f"TRUNCATE {', '.join(TABLES)} RESTART IDENTITY CASCADE")
-        cur.executemany(
-            "INSERT INTO owners (id, name, email, phone, proxy_name) VALUES (%s, %s, %s, %s, %s)",
-            [(o.id, o.name, o.email, o.phone, o.proxy_name) for o in ref.owners.values()],
-        )
-        cur.executemany(
-            "INSERT INTO tenants (id, name, email, phone) VALUES (%s, %s, %s, %s)",
-            [(t.id, t.name, t.email, t.phone) for t in ref.tenants.values()],
-        )
-        cur.executemany(
-            "INSERT INTO properties (id, address, zone, owner_id, approval_threshold_eur)"
-            " VALUES (%s, %s, %s, %s, %s)",
-            [
-                (p.id, p.address, p.zone, p.owner_id, p.approval_threshold_eur)
-                for p in ref.properties.values()
-            ],
-        )
+        insert_people(cur, ref.owners.values(), ref.tenants.values(), ref.properties.values())
         cur.executemany(
             "INSERT INTO handymen (id, name, phone, skills, zones) VALUES (%s, %s, %s, %s, %s)",
             [
@@ -138,50 +126,99 @@ def seed(
             ],
         )
         for c in contracts:
-            cur.execute(
-                "INSERT INTO contracts (id, property_id, owner_id, source, pdf_path)"
-                " VALUES (%s, %s, %s, %s, %s)",
-                (c.id, c.property_id, c.owner_id, source, f"data/contracts/{c.id}.pdf"),
+            insert_contract(cur, c, source, f"data/contracts/{c.id}.pdf")
+        for u in uploaded:
+            insert_people(cur, [u.owner], u.tenants, [u.property])
+            insert_contract(cur, u.contract, "uploaded", f"{UPLOADS_LABEL}/{u.pdf}")
+
+
+def insert_people(cur, owners, tenants, properties) -> None:
+    cur.executemany(
+        "INSERT INTO owners (id, name, email, phone, proxy_name) VALUES (%s, %s, %s, %s, %s)",
+        [(o.id, o.name, o.email, o.phone, o.proxy_name) for o in owners],
+    )
+    cur.executemany(
+        "INSERT INTO tenants (id, name, email, phone) VALUES (%s, %s, %s, %s)",
+        [(t.id, t.name, t.email, t.phone) for t in tenants],
+    )
+    cur.executemany(
+        "INSERT INTO properties (id, address, zone, owner_id, approval_threshold_eur)"
+        " VALUES (%s, %s, %s, %s, %s)",
+        [(p.id, p.address, p.zone, p.owner_id, p.approval_threshold_eur) for p in properties],
+    )
+
+
+def insert_contract(cur, c: ResolvedContract, source: str, pdf_path: str) -> None:
+    cur.execute(
+        "INSERT INTO contracts (id, property_id, owner_id, source, pdf_path)"
+        " VALUES (%s, %s, %s, %s, %s)",
+        (c.id, c.property_id, c.owner_id, source, pdf_path),
+    )
+    cur.executemany(
+        "INSERT INTO contract_tenants (contract_id, tenant_id) VALUES (%s, %s)",
+        [(c.id, t) for t in c.tenant_ids],
+    )
+    cur.executemany(
+        "INSERT INTO clauses (id, contract_id, position, number, title, text, page, "
+        "supersedes_clause_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+        [
+            (k.id, c.id, i, k.number, k.title, k.text, k.page, k.supersedes_clause_id)
+            for i, k in enumerate(c.clauses)
+        ],
+    )
+    cur.executemany(
+        "INSERT INTO contract_terms (contract_id, field, value, status, clause_id, quote)"
+        " VALUES (%s, %s, %s, %s, %s, %s)",
+        [
+            (
+                c.id,
+                t.field,
+                None if t.value is None else Jsonb(t.value),
+                str(t.status),
+                t.clause_id,
+                t.quote,
             )
-            cur.executemany(
-                "INSERT INTO contract_tenants (contract_id, tenant_id) VALUES (%s, %s)",
-                [(c.id, t) for t in c.tenant_ids],
-            )
-            cur.executemany(
-                "INSERT INTO clauses (id, contract_id, position, number, title, text, page, "
-                "supersedes_clause_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                [
-                    (k.id, c.id, i, k.number, k.title, k.text, k.page, k.supersedes_clause_id)
-                    for i, k in enumerate(c.clauses)
-                ],
-            )
-            cur.executemany(
-                "INSERT INTO contract_terms (contract_id, field, value, status, clause_id, quote)"
-                " VALUES (%s, %s, %s, %s, %s, %s)",
-                [
-                    (
-                        c.id,
-                        t.field,
-                        None if t.value is None else Jsonb(t.value),
-                        str(t.status),
-                        t.clause_id,
-                        t.quote,
-                    )
-                    for t in c.terms
-                ],
-            )
+            for t in c.terms
+        ],
+    )
+
+
+def load_uploaded(directory: Path | None = None) -> list[UploadedContract]:
+    """Leases added from the screens (D37), so the app's own reseed keeps them. Tests and evals
+    never pass these to `seed`: their databases hold the seeds only. A file that no longer
+    loads, or that claims an id outside the upload range, is skipped so the app still starts."""
+    directory = directory or get_settings().uploads_dir
+    found = []
+    for path in sorted(directory.glob("c_u*.json")):
+        try:
+            u = UploadedContract.model_validate_json(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"skipped {path.name}: {e}", file=sys.stderr)
+            continue
+        key = path.stem.removeprefix("c_")
+        ids = [u.contract.id, u.owner.id, u.property.id, *(t.id for t in u.tenants)]
+        expected = [f"c_{key}", f"o_{key}", f"p_{key}"]
+        if not (re.fullmatch(r"u\d+", key) and ids[:3] == expected
+                and all(t.startswith(f"t_{key}_") for t in ids[3:])):  # fmt: skip
+            print(f"skipped {path.name}: ids outside the upload range", file=sys.stderr)
+            continue
+        found.append(u)
+    return found
 
 
 def main() -> None:
     reset = "--reset" in sys.argv[1:]
-    contracts = load_contracts()
+    contracts, uploaded = load_contracts(), load_uploaded()
     with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
         try:
-            seed(conn, load_reference(), contracts, reset=reset)
+            seed(conn, load_reference(), contracts, reset=reset, uploaded=uploaded)
         except LiveDataError as e:  # app start must not fail, nor erase data
             print(f"seed skipped: {e}")
             return
-    print(f"seeded {len(contracts)} contracts ({get_settings().contract_source})")
+    print(
+        f"seeded {len(contracts)} contracts ({get_settings().contract_source})"
+        f" and {len(uploaded)} uploaded"
+    )
 
 
 if __name__ == "__main__":

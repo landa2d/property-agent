@@ -196,7 +196,7 @@ main.live-main { max-width: none; padding: .6rem .75rem; }
 .live-head a { margin-left: auto; font-weight: 600; }
 .live-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #2fa35f;
   box-shadow: 0 0 0 3px #2fa35f33; animation: pulse 1.2s infinite alternate; }
-.pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: .1rem .55rem;
+.pill { display: inline-block; white-space: nowrap; font-size: .78rem; font-weight: 600; padding: .1rem .55rem;
   border-radius: 99px; background: var(--soft); color: var(--accent); border: 1px solid #a9bfd6; }
 .live-grid { display: grid; grid-template-columns: 0.9fr 1.15fr 1.15fr; grid-template-rows: 1fr 1fr;
   gap: .6rem; height: calc(100vh - 7.2rem); }
@@ -285,3 +285,53 @@ body.embed .chat-layout > .cases, body.embed .chat-head .button { display: none;
 body.embed .chat-head { display: none; }  /* the live view's header already names the tenant */
 body.embed .messages { min-height: calc(100vh - 7rem); }
 .messages > p.muted:only-child { margin: auto; text-align: center; }
+
+/* Add tenant from a lease PDF, and the database screen (D37). */
+.upload-box { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 10px; padding: .8rem 1rem; margin: 1rem 0 1.2rem; }
+.upload-box h2 { font-size: 1.05rem; margin: 0 0 .6rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.upload-box h2 small { font-weight: 400; font-size: .85rem; color: var(--muted); }
+#upload-form { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; }
+#upload-form label { display: flex; flex-direction: column; gap: .2rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+#upload-form input, #upload-form select { font: inherit; font-size: .95rem; color: var(--ink); padding: .35rem .5rem;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+#upload-form input[type=number] { width: 7rem; }
+#upload-form button:disabled { opacity: .55; cursor: wait; }
+.upload-box > p { margin: .6rem 0 0; }
+.upload-card { margin-top: .7rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf8; }
+.upload-card h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.upload-card p { margin: .4rem 0; }
+.upload-card.ok { border-color: var(--ok); background: #f1f8f3; }
+.upload-card.bad { border-color: var(--bad); background: #fbeceb; color: var(--bad); }
+.upload-card .warn, .warn { color: var(--warn); font-weight: 600; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: 0 0 .5rem; font-size: .92rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.chat-as { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+.chat-as > span { font-weight: 600; }
+.chat-as a { margin-left: auto; font-weight: 600; }
+.spinner { display: inline-block; width: .9rem; height: .9rem; vertical-align: -.1rem; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pill.val-stated { color: var(--ok); background: #eaf5ee; border-color: #9cc8aa; }
+.pill.val-ambiguous { color: var(--warn); background: #fdf6e7; border-color: #e2c48a; }
+.pill.val-not_stated { color: var(--muted); background: #f3f2ee; border-color: var(--line-soft); }
+.pill.src-uploaded { color: #fff; background: var(--accent); border-color: var(--accent); }
+.pill.src-seed, .pill.src-extracted { color: var(--muted); background: #f3f2ee; border-color: var(--line-soft); }
+.db-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1.2rem; }
+.db-jump a { background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: .2rem .8rem;
+  font-weight: 600; text-decoration: none; }
+.db-jump .count, .db-section h2 .count { font-size: .75rem; background: #1f2a37; color: #fff; border-radius: 99px; padding: 0 .45rem; }
+.db-section { margin-bottom: 1.8rem; }
+.db-section h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.db-section h2 small { font-weight: 400; font-size: .85rem; color: var(--muted); }
+.db-section table { border: 1px solid var(--line); }
+.db-section th { background: var(--head); }
+.db-section tbody tr:nth-child(even) td { background: #f7f6f2; }
+.db-section .chip { --k: var(--muted); --kbg: #f3f2ee; }
+.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.contract { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: .4rem; }
+.contract summary { cursor: pointer; padding: .5rem .75rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.contract[open] summary { border-bottom: 1px solid var(--line); background: var(--head); }
+.contract table.terms { border: 0; font-size: .85rem; }
+.contract:target { outline: 3px solid var(--accent); }

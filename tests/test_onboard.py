@@ -1,0 +1,243 @@
+"""Add a tenant from a lease PDF (D37): extraction -> owner, property, tenants and contract,
+then a chat on that lease; and the database screen. The model is replaced by a fake that
+returns a seed contract, so no credentials are needed."""
+
+import itertools
+
+import pytest
+
+from agent.stub import StubAgent
+from app.api.conversations import get_agent
+from app.main import app
+from app.web import routes
+from data.seeds import CONTRACTS_OUT, load_reference
+from db.seed import load_contracts, load_uploaded, seed
+from db.session import connect_agent, tenant_transaction
+from domain.models import ContractTerm, ResolvedContract
+from extraction import onboard
+from extraction.extract import Result
+from tests.test_web import HX, client  # noqa: F401
+
+PDF = (CONTRACTS_OUT / "c_01.pdf").read_bytes()
+
+
+NAMES = itertools.cycle([f"Ramona Quintero {s}" for s in ("Albar", "Bedoya", "Cuesta", "Dávila",
+              "Esteban", "Fajardo", "Galindo", "Herrán")])  # fmt: skip
+
+
+class FakeExtractor:
+    """What Opus would return for c_01's PDF, under the ids the upload gave it, with party
+    names no one in the database has (the guard tells people apart by name)."""
+
+    def __init__(self, unreadable: str = "", tenant: str = "", owner: str = ""):
+        self.unreadable = unreadable  # a field the fake reports as not_stated
+        self.tenant = tenant or next(NAMES)
+        self.owner = owner or f"Owner {self.tenant}"
+
+    def extract(self, pdf, meta) -> Result:
+        assert pdf.read_bytes() == PDF and not meta.tenant_ids
+        text = (CONTRACTS_OUT / "c_01.json").read_text(encoding="utf-8")
+        contract = ResolvedContract.model_validate_json(text.replace('"c_01', f'"{meta.id}'))
+        parties = {"owner": self.owner, "owner_representative": None, "tenants": [self.tenant]}
+        terms = [
+            ContractTerm(field=t.field, value=None, status="not_stated", clause_id=None,
+                         quote=None) if t.field == self.unreadable
+            else t.model_copy(update={"value": parties}) if t.field == "parties" else t
+            for t in contract.terms
+        ]  # fmt: skip
+        contract = contract.model_copy(
+            update={"property_id": meta.property_id, "owner_id": meta.owner_id, "terms": terms}
+        )
+        return Result(contract=contract, rejected={}, fallback={"pets": "test"}, calls=[])
+
+
+@pytest.fixture
+def uploads(tmp_path, monkeypatch):
+    monkeypatch.setenv("UPLOADS_DIR", str(tmp_path))
+    return tmp_path
+
+
+def test_a_lease_pdf_becomes_a_tenant_who_can_chat_about_it(seeded, uploads):
+    fake = FakeExtractor()
+    outcome = onboard.onboard(PDF, threshold_eur=250, zone="auto", extractor=fake)
+    u = outcome.uploaded
+    assert u.contract.id == "c_u01" and u.owner.id == "o_u01" and u.property.id == "p_u01"
+    assert [t.name for t in u.tenants] == [fake.tenant]
+    assert u.property.zone == "chamberi"  # 28010, from the address in the lease
+    assert u.property.approval_threshold_eur == 250 and outcome.fallback == {"pets": "test"}
+    assert (uploads / "c_u01.pdf").read_bytes() == PDF and (uploads / "c_u01.json").exists()
+
+    source, n_terms = seeded.execute(
+        "SELECT c.source, count(t.*) FROM contracts c JOIN contract_terms t ON t.contract_id = c.id"
+        " WHERE c.id = 'c_u01' GROUP BY c.source"
+    ).fetchone()
+    assert (source, n_terms) == ("uploaded", 14)
+    # The agent reads it like any other lease: as agent_app, under RLS, for that tenant only.
+    with connect_agent() as conn, tenant_transaction(conn, "t_u01_1", "c_u01"):
+        rent = conn.execute("SELECT value FROM contract_terms WHERE field = 'rent_eur'").fetchone()
+        others = conn.execute("SELECT count(*) FROM contracts WHERE id <> 'c_u01'").fetchone()[0]
+    assert rent[0] > 0 and others == 0
+
+    second = onboard.onboard(PDF, threshold_eur=0, zone="tetuan", extractor=FakeExtractor())
+    assert second.uploaded.contract.id == "c_u02" and second.uploaded.property.zone == "tetuan"
+
+
+def test_a_reseed_of_the_app_keeps_uploaded_leases(seeded, uploads):
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    seed(seeded, load_reference(), load_contracts(), reset=True, uploaded=load_uploaded())
+    assert seeded.execute("SELECT source FROM contracts WHERE id = 'c_u01'").fetchone() == (
+        "uploaded",
+    )
+    seed(seeded, load_reference(), load_contracts(), reset=True)  # tests and evals: seeds only
+    assert seeded.execute("SELECT count(*) FROM contracts WHERE id = 'c_u01'").fetchone() == (0,)
+
+
+def test_a_lease_whose_parties_cannot_be_read_adds_nothing(seeded, uploads):
+    with pytest.raises(onboard.OnboardError, match="parties"):
+        onboard.onboard(
+            PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor(unreadable="parties")
+        )
+    assert list(uploads.iterdir()) == []
+    assert seeded.execute("SELECT count(*) FROM contracts WHERE id LIKE 'c\\_u%'").fetchone() == (
+        0,
+    )
+    assert not onboard.busy()
+
+
+@pytest.mark.parametrize(
+    ("data", "reason"),
+    [(b"hello", "not a PDF"), (b"%PDF-" + b"0" * onboard.MAX_BYTES, "larger than")],
+)
+def test_what_is_not_a_small_pdf_is_refused_before_any_model_call(data, reason):
+    with pytest.raises(onboard.OnboardError, match=reason):
+        onboard.check_pdf(data)
+
+
+def test_the_zone_comes_from_the_postcode_or_goes_to_a_person():
+    assert onboard.zone_for("Calle Falsa 1, 28045 Madrid") == "arganzuela"
+    assert onboard.zone_for("Calle Falsa 1, 08001 Barcelona") == onboard.UNASSIGNED
+
+
+# ---------------------------------------------------------------- screens
+
+
+@pytest.fixture
+def can_extract(monkeypatch, uploads):
+    monkeypatch.setattr(routes, "credentials_available", lambda: True)
+    monkeypatch.setattr(onboard, "Extractor", lambda **_: FakeExtractor())
+    routes.UPLOADS.clear()
+
+
+def post_pdf(client, data=PDF, headers=HX, **params):  # noqa: F811
+    return client.post("/tenants/upload", params=params, content=data, headers=headers)
+
+
+def test_upload_then_chat_as_the_new_tenant(client, can_extract):  # noqa: F811
+    assert "Add tenant" in client.get("/live").text and "Add tenant" in client.get("/chat").text
+    card = post_pdf(client, live="true", threshold=300)
+    assert card.status_code == 200 and "Reading the lease" in card.text
+    job = card.text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
+    # TestClient ran the background extraction before returning: the next poll has the result.
+    done = client.get(f"/tenants/upload/{job}").text
+    assert "Lease <code>c_u01</code> added" in done and "Ramona Quintero" in done
+    assert "300 €" in done and "pets" in done  # the threshold given, the field not trusted
+    assert '"tenant_id": "t_u01_1"' in done and '"live": "1"' in done
+    r = client.post("/chat", data={"tenant_id": "t_u01_1", "contract_id": "c_u01", "live": "1"},
+                    headers=HX)  # fmt: skip
+    assert r.headers["HX-Redirect"].startswith("/live/")
+    assert "subido" in client.get("/chat").text  # listed first, marked as uploaded
+
+
+def test_uploads_are_refused_with_a_reason(client, can_extract, monkeypatch):  # noqa: F811
+    assert post_pdf(client, headers={}).status_code == 403  # not from this app's pages
+    assert "not a PDF" in post_pdf(client, data=b"<html>").text
+    assert "Unknown zone" in post_pdf(client, zone="mars").text
+    assert "threshold" in post_pdf(client, threshold=-1).text
+    monkeypatch.setattr(routes, "credentials_available", lambda: False)
+    assert "No Claude credentials" in post_pdf(client).text
+    assert client.get("/tenants/upload/nope").status_code == 404
+
+
+def test_the_database_screen_lists_everyone(client, seeded, can_extract):  # noqa: F811
+    onboard.onboard(PDF, threshold_eur=200, zone="unassigned", extractor=FakeExtractor())
+    page = client.get("/database")
+    assert page.status_code == 200
+    text = page.text
+    for section in ("Tenants", "Owners", "Handymen", "Properties", "Contracts"):
+        assert f"<h2>{section}" in text
+    assert "Lucía Ferrer Domínguez" in text and "Ramona Quintero" in text and 'id="c_u01"' in text
+    assert "no handyman" in text  # the uploaded property has no zone
+    handymen = seeded.execute("SELECT name, phone FROM handymen").fetchall()
+    assert all(name in text and phone not in text for name, phone in handymen)
+    assert "rent_eur" in text and "not stated" in text
+
+
+def test_the_stub_agent_answers_on_an_uploaded_lease(client, can_extract):  # noqa: F811
+    app.dependency_overrides[get_agent] = StubAgent
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    r = client.post("/chat", data={"tenant_id": "t_u01_1", "contract_id": "c_u01"}, headers=HX)
+    public_id = r.headers["HX-Redirect"].rsplit("/", 1)[1]
+    assert client.get(f"/chat/{public_id}").status_code == 200
+
+
+# ---------------------------------------------------------------- review of D37
+
+
+def guard(tenant: str, contract: str, reply: str) -> list[str]:
+    with connect_agent() as conn, tenant_transaction(conn, tenant, contract):
+        return conn.execute("SELECT other_party_mentions(%s)", (reply,)).fetchone()[0]
+
+
+def test_an_upload_without_contact_details_does_not_block_other_tenants(seeded, uploads):
+    fake = FakeExtractor()
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=fake)  # email and phone ''
+    assert guard("t_01", "c_01", "Tu fianza es de 900 €.") == []  # H1: '' matched every reply
+    assert guard("t_01", "c_01", f"Habla con {fake.tenant}.") == ["tenant_name"]
+    assert guard("t_u01_1", "c_u01", f"Hola, {fake.tenant}.") == []
+
+
+@pytest.mark.parametrize(
+    ("tenant", "reason"),
+    [
+        ("Lucía Ferrer Domínguez", "already in the database"),  # a seed tenant
+        ("Lucía Ferrer", "already in the database"),  # inside a seed tenant's name
+        ("Ana", "too short"),
+        ("de la", "too short"),
+    ],
+)
+def test_a_party_name_that_would_confuse_the_guard_is_refused(seeded, uploads, tenant, reason):
+    with pytest.raises(onboard.OnboardError, match=reason):
+        onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor(tenant=tenant))
+    assert list(uploads.iterdir()) == []
+
+
+def test_too_much_text_is_refused_before_the_paid_call(seeded, uploads, monkeypatch):
+    monkeypatch.setattr(onboard, "MAX_CHARS", 1000)
+
+    class Unreachable:
+        def extract(self, pdf, meta):
+            raise AssertionError("the model must not be called")
+
+    with pytest.raises(onboard.OnboardError, match="characters"):
+        onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=Unreachable())
+    assert list(uploads.iterdir()) == []
+
+
+def test_a_failed_save_leaves_no_rows_and_no_files(seeded, uploads, monkeypatch):
+    def broken(path, text):
+        path.write_text("half", encoding="utf-8")
+        raise OSError("disk full")
+
+    monkeypatch.setattr(onboard, "_write_atomically", broken)
+    with pytest.raises(OSError):
+        onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    assert list(uploads.iterdir()) == []
+    assert seeded.execute("SELECT count(*) FROM owners WHERE id = 'o_u01'").fetchone() == (0,)
+
+
+def test_a_bad_uploads_file_is_skipped_not_fatal(seeded, uploads):
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    (uploads / "c_u02.json").write_text("{half", encoding="utf-8")
+    claims_a_seed = (uploads / "c_u01.json").read_text(encoding="utf-8").replace('"c_u01', '"c_01')
+    (uploads / "c_u03.json").write_text(claims_a_seed, encoding="utf-8")
+    assert [u.contract.id for u in load_uploaded()] == ["c_u01"]

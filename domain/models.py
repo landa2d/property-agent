@@ -337,3 +337,16 @@ class ResolvedContract(Strict):
 
     def term(self, field: str) -> ContractTerm:
         return next(t for t in self.terms if t.field == field)
+
+
+class UploadedContract(Strict):
+    """A lease added from the screens (D37): the PDF's extraction, and the owner, property and
+    tenants made from its parties. Kept as JSON next to the PDF so a reseed loads it again."""
+
+    owner: Owner
+    property: Property
+    tenants: list[Tenant] = Field(min_length=1)
+    contract: ResolvedContract
+    pdf: str  # file name inside the uploads directory
+    cost_usd: float
+    uploaded_at: dt.datetime

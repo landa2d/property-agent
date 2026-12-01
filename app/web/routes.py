@@ -15,12 +15,14 @@ same browser cannot approve a repair or speak as a tenant (D26).
 from __future__ import annotations
 
 import json
+import logging
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import parse_qs, urlencode
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
@@ -33,14 +35,18 @@ from app.api.conversations import get_agent, open_conversation, session_for
 from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
+from app.config import get_settings
 from app.web import labels, queries, system_map
 from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
 from evals import flow
+from evals.graders.judge import credentials_available
 from evals.schema import load_scenarios
+from extraction import onboard
 
 router = APIRouter(include_in_schema=False)
+log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals["labels"] = labels
@@ -96,7 +102,7 @@ def home() -> RedirectResponse:
 def picker(request: Request) -> HTMLResponse:
     with connect_web() as web:
         people = queries.tenants(web)
-    return _page(request, "picker.html", tenants=people)
+    return _page(request, "picker.html", tenants=people, zones=onboard.ZONES)
 
 
 @router.post("/chat")
@@ -213,7 +219,7 @@ LIVE_POLL_MS = 1500
 def live_picker(request: Request) -> HTMLResponse:
     with connect_web() as web:
         people = queries.tenants(web)
-    return _page(request, "picker.html", tenants=people, live=True)
+    return _page(request, "picker.html", tenants=people, live=True, zones=onboard.ZONES)
 
 
 @router.get("/live/{public_id}")
@@ -242,6 +248,124 @@ def live_panel(request: Request, public_id: UUID, panel: str) -> HTMLResponse:
             return _page(request, "_flow.html", flow=flow.diagram(path), zoom=True)
         turns, totals = queries.trace(web, session.conversation_id)
     return _page(request, "_log.html", turns=turns, totals=totals)
+
+
+# ---------------------------------------------------------------- add a tenant from a PDF (D37)
+
+UPLOADS: dict[str, dict] = {}  # job id -> state; the demo app runs in one process
+MAX_JOBS = 20
+
+
+@router.post("/tenants/upload")
+async def upload(
+    request: Request, background: BackgroundTasks, live: bool = False,
+    threshold: int = 200, zone: str = "auto",
+) -> HTMLResponse:  # fmt: skip
+    """The PDF is the raw request body (no multipart, no extra dependency). Like every POST
+    here it must come from this app's pages (D26). Problems come back as a card, not an error
+    status, so the page shows them."""
+    if request.headers.get("hx-request") != "true":
+        raise HTTPException(403, "uploads are accepted only from this app's pages")
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > onboard.MAX_BYTES:
+        return _upload_card(
+            request, error=f"The PDF is larger than {onboard.MAX_BYTES // 1_000_000} MB."
+        )
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > onboard.MAX_BYTES:
+            return _upload_card(
+                request, error=f"The PDF is larger than {onboard.MAX_BYTES // 1_000_000} MB."
+            )
+    error = ""
+    try:
+        onboard.check_pdf(bytes(body))
+    except onboard.OnboardError as e:
+        error = str(e)
+    if not error and not 0 <= threshold <= 100_000:
+        error = "The approval threshold must be between 0 and 100000 euros."
+    if not error and zone not in ("auto", onboard.UNASSIGNED, *onboard.ZONES):
+        error = "Unknown zone."
+    if not error and not credentials_available():
+        error = "No Claude credentials: run `ant auth login` or set ANTHROPIC_API_KEY (D19)."
+    if not error and (onboard.busy() or any(j["state"] == "running" for j in UPLOADS.values())):
+        error = "Another lease is being read. Try again in a minute."
+    if error:
+        return _upload_card(request, error=error)
+    job = uuid4().hex
+    for old in list(UPLOADS)[: max(0, len(UPLOADS) - MAX_JOBS + 1)]:
+        UPLOADS.pop(old)
+    UPLOADS[job] = {"state": "running", "started": time.monotonic(), "live": live}
+    background.add_task(_onboard, job, bytes(body), threshold, zone)
+    return _upload_card(request, job=job)
+
+
+def _onboard(job: str, data: bytes, threshold: int, zone: str) -> None:
+    state = UPLOADS[job]
+    try:
+        outcome = onboard.onboard(data, threshold_eur=threshold, zone=zone)
+        state.update(state="done", outcome=outcome)
+    except onboard.OnboardError as e:
+        state.update(state="failed", error=str(e))
+    except Exception as e:  # shown on the page; the details go to the server log
+        log.exception("upload %s failed", job)
+        state.update(state="failed", error=f"The lease could not be read ({type(e).__name__}).")
+
+
+def _upload_card(request: Request, *, job: str = "", error: str = "") -> HTMLResponse:
+    state = UPLOADS.get(job, {})
+    outcome = state.get("outcome")
+    return _page(
+        request, "_upload_status.html", job=job, error=error or state.get("error", ""),
+        state=state.get("state", "failed" if error else ""), outcome=outcome,
+        elapsed=round(time.monotonic() - state["started"]) if state else 0,
+        live=state.get("live", False), terms=_term_summary(outcome) if outcome else {},
+    )  # fmt: skip
+
+
+SUMMARY = {"rent_eur": "Rent (€ a month)", "deposit_eur": "Deposit (€)",
+           "payment_day": "Rent due on day", "start_date": "Starts", "end_date": "Ends",
+           "pets": "Pets", "subletting_and_occupants": "Subletting"}  # fmt: skip
+
+
+def _term_summary(outcome: onboard.Outcome) -> dict:
+    terms = outcome.uploaded.contract.terms
+    counts = {s: sum(1 for t in terms if t.status == s) for s in ("stated", "ambiguous",
+              "not_stated")}  # fmt: skip
+    rows = [(SUMMARY[t.field], t) for t in terms if t.field in SUMMARY]
+    return {"counts": counts, "rows": rows}
+
+
+def term_value(value) -> str:
+    """A term's value in one line: '850', 'policy: prohibited · max_pets: 1'."""
+    if isinstance(value, dict):
+        return " · ".join(f"{k}: {term_value(v)}" for k, v in value.items() if v not in (None, []))
+    if isinstance(value, list):
+        return ", ".join(term_value(v) for v in value)
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    return str(value)
+
+
+templates.env.filters["term_value"] = term_value
+
+
+@router.get("/tenants/upload/{job}")
+def upload_status(request: Request, job: str) -> HTMLResponse:
+    if job not in UPLOADS:
+        raise HTTPException(404, "no such upload")
+    return _upload_card(request, job=job)
+
+
+# ---------------------------------------------------------------- database (English, D37)
+
+
+@router.get("/database")
+def database(request: Request) -> HTMLResponse:
+    with connect_web() as web:
+        data = queries.database(web, get_settings().today)
+    return _page(request, "database.html", unassigned=onboard.UNASSIGNED, **data)
 
 
 # ---------------------------------------------------------------- how the system works

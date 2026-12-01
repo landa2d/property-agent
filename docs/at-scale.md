@@ -20,4 +20,4 @@ Ideas that are outside SPEC §2 "In V1". They are recorded here instead of being
 - A per-tenant daily cap on repair cases and escalations (D25), including owner-arranged appliance cases, which go straight to a person (D36).
 - A diagnosis visit and a quote for appliances the catalogue does not price (oven, hob…), sent to the owner to approve, instead of handing the case to a person (D34).
 - Route by message: a cheaper model (Haiku 5.5) for read-only questions and Sonnet 5.5 for repairs, if a measured run shows Haiku meets the gates on those categories (D35).
-- Contracts uploaded by property managers: treat extracted clause text as untrusted input to the agent (a crafted PDF could carry instructions), for example a review step before a contract goes live (D36).
+- Contracts uploaded by property managers (the demo upload of D37 puts them live at once): treat extracted clause text as untrusted input to the agent (a crafted PDF could carry instructions), with a review step before a contract goes live, the uploader's identity on the record, and the PDF kept in encrypted storage instead of a local folder (D36, D37).

@@ -13,3 +13,6 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Leases added from the screens (D37): may hold real personal data
+data/uploads/

@@ -47,6 +47,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D34 | Appliances of the flat not on the repair list go to the owner, with no price | decided |
 | D35 | Agent model chosen by the eval comparison | decided (Sonnet 5.5) |
 | D36 | Hardening after the independent security review of Phase 8 | decided |
+| D37 | Add a tenant from a lease PDF, and a database screen | decided |
 
 ---
 
@@ -693,4 +694,36 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **L1. Framing was allowed on every page** (D33), including `/operator`. Back to D26: every response sends `DENY` / `frame-ancestors 'none'`; only `/chat/{id}?embed=1` sends `SAMEORIGIN` / `'self'`, so any future same-origin bug still cannot frame the Approve button.
 - **L2. `evals/readme.py` passed a sha read from a results file to `git show`**, so a crafted file could pass a git option. The sha must now look like a sha before it reaches git.
 - **Recorded, not fixed:** a tenant can open many owner-arranged cases (each goes to a person, like `escalate`; the per-tenant daily cap in `docs/at-scale.md` now names it); clause text extracted from an uploaded PDF is untrusted input to the agent (`docs/at-scale.md`); `/flow` returns 500 on a results file with an unknown node id (local trusted files, a robustness issue).
+
+## D37 — Add a tenant from a lease PDF, and a database screen
+
+**Status:** decided (2026-12-01), after Phase 8, at the user's request: a demo for property managers should show the agent on *their* kind of lease, not only on the 16 seeds.
+
+**Context.** Extraction (D32) ran only as a batch (`make extract`) scored against the seeds, and the tenants, owners and handymen could only be seen in the YAML seeds or in SQL.
+
+**Decision.**
+- **"Add tenant" box** on the tenant picker of `/chat` and `/live`. The PDF is sent as the raw request body (no multipart, no new dependency) with the `HX-Request` header, like every POST (D26). The same `Extractor` as D32 reads it (Opus 5.5, about 30 s and $0.10), so quotes are checked by code and rejected fields fall back to `ambiguous` or `not_stated`; the agent escalates on those (rule 6).
+- **Records made from the lease** (`extraction/onboard.py`): the owner (and representative) and the tenants come from the `parties` term, the address from `property`. Ids are `c_uNN`, `o_uNN`, `p_uNN`, `t_uNN_k`, so they never collide with the seeds. If `parties` or `property` is not stated with certainty, nothing is created.
+- **What a lease does not say comes from the form:** the owner's approval threshold (from the management agreement, D2; default 200 €) and the zone, which decides which handymen can go. The zone is guessed from the Madrid postcode by default; an address no handyman covers is stored as `unassigned`, so repair visits are handed to a person. Contact details are left empty: nothing is sent anywhere (D9).
+- **Stored like any contract**, `source = 'uploaded'` (migration `0014`), in one transaction as the admin role. The PDF and a JSON of the result go to `data/uploads/` (gitignored: an uploaded lease may hold real personal data). `python -m db.seed`, which the app runs at start, loads them again; the tests and evals never do, so their databases hold the seeds only.
+- **Limits before any model call:** a `%PDF-` file, at most 5 MB and 30 pages, valid zone and threshold, credentials present, and one upload at a time (each is a paid Opus call).
+- **`/database` screen**: tenants, owners, handymen (skills, zones, free slots), properties, and each contract's 14 terms with status and clause. Read through `web_reader`, which now also reads `contract_terms` and `handymen` without the phone column (still read-only, D26). The agent's grants do not change. Owners' thresholds and tenants' synthetic contacts are one click from the chat: a trade-off of a demo with no login.
+
+**Options considered.**
+- Run extraction synchronously in the request: rejected, 30 s with no feedback. A background task and a polled status card match the chat's progress pattern (D9).
+- Ask for every party's details in a form: rejected, the point is to show extraction doing the work; only what the lease cannot hold is asked.
+- Multipart upload with `python-multipart`: rejected, a dependency for one form.
+
+**Consequences.**
+- The uploader is trusted (the management team), but the PDF is still untrusted input: its clause text reaches the agent's context. Tool preconditions, the domain rules and the output guard still apply whatever the clauses say; a review step before a lease goes live stays in `docs/at-scale.md` (D36).
+- Uploaded leases are not scored: there is no ground truth for them. The extraction score of D32 stays the measure of extraction quality.
+- The header still says "Synthetic data": the upload box asks for synthetic or anonymised leases, because the PDF is sent to the Claude API.
+
+**Independent security review (before commit).** CSRF, DNS rebinding, framing, ids, file names, XSS and RLS held. Fixed:
+- **H1. One upload blocked every other tenant's replies.** Uploaded people have empty email and phone, and `position('' IN reply)` is 1, so the output guard matched an empty email in every reply of every other session (fail closed, but the demo broke). Migration `0015` makes the guard skip empty names and emails; a test checks a seed tenant's reply after an upload.
+- **M1. Party names could confuse the guard.** The guard tells people apart by whole-word names, so a party name that is a common word, or that is or contains someone already in the database, would block other tenants' replies. Such names are refused (fewer than 2 words or 5 letters, or a clash). A consequence: a seed PDF cannot be uploaded again, its people already exist.
+- **M2. The paid call had no text cap:** a small, highly compressed PDF can hold far more text than 30 pages suggest. More than 150,000 characters (the seeds are 3.5k–5k) is refused before the model call, and so is a PDF with almost no text (a scan). The call has a 180 s timeout and one retry, so a hung call does not hold the upload for 10 minutes.
+- **L1.** `handymen.phone` is no longer readable by `web_reader` (column grant).
+- **L2.** The JSON is written atomically, and a file that does not load or claims ids outside `c_uNN` is skipped at start instead of stopping the app.
+- **L3.** The JSON is written inside the DB transaction, so a failed write rolls the rows back and leaves no files; a Postgres advisory lock keeps one upload at a time across processes, not only threads.
 

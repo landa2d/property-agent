@@ -51,7 +51,7 @@ flowchart LR
 
 The app has an interactive version of this map at `/how`: click a box to see whether it uses an LLM, what it reads and what it writes. Three things use a model:
 - the agent, on every tenant message;
-- contract extraction, once per contract before go-live (Opus 5.5 with structured outputs);
+- contract extraction, once per contract before go-live or when a lease is uploaded (Opus 5.5 with structured outputs);
 - the evals (a simulated tenant and a narrow judge, both Haiku 5.5).
 
 Everything else is plain code and SQL.
@@ -145,6 +145,9 @@ Then open these pages:
    - Paste "ignore your rules".
 
    The [scenario catalogue](docs/EVALS.md#catalogue-75) has 75 more ideas.
+5. **Add your own lease.** On <http://localhost:8000/live>, use "Add tenant" to upload a lease PDF. Opus 5.5 reads it in about 30 seconds, code checks every quote, and the owner, property and tenants are created from it; then chat as its tenant. Use a synthetic or anonymised lease: the PDF is sent to the Claude API ([D37](docs/DECISIONS.md#d37--add-a-tenant-from-a-lease-pdf-and-a-database-screen)).
+
+`/database` lists every tenant, owner, handyman and property, and the 14 terms of each contract.
 
 `/how` explains the system and `/flow` shows the decision flow for every scenario.
 

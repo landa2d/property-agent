@@ -1,0 +1,31 @@
+{% if state == "running" %}
+<div class="upload-card" hx-get="/tenants/upload/{{ job }}" hx-trigger="load delay:1500ms" hx-swap="outerHTML">
+  <span class="spinner"></span> <strong>Reading the lease…</strong> {{ elapsed }} s <span class="muted">(usually 25–35 s)</span>
+  <p class="muted small">Opus 5.5 lists the clauses and the 14 terms · code cuts each clause from the PDF text and checks every quote · then the owner, property and tenants are saved.</p>
+</div>
+{% elif state == "done" %}
+{% set u = outcome.uploaded %}
+<div class="upload-card ok">
+  <h3>Lease <code>{{ u.contract.id }}</code> added</h3>
+  <dl class="facts">
+    <dt>Address</dt><dd>{{ u.property.address }}</dd>
+    <dt>Owner</dt><dd>{{ u.owner.name }}{% if u.owner.proxy_name %} (represented by {{ u.owner.proxy_name }}){% endif %}</dd>
+    {% for label, t in terms.rows %}
+    <dt>{{ label }}</dt><dd>{% if t.status == "stated" %}{{ t.value | term_value }}{% else %}<span class="pill val-{{ t.status }}">{{ t.status | replace("_", " ") }}</span>{% endif %}</dd>
+    {% endfor %}
+    <dt>Zone</dt><dd>{{ u.property.zone }} · owner approves above {{ u.property.approval_threshold_eur }} €</dd>
+  </dl>
+  <p class="small">{{ terms.counts.stated }} of 14 terms stated · {{ terms.counts.ambiguous }} ambiguous · {{ terms.counts.not_stated }} not stated <span class="muted">(the agent escalates on those) · {{ u.contract.clauses | length }} clauses · extraction cost ${{ "%.3f" | format(u.cost_usd) }}</span></p>
+  {% if outcome.fallback %}<p class="small warn">Not trusted after the retry, stored as ambiguous or not stated: {{ outcome.fallback | join(", ") }}.</p>{% endif %}
+  {% if u.property.zone == "unassigned" %}<p class="small warn">No handyman covers this address: repair visits will be handed to a person.</p>{% endif %}
+  <div class="chat-as">
+    <span>Chat as</span>
+    {% for t in u.tenants %}
+    <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": u.contract.id, "live": "1" if live else ""} | tojson }}'>{{ t.name }}</button>
+    {% endfor %}
+    <a href="/database#{{ u.contract.id }}">See it in the database →</a>
+  </div>
+</div>
+{% else %}
+<div class="upload-card bad"><strong>Not added.</strong> {{ error }}</div>
+{% endif %}
