@@ -19,4 +19,26 @@
   </tbody>
 </table>
 {% endif %}
+
+<h2 class="section-title" id="handed">Handed to a person <span class="count">{{ escalations | selectattr("status", "equalto", "open") | list | length }} open</span></h2>
+{% if not escalations %}
+<p class="records-empty">Nothing handed to a person yet.</p>
+{% else %}
+<table class="board">
+  <thead><tr><th>#</th><th>Tenant</th><th>Why</th><th>Case</th><th>Status</th><th>When</th><th></th></tr></thead>
+  <tbody>
+  {% for e in escalations %}
+  <tr class="{{ 'is-open' if e.status == 'open' else 'is-closed' }}">
+    <td>{{ e.id }}</td>
+    <td><a href="/database/tenants/{{ e.tenant_id }}">{{ e.tenant | person }}</a><div class="muted small">{{ e.address }}</div></td>
+    <td>{{ e.reason | truncate(110) }}</td>
+    <td>{% if e.case_id %}<a href="/cases/{{ e.case_id }}">#{{ e.case_id }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td><span class="pill state-pill st-{{ 'escalated' if e.status == 'open' else 'confirmed' }}">{{ e.status }}</span></td>
+    <td class="muted small">{{ e.created_at | madrid("%d %b %H:%M") }}</td>
+    <td><a href="/escalations/{{ e.id }}"><strong>{{ "Answer →" if e.status == "open" else "See →" }}</strong></a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
 </div>

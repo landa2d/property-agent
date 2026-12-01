@@ -1,0 +1,24 @@
+<div id="escalation-body">
+  {% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
+  <p class="lease-where"><a href="/database/tenants/{{ e.tenant_id }}"><strong>{{ e.tenant | person }}</strong></a> · {{ e.address }} · <code>{{ e.contract_id }}</code><br>
+    <span class="muted">Why the agent handed it over:</span> {{ e.reason }}<br>
+    <span class="muted">{{ e.created_at | madrid("%d %b %H:%M") }} ·</span> <span class="pill state-pill st-{{ 'escalated' if e.status == 'open' else 'confirmed' }}">{{ e.status }}</span>
+    {% if e.case_id %} · <a href="/cases/{{ e.case_id }}">case #{{ e.case_id }}</a>{% endif %} · <a href="/live/{{ e.public_id }}">live view</a> · <a href="/trace/{{ e.public_id }}">trace</a></p>
+
+  <h2 class="section-title">The conversation <span class="muted small">last {{ e.messages | length }} messages</span></h2>
+  <div class="transcript">
+    {% for m in e.messages %}
+    <div class="line line-{{ m.role }}"><span class="who who-{{ {'user': 'tenant', 'assistant': 'agent', 'event': 'system', 'staff': 'staff'}[m.role] }}">{{ {"user": "tenant", "assistant": "agent", "event": "notice", "staff": "team"}[m.role] }}</span><time>{{ m.created_at | madrid("%H:%M") }}</time><div>{{ m.content }}</div></div>
+    {% endfor %}
+  </div>
+
+  <h2 class="section-title">Answer as the management team</h2>
+  <form class="team-reply" hx-post="/escalations/{{ e.id }}/reply" hx-target="#escalation-body" hx-swap="outerHTML">
+    <textarea name="text" rows="4" maxlength="{{ max_reply }}" required placeholder="Hola, soy del equipo de gestión. …"></textarea>
+    <div class="confirm-row">
+      <label class="small"><input type="checkbox" name="resolve" value="1"{% if e.status == "open" %} checked{% endif %}> Mark as resolved</label>
+      <button type="submit">Send to the tenant</button>
+    </div>
+    <p class="small muted">It appears in the tenant's chat as a message from the management team, in a few seconds. The agent reads it in the next turns.</p>
+  </form>
+</div>

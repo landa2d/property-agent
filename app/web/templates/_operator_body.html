@@ -50,7 +50,7 @@
   <tr>
     <td>{{ e.id }}</td><td class="small">{{ e.created_at[:16].replace("T", " ") }}</td><td>{{ e.tenant }}</td>
     <td>{{ e.case_id or "" }}</td><td>{{ e.reason }}</td>
-    <td><a href="/trace/{{ e.conversation }}">trace</a></td>
+    <td><a href="/escalations/{{ e.id }}">answer</a> · <a href="/trace/{{ e.conversation }}">trace</a></td>
   </tr>
   {% endfor %}
   </tbody>

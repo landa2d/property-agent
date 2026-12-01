@@ -193,3 +193,31 @@ def handyman(web: psycopg.Connection, handyman_id: str) -> dict | None:
         (handyman_id, at),
     )
     return h
+
+
+ESCALATIONS = (
+    "SELECT e.id, e.reason, e.status, e.created_at, e.case_id, v.id AS conversation_id,"
+    " v.public_id, v.contract_id, t.id AS tenant_id, t.name AS tenant, p.address"
+    " FROM escalations e JOIN conversations v ON v.id = e.conversation_id"
+    " JOIN tenants t ON t.id = v.tenant_id JOIN contracts c ON c.id = v.contract_id"
+    " JOIN properties p ON p.id = c.property_id"
+)
+
+
+def escalations(web: psycopg.Connection) -> list[dict]:
+    """Everything handed to a person, open first, newest first (D38)."""
+    return _rows(web, ESCALATIONS + " ORDER BY e.status = 'resolved', e.id DESC")
+
+
+def escalation(web: psycopg.Connection, escalation_id: int) -> dict | None:
+    rows = _rows(web, ESCALATIONS + " WHERE e.id = %(id)s", {"id": escalation_id})
+    if not rows:
+        return None
+    e = rows[0]
+    e["messages"] = _rows(
+        web,
+        "SELECT id, role, content, created_at FROM (SELECT * FROM messages"
+        " WHERE conversation_id = %s ORDER BY id DESC LIMIT 12) m ORDER BY id",
+        (e["conversation_id"],),
+    )
+    return e

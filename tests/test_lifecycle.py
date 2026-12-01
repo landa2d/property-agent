@@ -164,3 +164,56 @@ def test_every_way_of_answering_tells_the_tenant(client, seeded):  # noqa: F811
             "SELECT role FROM messages WHERE conversation_id = %s ORDER BY id",
             (s.conversation_id,))]  # fmt: skip
         assert roles == ["event", "assistant"], path
+
+
+# ---------------------------------------------------------------- the team answers
+
+
+@pytest.fixture
+def handed(seeded):
+    """t_01 asked something the lease does not settle; the agent handed it to a person."""
+    from db.conversations import add_message, escalate
+    from db.session import connect_agent, tenant_transaction
+
+    s = session_for("t_01", "c_01")
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+        add_message(conn, s.conversation_id, "user", "¿Puedo pintar el salón de azul?")
+        add_message(conn, s.conversation_id, "assistant", "Lo paso a una persona del equipo.")
+        escalation = escalate(conn, s.conversation_id, "contract_silent_or_ambiguous: painting")
+    return s, escalation
+
+
+def test_the_team_answers_a_handed_over_question_into_the_chat(client, handed):  # noqa: F811
+    from agent.context import STAFF_PREFIX, history
+    from db.session import connect_agent, tenant_transaction
+
+    s, escalation = handed
+    board = client.get("/cases/board").text
+    assert "Handed to a person" in board and f'href="/escalations/{escalation}"' in board
+    page = client.get(f"/escalations/{escalation}").text
+    assert "¿Puedo pintar el salón de azul?" in page and "Answer as the management team" in page
+
+    words = {"text": "Hola, sí puedes, con colores claros.", "resolve": "1"}
+    sent = client.post(f"/escalations/{escalation}/reply", headers=HX, data=words)
+    assert "Sent to the tenant&#39;s chat" in sent.text and "resolved" in sent.text
+    public_id = page.split("/live/", 1)[1].split('"', 1)[0]
+    status, body = news(client, public_id)
+    assert status == 200 and 'class="msg staff"' in body and "Equipo de gestión" in body
+    assert "con colores claros" in body
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+        said = history(conn, s)  # the agent reads it as our side of the conversation
+    assert said[-1] == {"role": "assistant", "content": "Lo paso a una persona del equipo.\n\n"
+                        f"{STAFF_PREFIX} Hola, sí puedes, con colores claros."}  # fmt: skip
+
+
+def test_a_team_reply_is_checked(client, handed):  # noqa: F811
+    _, escalation = handed
+    assert (
+        "between 1 and"
+        in client.post(f"/escalations/{escalation}/reply", data={"text": "  "}, headers=HX).text
+    )
+    assert client.post(f"/escalations/{escalation}/reply", data={"text": "x"}).status_code == 403
+    assert client.get("/escalations/999999").status_code == 404
+    kept_open = client.post(f"/escalations/{escalation}/reply", data={"text": "Lo miro."},
+                            headers=HX).text  # fmt: skip
+    assert "Sent to the tenant&#39;s chat" in kept_open and ">open<" in kept_open

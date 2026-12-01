@@ -20,6 +20,13 @@
   </div>
   {% endif %}
 
+  {% for e in c.escalations %}
+  <div class="to-check{% if e.status != 'open' %} done{% endif %}">
+    <div><strong>{{ "Handed to a person" if e.status == "open" else "Was handed to a person (resolved)" }}</strong><p class="small">{{ e.reason }}</p></div>
+    <a class="button-link" href="/escalations/{{ e.id }}">{{ "Answer the tenant →" if e.status == "open" else "See →" }}</a>
+  </div>
+  {% endfor %}
+
   <h2 class="section-title">What happened</h2>
   <ol class="timeline">
     {% for e in c.timeline %}

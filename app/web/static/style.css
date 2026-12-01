@@ -464,3 +464,13 @@ table.board td { vertical-align: top; }
   padding: .35rem .9rem; font-size: .85rem; color: var(--muted); text-align: center; }
 .msg.staff { align-self: flex-start; background: #fdf6e7; border-color: #e2c48a; }
 .msg.staff .who { color: var(--warn); }
+.transcript { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .8rem; }
+.transcript .line { display: grid; grid-template-columns: 5rem 3.2rem 1fr; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--line-soft); }
+.transcript .line:last-child { border-bottom: 0; }
+.transcript time { color: var(--muted); font-size: .85rem; }
+.transcript .line-event div { color: var(--muted); font-style: italic; }
+.team-reply textarea { width: 100%; box-sizing: border-box; }
+.to-check.done { background: #f3f2ee; border-color: var(--line-soft); border-left-color: var(--muted); }
+.to-check.done strong { color: var(--muted); }
+.button-link { flex: none; font-weight: 600; white-space: nowrap; }
+.who-tenant { background: #eef3f8; color: #5c7d9e; }

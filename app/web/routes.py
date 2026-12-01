@@ -41,7 +41,7 @@ from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.config import get_settings
 from app.web import display, labels, lifecycle, queries, system_map
-from db import people
+from db import people, staff
 from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
@@ -553,15 +553,16 @@ CASES_POLL_MS = 3000
 @router.get("/cases")
 def cases_page(request: Request) -> HTMLResponse:
     with connect_web() as web:
-        rows = lifecycle.board(web)
-    return _page(request, "cases.html", cases=rows, poll_ms=CASES_POLL_MS)
+        rows, handed = lifecycle.board(web), lifecycle.escalations(web)
+    return _page(request, "cases.html", cases=rows, escalations=handed, poll_ms=CASES_POLL_MS)
 
 
 @router.get("/cases/board")
 def cases_board(request: Request) -> HTMLResponse:
     with connect_web() as web:
-        rows = lifecycle.board(web)
-    return _page(request, "_cases_board.html", cases=rows, poll_ms=CASES_POLL_MS)
+        rows, handed = lifecycle.board(web), lifecycle.escalations(web)
+    return _page(request, "_cases_board.html", cases=rows, escalations=handed,
+                 poll_ms=CASES_POLL_MS)  # fmt: skip
 
 
 def _case_or_404(web, case_id: int) -> dict:
@@ -616,6 +617,33 @@ def case_owner_decision(
 def _after_owner_decision(background: BackgroundTasks, agent: Agent, case_id: int) -> None:
     """The tenant hears about it in their chat, after this response is sent (D38)."""
     background.add_task(notify.tell_tenant, agent, case_id)
+
+
+@router.get("/escalations/{escalation_id}")
+def escalation_page(request: Request, escalation_id: int) -> HTMLResponse:
+    return _escalation(request, escalation_id, "escalation.html")
+
+
+def _escalation(request: Request, escalation_id: int, name: str, **extra) -> HTMLResponse:
+    with connect_web() as web:
+        found = lifecycle.escalation(web, escalation_id)
+    if found is None:
+        raise HTTPException(404, "no such escalation")
+    return _page(request, name, e=found, max_reply=staff.MAX_REPLY, **extra)
+
+
+@router.post("/escalations/{escalation_id}/reply")
+def escalation_reply(request: Request, escalation_id: int, fields: Form) -> HTMLResponse:
+    """Answer the tenant as the management team; it appears in their chat by itself."""
+    flash, error = "", False
+    try:
+        with psycopg.connect(get_settings().database_url) as conn, conn.transaction():
+            staff.reply(conn, escalation_id, fields.get("text", ""),
+                        resolve=fields.get("resolve") == "1")  # fmt: skip
+        flash = "Sent to the tenant's chat."
+    except staff.ReplyError as e:
+        flash, error = str(e), True
+    return _escalation(request, escalation_id, "_escalation_body.html", flash=flash, error=error)
 
 
 @router.get("/database/tenants/{tenant_id}")
