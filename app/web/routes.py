@@ -24,10 +24,12 @@ from typing import Annotated, Literal
 from urllib.parse import parse_qs, urlencode
 from uuid import UUID, uuid4
 
+import anthropic
 import psycopg
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 
 from agent.interface import Agent, Session
 from agent.loop import TurnInProgress
@@ -45,6 +47,7 @@ from evals import flow
 from evals.graders.judge import credentials_available
 from evals.schema import load_scenarios
 from extraction import onboard
+from extraction.extract import ExtractionError
 
 router = APIRouter(include_in_schema=False)
 log = logging.getLogger(__name__)
@@ -102,7 +105,7 @@ def home() -> RedirectResponse:
 @router.get("/chat")
 def picker(request: Request) -> HTMLResponse:
     with connect_web() as web:
-        people, missing = queries.tenants(web), queries.missing(web)
+        people, missing = queries.tenants(web), queries.missing(web, notes=onboard.all_notes())
     return _page(request, "picker.html", tenants=people, zones=onboard.ZONES, missing=missing)
 
 
@@ -219,7 +222,7 @@ LIVE_POLL_MS = 1500
 @router.get("/live")
 def live_picker(request: Request) -> HTMLResponse:
     with connect_web() as web:
-        people, missing = queries.tenants(web), queries.missing(web)
+        people, missing = queries.tenants(web), queries.missing(web, notes=onboard.all_notes())
     return _page(
         request, "picker.html", tenants=people, live=True, zones=onboard.ZONES, missing=missing
     )
@@ -309,11 +312,45 @@ def _onboard(job: str, data: bytes, threshold: int, zone: str) -> None:
     try:
         outcome = onboard.onboard(data, threshold_eur=threshold, zone=zone)
         state.update(state="done", outcome=outcome)
-    except onboard.OnboardError as e:
-        state.update(state="failed", error=str(e))
-    except Exception as e:  # shown on the page; the details go to the server log
-        log.exception("upload %s failed", job)
-        state.update(state="failed", error=f"The lease could not be read ({type(e).__name__}).")
+    except Exception as e:  # always a reason on the page; the details also go to the log
+        if not isinstance(e, onboard.OnboardError):
+            log.exception("upload %s failed", job)
+        state.update(state="failed", error=upload_error(e))
+
+
+def upload_error(e: Exception) -> str:
+    """Why an upload failed, in words the person who uploaded it can act on (D37)."""
+    if isinstance(e, onboard.OnboardError):
+        return str(e)
+    if isinstance(e, ExtractionError):
+        reason = str(e)
+        if "max_tokens" in reason:
+            return "The lease is too long to read in one answer. Nothing was saved."
+        if "refusal" in reason:
+            return "Claude declined to read this document. Nothing was saved."
+        return (
+            "None of the lease's clauses could be found in the PDF text, even after a "
+            f"second try, so there is nothing the agent could cite. Detail: {reason[:400]}"
+        )
+    if isinstance(e, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
+        return "Claude rejected the credentials: run `ant auth login` again. Nothing was saved."
+    if isinstance(e, anthropic.APITimeoutError):
+        return f"Claude did not answer within {onboard.CALL_TIMEOUT_S} s. Try again."
+    if isinstance(e, anthropic.APIConnectionError):
+        return "The Claude API could not be reached (network). Try again."
+    if isinstance(e, anthropic.RateLimitError) or getattr(e, "status_code", 0) in (429, 529):
+        return "Claude is busy right now (rate limit or overload). Try again in a minute."
+    if isinstance(e, anthropic.APIStatusError):
+        return f"The Claude API returned an error ({e.status_code}): {str(e.message)[:300]}"
+    if isinstance(e, ValidationError):
+        return (
+            "Claude's answer did not have the expected shape, so it was not used. Try "
+            f"again. Detail: {str(e).splitlines()[0][:300]}"
+        )
+    return (
+        f"Unexpected error ({type(e).__name__}: {str(e)[:300]}). Nothing was saved; the "
+        "full details are in the server log."
+    )
 
 
 def _upload_card(request: Request, *, job: str = "", error: str = "") -> HTMLResponse:
@@ -322,7 +359,7 @@ def _upload_card(request: Request, *, job: str = "", error: str = "") -> HTMLRes
     missing = {}
     if outcome:
         with connect_web() as web:
-            missing = queries.missing(web, outcome.uploaded.contract.id)
+            missing = queries.missing(web, outcome.uploaded.contract.id, notes=onboard.all_notes())
     return _page(
         request, "_upload_status.html", job=job, error=error or state.get("error", ""),
         state=state.get("state", "failed" if error else ""), outcome=outcome,
@@ -361,8 +398,11 @@ templates.env.filters["term_value"] = term_value
 
 @router.get("/tenants/upload/{job}")
 def upload_status(request: Request, job: str) -> HTMLResponse:
-    if job not in UPLOADS:
-        raise HTTPException(404, "no such upload")
+    if job not in UPLOADS:  # a card, not a 404, so the page stops waiting and says why
+        return _upload_card(
+            request, error="This upload is no longer being tracked: the server restarted "
+            "while it was running. Nothing was saved; upload the PDF again.",
+        )  # fmt: skip
     return _upload_card(request, job=job)
 
 
@@ -373,7 +413,7 @@ def upload_status(request: Request, job: str) -> HTMLResponse:
 def database(request: Request) -> HTMLResponse:
     with connect_web() as web:
         data = queries.database(web, get_settings().today)
-        missing = queries.missing(web)
+        missing = queries.missing(web, notes=onboard.all_notes())
     return _page(request, "database.html", unassigned=onboard.UNASSIGNED, missing=missing, **data)
 
 
@@ -394,10 +434,10 @@ def _missing_panel(
         ).fetchone()
         if contract is None:
             raise HTTPException(404, "no such contract")
-        item = queries.missing(web, contract_id).get(contract_id)
+        item = queries.missing(web, contract_id, notes=onboard.all_notes()).get(contract_id)
     return _page(
         request, "_missing_panel.html", contract=dict(zip(("id", "source", "address"), contract,
-        strict=True)), item=item, flash=flash, error=error,
+        strict=True)), item=item, flash=flash, error=error, upload=onboard.record(contract_id),
     )  # fmt: skip
 
 
@@ -405,28 +445,46 @@ def _missing_panel(
 def fill_contacts(
     request: Request, contract_id: str, role: str, person_id: str, fields: Form
 ) -> HTMLResponse:
-    """Fill a missing email or phone from the side panel (D37). Admin role, like the owner's
-    decisions: web_reader stays read-only. Only empty fields, only people on this contract."""
+    """Fill what an uploaded lease lacked from the side panel (D37): a missing email or
+    phone, a placeholder name, an unread address. Admin role, like the owner's decisions:
+    web_reader stays read-only. Only empty fields, only records of this contract."""
     flash, error = "", False
     try:
-        values = people.clean(fields.get("email", ""), fields.get("phone", ""))
+        values = people.clean(**{k: fields.get(k, "") for k in ("email", "phone", "name",
+                                                                  "address")})  # fmt: skip
         with psycopg.connect(get_settings().database_url) as conn, conn.transaction():
             on_contract = conn.execute(
-                "SELECT 1 FROM contract_tenants WHERE %s = 'tenant' AND contract_id = %s"
-                " AND tenant_id = %s UNION ALL"
-                " SELECT 1 FROM contracts WHERE %s = 'owner' AND id = %s AND owner_id = %s",
-                (role, contract_id, person_id, role, contract_id, person_id),
+                "SELECT 1 FROM contract_tenants WHERE %(r)s = 'tenant' AND contract_id = %(c)s"
+                " AND tenant_id = %(p)s UNION ALL SELECT 1 FROM contracts WHERE id = %(c)s AND"
+                " ((%(r)s = 'owner' AND owner_id = %(p)s)"
+                " OR (%(r)s = 'property' AND property_id = %(p)s))",
+                {"r": role, "c": contract_id, "p": person_id},
             ).fetchone()
             if not on_contract:
-                raise people.ContactError("That person is not on this contract.")
-            people.fill(conn, role, person_id, values)
-            # Inside the transaction: if the record cannot be written, nothing is saved.
-            onboard.update_contacts(contract_id, role, person_id, values)
+                raise people.ContactError("That record is not part of this contract.")
+            written = people.fill(conn, role, person_id, values)
+            # Inside the transaction: if the records cannot be written, nothing is saved.
+            onboard.update_contacts(role, person_id, written)
         flash = f"Saved the {' and '.join(values)}."
+        if "zone" in written:
+            flash += f" Handymen of {written['zone']} can now go."
     except people.ContactError as e:
         flash, error = str(e), True
     panel = _missing_panel(request, contract_id, flash=flash, error=error)
     if not error:  # the page's icons are out of date: panel.js reloads it when the panel closes
+        panel.headers["HX-Trigger"] = "contacts-saved"
+    return panel
+
+
+@router.post("/contracts/{contract_id}/notes/reviewed")
+def notes_reviewed(request: Request, contract_id: str, fields: Form) -> HTMLResponse:
+    """Dismiss an upload's things-to-check once someone has read them (D37). HTMX only."""
+    cleared = onboard.clear_notes(contract_id)
+    panel = _missing_panel(
+        request, contract_id, flash="Marked as reviewed." if cleared else "Nothing to review.",
+        error=not cleared,
+    )  # fmt: skip
+    if cleared:
         panel.headers["HX-Trigger"] = "contacts-saved"
     return panel
 

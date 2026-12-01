@@ -11,6 +11,7 @@ from pathlib import Path
 import psycopg
 
 from agent.context import when
+from db.people import PLACEHOLDER_ADDRESS, PLACEHOLDER_NAME
 
 
 def tenants(web: psycopg.Connection) -> list[dict]:
@@ -304,7 +305,9 @@ def database(web: psycopg.Connection, today: dt.date) -> dict[str, list[dict]]:
 CONTACT_FIELDS = ("email", "phone")
 
 
-def missing(web: psycopg.Connection, contract_id: str | None = None) -> dict[str, dict]:
+def missing(
+    web: psycopg.Connection, contract_id: str | None = None, notes: dict | None = None
+) -> dict[str, dict]:
     """What each contract's records lack, by contract id; contracts that lack nothing are left
     out. A lease holds no contact details, so an uploaded one has none until someone adds
     them. `alert` is what the warning icon is for (the people's details and the handyman
@@ -313,7 +316,9 @@ def missing(web: psycopg.Connection, contract_id: str | None = None) -> dict[str
     found: dict[str, dict] = {}
 
     def entry(cid: str) -> dict:
-        return found.setdefault(cid, {"contacts": [], "zone": False, "terms": []})
+        return found.setdefault(
+            cid, {"contacts": [], "zone": False, "address": None, "notes": [], "terms": []}
+        )
 
     people = web.execute(
         "SELECT ct.contract_id, 'tenant', t.name, t.email, t.phone, t.id FROM contract_tenants ct"
@@ -326,16 +331,26 @@ def missing(web: psycopg.Connection, contract_id: str | None = None) -> dict[str
     ).fetchall()
     for cid, role, name, email, phone, person_id in people:
         lacks = [f for f, v in zip(CONTACT_FIELDS, (email, phone), strict=True) if not v.strip()]
+        if PLACEHOLDER_NAME.fullmatch(name):  # the lease's name could not be used (D37)
+            lacks.insert(0, "name")
         if lacks:
             entry(cid)["contacts"].append(
                 {"id": person_id, "role": role, "name": name, "fields": lacks}
             )
-    for (cid,) in web.execute(
-        "SELECT c.id FROM contracts c JOIN properties p ON p.id = c.property_id"
-        " WHERE p.zone = 'unassigned' AND (%(c)s::text IS NULL OR c.id = %(c)s)",
+    for cid, property_id, address, zone in web.execute(
+        "SELECT c.id, p.id, p.address, p.zone FROM contracts c"
+        " JOIN properties p ON p.id = c.property_id"
+        " WHERE (p.zone = 'unassigned' OR p.address LIKE 'Address not read%%')"
+        " AND (%(c)s::text IS NULL OR c.id = %(c)s)",
         {"c": contract_id},
     ):
-        entry(cid)["zone"] = True
+        if zone == "unassigned":
+            entry(cid)["zone"] = True
+        if PLACEHOLDER_ADDRESS.fullmatch(address):
+            entry(cid)["address"] = property_id
+    for cid, found_notes in (notes or {}).items():
+        if found_notes and contract_id in (None, cid):
+            entry(cid)["notes"] = found_notes
     for cid, term, status, number, title in web.execute(
         "SELECT tm.contract_id, tm.field, tm.status, k.number, k.title FROM contract_terms tm"
         " LEFT JOIN clauses k ON k.id = tm.clause_id"
@@ -352,17 +367,25 @@ def missing(web: psycopg.Connection, contract_id: str | None = None) -> dict[str
                 }
             )
     for item in found.values():
-        item["alert"] = bool(item["contacts"] or item["zone"])
+        item["alert"] = bool(item["contacts"] or item["zone"] or item["address"] or item["notes"])
         item["tip"] = _tip(item)
     return found
 
 
+def _either(words: list[str]) -> str:
+    """'email', 'email or phone', 'name, email or phone'."""
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} or {words[-1]}"
+
+
 def _tip(item: dict) -> str:
     """The icon's hover text: what is missing, in one line per person."""
-    lines = [
-        f"No {' or '.join(p['fields'])} for {p['name']} ({p['role']})" for p in item["contacts"]
-    ]
+    lines = [f"No {_either(p['fields'])} for {p['name']} ({p['role']})" for p in item["contacts"]]
+    if item["address"]:
+        lines.append("The address could not be read")
     if item["zone"]:
         lines.append("No handyman covers the address")
+    if item["notes"]:
+        n = len(item["notes"])
+        lines.append(f"{n} thing{'s' if n > 1 else ''} to check from the upload")
     lines.append("Click for details")
     return "\n".join(lines)

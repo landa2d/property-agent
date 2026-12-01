@@ -20,11 +20,18 @@ document.addEventListener("submit", async (event) => {
       headers: { "HX-Request": "true", "Content-Type": "application/pdf" },
       body: file,
     });
-    if (!response.ok) throw new Error(String(response.status));
+    if (!response.ok) {
+      const reasons = { 403: "the page was not loaded from this app", 413: "the file is too large" };
+      throw new Error(`HTTP ${response.status}${reasons[response.status] ? ": " + reasons[response.status] : ""}`);
+    }
     status.innerHTML = await response.text(); // this app's own fragment, escaped by Jinja
     htmx.process(status);
   } catch (error) {
-    status.innerHTML = '<div class="upload-card bad"><strong>Not added.</strong> The upload failed.</div>';
+    const card = document.createElement("div");
+    card.className = "upload-card bad";
+    card.innerHTML = "<strong>Not added.</strong> ";
+    card.append(`The upload did not reach the server (${error.message || "network error"}). Is the app running?`);
+    status.replaceChildren(card);
   } finally {
     button.disabled = false;
   }

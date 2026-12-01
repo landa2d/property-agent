@@ -72,6 +72,7 @@ class Result:
     rejected: dict[str, str]  # field or clause -> reason, on the first attempt
     fallback: dict[str, str]  # field -> reason, still rejected after the retry
     calls: list[Call] = field(default_factory=list)
+    dropped: dict[str, str] = field(default_factory=dict)  # clause -> why it was left out
 
     @property
     def cost_usd(self) -> float:
@@ -194,12 +195,22 @@ def _by_number(clauses: list[Clause], out: list[ClauseOut]) -> dict[str, Clause]
     return table
 
 
-def build(doc: Document, out: ExtractionOut, meta: Meta) -> tuple[list[Clause], dict, dict]:
-    """Clauses, the accepted terms by field, and the problems (key -> reason)."""
+def _located(out: list[ClauseOut], problems: dict) -> list[ClauseOut]:
+    """The model's clauses that were found in the text, so they pair in order with the cut
+    clauses (a dropped clause would otherwise shift every pairing after it)."""
+    return [c for c in out if f"clause {c.number}" not in problems]
+
+
+def build(
+    doc: Document, out: ExtractionOut, meta: Meta, *, partial: bool = False
+) -> tuple[list[Clause], dict, dict]:
+    """Clauses, the accepted terms by field, and the problems (key -> reason). With `partial`
+    (an upload, D37), clauses that cannot be found are left out and the terms are still built
+    from the rest; a term whose clause was left out is rejected like any other."""
     clauses, problems = cut_clauses(doc, out.clauses, meta.id)
-    if problems:
+    if problems and not (partial and clauses):
         return clauses, {}, problems
-    by_number = _by_number(clauses, out.clauses)
+    by_number = _by_number(clauses, _located(out.clauses, problems))
     terms: dict[str, ContractTerm] = {}
     for name in FIELDS:
         try:
@@ -256,13 +267,15 @@ class Extractor:
         text = next(b.text for b in response.content if b.type == "text")
         return response, ExtractionOut.model_validate_json(text)
 
-    def extract(self, pdf: Path, meta: Meta) -> Result:
+    def extract(self, pdf: Path, meta: Meta, *, partial: bool = False) -> Result:
+        """`partial` (uploads, D37): keep the clauses that can be found instead of failing;
+        the ones left out are listed in `Result.dropped`. The scored batch never uses it."""
         doc = read_pdf(pdf)
         calls: list[Call] = []
         messages = [{"role": "user", "content": f"<contract>\n{doc.text}\n</contract>"}]
         response, out = self._ask(messages, calls)
-        clauses, terms, rejected = build(doc, out, meta)
-        clause_out, final, still = out, out, {}
+        clauses, terms, rejected = build(doc, out, meta, partial=partial)
+        clause_out, final, still, dropped = out, out, {}, {}
         if rejected:
             reasons = "\n".join(f"- {k}: {v}" for k, v in rejected.items())
             messages += [
@@ -276,18 +289,20 @@ class Extractor:
             ]
             _, final = self._ask(messages, calls)
             if any(k.startswith("clause") for k in rejected):  # the structure changed: redo all
-                clauses, terms, still = build(doc, final, meta)
+                clauses, terms, still = build(doc, final, meta, partial=partial)
                 clause_out = final
-                if any(k.startswith("clause") for k in still):
-                    raise ExtractionError("; ".join(f"{k}: {v}" for k, v in still.items()))
+                dropped = {k: v for k, v in still.items() if k not in FIELDS}
+                if dropped and not (partial and clauses):
+                    raise ExtractionError("; ".join(f"{k}: {v}" for k, v in dropped.items()))
+                still = {k: v for k, v in still.items() if k in FIELDS}
             else:
-                by_number = _by_number(clauses, clause_out.clauses)
+                by_number = _by_number(clauses, _located(clause_out.clauses, rejected))
                 for name in rejected:
                     try:
                         terms[name] = build_term(name, getattr(final.terms, name), by_number)
                     except ValueError as e:
                         still[name] = str(e)
-        by_number = _by_number(clauses, clause_out.clauses)
+        by_number = _by_number(clauses, _located(clause_out.clauses, dropped))
         for name in still:
             terms[name] = fallback_term(name, getattr(final.terms, name), by_number)
         contract = ResolvedContract(
@@ -298,7 +313,9 @@ class Extractor:
             clauses=clauses,
             terms=[terms[name] for name in FIELDS],
         )
-        return Result(contract=contract, rejected=rejected, fallback=still, calls=calls)
+        return Result(
+            contract=contract, rejected=rejected, fallback=still, calls=calls, dropped=dropped
+        )
 
 
 def to_json(contract: ResolvedContract) -> str:

@@ -350,3 +350,7 @@ class UploadedContract(Strict):
     pdf: str  # file name inside the uploads directory
     cost_usd: float
     uploaded_at: dt.datetime
+    # What to check by hand: unread parts, placeholders to fill in.
+    notes: list[str] = Field(default_factory=list)
+    # People of the lease who were already in the database and were linked, not created.
+    linked: list[str] = Field(default_factory=list)

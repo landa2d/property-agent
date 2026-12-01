@@ -128,7 +128,22 @@ def seed(
         for c in contracts:
             insert_contract(cur, c, source, f"data/contracts/{c.id}.pdf")
         for u in uploaded:
-            insert_people(cur, [u.owner], u.tenants, [u.property])
+            key = u.contract.id.removeprefix("c_")
+            owners = [u.owner] if u.owner.id == f"o_{key}" else []
+            tenants = [t for t in u.tenants if t.id.startswith(f"t_{key}_")]
+            linked = [u.owner.id] if not owners else []
+            linked += [t.id for t in u.tenants if t not in tenants]
+            # People linked to an existing record (D37) must still exist: seeds or an earlier
+            # upload. If not, this lease is skipped rather than failing the whole load.
+            found = cur.execute(
+                "SELECT count(*) FROM (SELECT id FROM owners UNION ALL SELECT id FROM tenants) p"
+                " WHERE id = ANY(%s)",
+                (linked,),
+            ).fetchone()[0]
+            if found != len(linked):
+                print(f"skipped {u.contract.id}: a linked person no longer exists", file=sys.stderr)
+                continue
+            insert_people(cur, owners, tenants, [u.property])
             insert_contract(cur, u.contract, "uploaded", f"{UPLOADS_LABEL}/{u.pdf}")
 
 
@@ -196,10 +211,14 @@ def load_uploaded(directory: Path | None = None) -> list[UploadedContract]:
             print(f"skipped {path.name}: {e}", file=sys.stderr)
             continue
         key = path.stem.removeprefix("c_")
-        ids = [u.contract.id, u.owner.id, u.property.id, *(t.id for t in u.tenants)]
-        expected = [f"c_{key}", f"o_{key}", f"p_{key}"]
-        if not (re.fullmatch(r"u\d+", key) and ids[:3] == expected
-                and all(t.startswith(f"t_{key}_") for t in ids[3:])):  # fmt: skip
+        # Its own ids are in the upload range; owner and tenants may be linked people (D37).
+        ok = (
+            re.fullmatch(r"u\d+", key)
+            and [u.contract.id, u.property.id] == [f"c_{key}", f"p_{key}"]
+            and u.contract.owner_id == u.owner.id == u.property.owner_id
+            and u.contract.tenant_ids == [t.id for t in u.tenants]
+        )
+        if not ok:
             print(f"skipped {path.name}: ids outside the upload range", file=sys.stderr)
             continue
         found.append(u)

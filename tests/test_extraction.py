@@ -96,11 +96,13 @@ def with_term(out: ExtractionOut, field: str, **changes) -> ExtractionOut:
     return ExtractionOut.model_validate(data)
 
 
-def run(cid: str, *outputs: ExtractionOut):
+def run(cid: str, *outputs: ExtractionOut, partial: bool = False):
     t = TRUTHS[cid]
     client = Script(*outputs)
     result = Extractor(client=client, model="claude-opus-5-5").extract(
-        CONTRACTS_OUT / f"{cid}.pdf", Meta(t.id, t.property_id, t.owner_id, list(t.tenant_ids))
+        CONTRACTS_OUT / f"{cid}.pdf",
+        Meta(t.id, t.property_id, t.owner_id, list(t.tenant_ids)),
+        partial=partial,
     )
     return result, client
 
@@ -181,6 +183,36 @@ def test_a_clause_that_cannot_be_found_is_retried_then_fails(seeds):
     assert any(k.startswith("clause") for k in result.rejected) and not result.fallback
     with pytest.raises(ExtractionError, match="heading"):
         run("c_01", bad, bad)
+
+
+def test_an_upload_keeps_the_clauses_it_can_find(seeds):
+    """D37: an upload leaves out a clause it cannot find instead of failing; a term on that
+    clause is not trusted, and the other clauses keep their ids and terms."""
+    data = json.loads(oracle("c_01", seeds).model_dump_json())
+    lost = data["clauses"][2]
+    lost["heading"] = "CLÁUSULA INVENTADA"
+    bad = ExtractionOut.model_validate(data)
+    result, _ = run("c_01", bad, bad, partial=True)
+    assert list(result.dropped) == [f"clause {lost['number']}"]
+    truth = TRUTHS["c_01"]
+    kept = {c.number: c.text for c in result.contract.clauses}
+    assert lost["number"] not in kept and len(kept) == len(truth.clauses) - 1
+    assert all(kept[c.number] == squash(c.text) for c in truth.clauses if c.number in kept)
+    on_lost = {t.field for t in truth.terms if t.clause_id and truth.clauses[2].id == t.clause_id}
+    assert on_lost and on_lost <= set(result.fallback)  # its terms are not trusted
+    for t in result.contract.terms:  # every quote still verbatim in its own clause (rule 5)
+        if t.clause_id:
+            clause = next(c for c in result.contract.clauses if c.id == t.clause_id)
+            assert t.quote in clause.text
+
+
+def test_an_upload_with_no_clause_found_still_fails(seeds):
+    data = json.loads(oracle("c_01", seeds).model_dump_json())
+    for c in data["clauses"]:
+        c["heading"] = "NADA " + c["heading"]
+    bad = ExtractionOut.model_validate(data)
+    with pytest.raises(ExtractionError):
+        run("c_01", bad, bad, partial=True)
 
 
 def test_an_annex_points_at_the_clause_it_replaces(seeds):

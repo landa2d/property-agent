@@ -3,6 +3,26 @@
 
 {% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
 
+{% if item and item.notes %}
+<section>
+  <h3><span class="dot warn"></span> Things to check from the upload <span class="count">{{ item.notes | length }}</span></h3>
+  <ul class="notes">{% for n in item.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  <p class="small muted">The tenant was created anyway. What the lease did not give is a placeholder below: fill it in. Clauses left out are simply not available to the agent, which escalates instead of guessing.</p>
+  <button type="button" class="secondary-plain" hx-post="/contracts/{{ contract.id }}/notes/reviewed" hx-target="#side-panel-body" hx-swap="innerHTML">Mark as reviewed</button>
+</section>
+{% endif %}
+
+{% if item and item.address %}
+<section>
+  <h3><span class="dot warn"></span> Address</h3>
+  <form class="contact-form" hx-post="/contracts/{{ contract.id }}/people/property/{{ item.address }}" hx-target="#side-panel-body" hx-swap="innerHTML">
+    <label class="wide-field">Address of the flat <input type="text" name="address" maxlength="200" placeholder="Calle …, 28010 Madrid" autocomplete="off" required></label>
+    <button type="submit">Save</button>
+  </form>
+  <p class="small muted">With a Madrid postcode, the handymen of that zone can go.</p>
+</section>
+{% endif %}
+
 {% if item and item.contacts %}
 <section>
   <h3><span class="dot warn"></span> Contact details</h3>
@@ -10,6 +30,7 @@
   {% for p in item.contacts %}
   <form class="contact-form" hx-post="/contracts/{{ contract.id }}/people/{{ p.role }}/{{ p.id }}" hx-target="#side-panel-body" hx-swap="innerHTML">
     <div class="who"><strong>{{ p.name }}</strong> <span class="muted">{{ p.role }}</span></div>
+    {% if "name" in p.fields %}<label class="full-field">Full name <input type="text" name="name" maxlength="120" placeholder="Name and surnames" autocomplete="off"></label>{% endif %}
     {% if "email" in p.fields %}<label>Email <input type="email" name="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></label>{% endif %}
     {% if "phone" in p.fields %}<label>Phone <input type="tel" name="phone" maxlength="30" placeholder="+34 600 000 000" autocomplete="off"></label>{% endif %}
     <button type="submit">Save</button>
@@ -45,5 +66,11 @@
 
 {% if not item %}
 <p>Nothing is missing.</p>
+{% endif %}
+{% if upload and upload.linked %}
+<section>
+  <h3><span class="dot info"></span> People already in the database</h3>
+  <ul class="notes">{% for n in upload.linked %}<li>{{ n }}</li>{% endfor %}</ul>
+</section>
 {% endif %}
 <p><a href="/database#{{ contract.id }}">Open the contract in Database →</a></p>

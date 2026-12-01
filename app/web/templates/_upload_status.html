@@ -17,7 +17,8 @@
     <dt>Zone</dt><dd>{{ u.property.zone }} · owner approves above {{ u.property.approval_threshold_eur }} €</dd>
   </dl>
   <p class="small">{{ terms.counts.stated }} of 14 terms stated · {{ terms.counts.ambiguous }} ambiguous · {{ terms.counts.not_stated }} not stated <span class="muted">(the agent escalates on those) · {{ u.contract.clauses | length }} clauses · extraction cost ${{ "%.3f" | format(u.cost_usd) }}</span></p>
-  {% if outcome.fallback %}<p class="small warn">Not trusted after the retry, stored as ambiguous or not stated: {{ outcome.fallback | join(", ") }}.</p>{% endif %}
+  {% if u.notes %}<p class="small warn">Created, with {{ u.notes | length }} thing{{ "s" if u.notes | length > 1 }} to check: click the warning icon to see them and fill in what is missing.</p>{% endif %}
+  {% for l in u.linked %}<p class="small muted">{{ l }}</p>{% endfor %}
   {% if u.property.zone == "unassigned" %}<p class="small warn">No handyman covers this address: repair visits will be handed to a person.</p>{% endif %}
   <div class="chat-as">
     <span>Chat as</span>

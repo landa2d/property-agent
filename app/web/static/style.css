@@ -381,3 +381,8 @@ body.embed .messages { min-height: calc(100vh - 7rem); }
 .contact-form button { padding: .35rem .8rem; }
 .side-panel .flash { margin: .8rem 0 0; }
 .dot.ok { background: var(--ok); }
+.contact-form .wide-field { grid-column: 1 / -2; }
+.side-panel ul.notes { margin: .2rem 0 .4rem; padding-left: 1.1rem; font-size: .88rem; }
+.side-panel ul.notes li { margin: .2rem 0; }
+.contact-form .full-field { grid-column: 1 / -1; }
+.secondary-plain { background: #fff; color: var(--accent); border: 1px solid var(--accent); padding: .3rem .8rem; }
