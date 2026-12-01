@@ -376,7 +376,7 @@ body.embed .messages { min-height: calc(100vh - 7rem); }
 .contact-form .who { grid-column: 1 / -1; }
 .contact-form label { display: flex; flex-direction: column; gap: .15rem; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .contact-form label:only-of-type { grid-column: span 2; }
-.contact-form input { font: inherit; font-size: .9rem; color: var(--ink); padding: .3rem .45rem; border: 1px solid var(--line);
+.contact-form input, .contact-form select { font: inherit; font-size: .9rem; color: var(--ink); padding: .3rem .45rem; border: 1px solid var(--line);
   border-radius: 6px; min-width: 0; }
 .contact-form button { padding: .35rem .8rem; }
 .side-panel .flash { margin: .8rem 0 0; }
@@ -400,3 +400,29 @@ button.danger { background: var(--bad); }
 button.link-danger { background: none; border: 0; padding: 0; color: var(--bad); font-weight: 600; text-decoration: underline; cursor: pointer; }
 .confirm-row { display: flex; gap: .6rem; margin-top: .6rem; }
 .dot.bad { background: var(--bad); }
+/* The lease card after an upload (D37). */
+.card-row { display: flex; align-items: center; gap: .5rem; }
+.lease-card { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--ok); padding: 1rem 1.1rem; }
+.lease-head { display: flex; align-items: center; gap: .6rem; }
+.lease-head h3 { margin: 0; font-size: 1.1rem; display: flex; gap: .5rem; align-items: center; }
+.lease-head .link-danger { margin-left: auto; font-weight: 500; }
+.tick { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--ok); color: #fff; font-weight: 700; font-size: .9rem; }
+.lease-where { margin: .7rem 0 .8rem; line-height: 1.45; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; margin: 0 0 .5rem; }
+.tile { background: #f7f6f2; border: 1px solid var(--line-soft); border-radius: 8px; padding: .5rem .7rem; }
+.tile dt { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.tile dd { margin: .15rem 0 0; font-weight: 600; }
+.to-check { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; margin: .8rem 0;
+  padding: .7rem .9rem; background: #fdf6e7; border: 1px solid #e2c48a; border-left: 4px solid #c47f00; border-radius: 8px; }
+.to-check strong { color: var(--warn); }
+.to-check ul { margin: .3rem 0 0; padding-left: 1.1rem; font-size: .9rem; }
+.to-check button { flex: none; }
+.who-writes { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line-soft); }
+.who-writes p { margin: 0 0 .5rem; }
+.tenant-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .5rem; }
+.tenant-choice { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; text-align: left;
+  background: var(--accent); color: #fff; padding: .6rem .8rem; border-radius: 8px; }
+.tenant-choice .name { font-weight: 700; }
+.tenant-choice .go { font-size: .82rem; opacity: .85; }
+.tenant-choice:hover { background: #1b3f63; }

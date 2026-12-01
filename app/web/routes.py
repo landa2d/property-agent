@@ -38,7 +38,7 @@ from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.config import get_settings
-from app.web import labels, queries, system_map
+from app.web import display, labels, queries, system_map
 from db import people
 from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
@@ -54,6 +54,8 @@ log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals["labels"] = labels
+templates.env.globals["static_url"] = display.static_url  # cache-busted (D37)
+templates.env.filters["person"] = display.person
 templates.env.filters["pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
 # Times on screen in Madrid time, like the records panel and what the tenant is told (D33).
 templates.env.filters["madrid"] = lambda t, fmt="%H:%M:%S": t.astimezone(MADRID).strftime(fmt)
@@ -365,6 +367,8 @@ def _upload_card(request: Request, *, job: str = "", error: str = "") -> HTMLRes
         state=state.get("state", "failed" if error else ""), outcome=outcome,
         elapsed=round(time.monotonic() - state["started"]) if state else 0,
         live=state.get("live", False), terms=_term_summary(outcome) if outcome else {},
+        facts=display.facts({t.field: t for t in outcome.uploaded.contract.terms}) if outcome
+        else [],
         missing=missing,
     )  # fmt: skip
 
@@ -438,6 +442,7 @@ def _missing_panel(
     return _page(
         request, "_missing_panel.html", contract=dict(zip(("id", "source", "address"), contract,
         strict=True)), item=item, flash=flash, error=error, upload=onboard.record(contract_id),
+        zones=onboard.ZONES,
     )  # fmt: skip
 
 
@@ -451,7 +456,7 @@ def fill_contacts(
     flash, error = "", False
     try:
         values = people.clean(**{k: fields.get(k, "") for k in ("email", "phone", "name",
-                                                                  "address")})  # fmt: skip
+                                                                  "address", "zone")})  # fmt: skip
         with psycopg.connect(get_settings().database_url) as conn, conn.transaction():
             on_contract = conn.execute(
                 "SELECT 1 FROM contract_tenants WHERE %(r)s = 'tenant' AND contract_id = %(c)s"

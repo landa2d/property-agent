@@ -152,8 +152,8 @@ def test_upload_then_chat_as_the_new_tenant(client, can_extract):  # noqa: F811
     job = card.text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
     # TestClient ran the background extraction before returning: the next poll has the result.
     done = client.get(f"/tenants/upload/{job}").text
-    assert "Lease <code>c_u01</code> added" in done and "Ramona Quintero" in done
-    assert "300 €" in done and "1 thing to check" in done  # the threshold given; pets
+    assert "Lease added <code>c_u01</code>" in done and "Ramona Quintero" in done
+    assert "300 €" in done and "things to complete" in done and "pets was not trusted" in done
     assert '"tenant_id": "t_u01_1"' in done and '"live": "1"' in done
     r = client.post("/chat", data={"tenant_id": "t_u01_1", "contract_id": "c_u01", "live": "1"},
                     headers=HX)  # fmt: skip
@@ -310,7 +310,7 @@ def test_the_panel_of_a_complete_lease_lists_only_its_unsettled_terms(client):  
 def test_the_upload_card_carries_the_icon(client, can_extract):  # noqa: F811
     job = post_pdf(client).text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
     done = client.get(f"/tenants/upload/{job}").text
-    assert 'hx-get="/contracts/c_u01/missing"' in done and "No email or phone" in done
+    assert 'hx-get="/contracts/c_u01/missing"' in done and "no email, phone" in done
 
 
 # ---------------------------------------------------------------- filling missing contacts
@@ -507,3 +507,46 @@ def test_only_uploads_can_be_deleted_and_only_when_confirmed(client, can_extract
     onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
     assert client.post("/contracts/c_u01/delete", data={}, headers=HX).status_code == 422
     assert client.post("/contracts/c_u01/delete", data={"confirm": "c_u01"}).status_code == 403
+
+
+# ---------------------------------------------------------------- the lease card
+
+
+def test_a_lease_with_two_tenants_asks_who_is_writing(client, can_extract, monkeypatch):  # noqa: F811
+    two = FakeExtractor(tenant="DIEGO LANDA DE LA PEÑA")
+
+    def extract(pdf, meta, partial=False):
+        result = FakeExtractor.extract(two, pdf, meta, partial)
+        both = [two.tenant, "Rosa Ibarra Gómez"]
+        terms = [
+            t.model_copy(update={"value": {**t.value, "tenants": both}})
+            if t.field == "parties" else t
+            for t in result.contract.terms
+        ]  # fmt: skip
+        result.contract = result.contract.model_copy(update={"terms": terms})
+        return result
+
+    monkeypatch.setattr(two, "extract", extract)
+    monkeypatch.setattr(onboard, "Extractor", lambda **_: two)
+    job = post_pdf(client, live="true").text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
+    card = client.get(f"/tenants/upload/{job}").text
+    assert "Who is writing?" in card and "This lease has 2 tenants" in card
+    assert card.count('class="tenant-choice"') == 2
+    assert "Diego Landa de la Peña" in card  # capitals shown in normal case
+    assert "1 Sep 2025 → 31 Aug 2026" in card  # readable dates, not ISO
+
+
+def test_the_zone_can_be_picked_when_the_address_has_no_postcode(client, can_extract):  # noqa: F811
+    onboard.onboard(PDF, threshold_eur=200, zone="unassigned", extractor=FakeExtractor())
+    panel = client.get("/contracts/c_u01/missing").text
+    assert 'name="zone"' in panel and 'hx-post="/contracts/c_u01/people/property/p_u01"' in panel
+    assert "Unknown zone" in fill(client, "p_u01", role="property", zone="mars")
+    assert "Saved the zone" in fill(client, "p_u01", role="property", zone="chamberi")
+    assert "already set" in fill(client, "p_u01", role="property", zone="retiro")
+    assert load_uploaded()[0].property.zone == "chamberi"
+
+
+def test_static_files_change_url_when_they_change(client):  # noqa: F811
+    page = client.get("/chat").text
+    assert "/static/style.css?v=" in page and "/static/panel.js?v=" in page
+    assert 'href="/static/style.css"' not in page

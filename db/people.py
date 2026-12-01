@@ -53,10 +53,14 @@ class ContactError(ValueError):
     """Shown to the person filling the form."""
 
 
-def clean(email: str = "", phone: str = "", name: str = "", address: str = "") -> dict[str, str]:
+def clean(
+    email: str = "", phone: str = "", name: str = "", address: str = "", zone: str = ""
+) -> dict[str, str]:
     """The fields given, checked; empty means not given."""
     values = {}
     email, phone, name, address = email.strip(), phone.strip(), name.strip(), address.strip()
+    if zone.strip():
+        values["zone"] = zone.strip()
     if name:
         if len(name) > 120:
             raise ContactError("The name is too long.")
@@ -85,9 +89,9 @@ def fill(conn: psycopg.Connection, role: str, person_id: str, values: dict[str, 
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
         raise RuntimeError("fill must run inside a transaction")
     if role == "property":
-        return _fill_address(conn, person_id, values)
-    if "address" in values:
-        raise ContactError("Only a property has an address.")
+        return _fill_property(conn, person_id, values)
+    if "address" in values or "zone" in values:
+        raise ContactError("Only a property has an address or a zone.")
     table = TABLES.get(role)
     if table is None:
         raise ContactError(f"Unknown role {role!r}.")
@@ -138,21 +142,34 @@ def fill(conn: psycopg.Connection, role: str, person_id: str, values: dict[str, 
     return values
 
 
-def _fill_address(conn: psycopg.Connection, property_id: str, values: dict[str, str]) -> dict:
-    from extraction.onboard import UNASSIGNED, zone_for  # the zones live with the upload
+def _fill_property(conn: psycopg.Connection, property_id: str, values: dict[str, str]) -> dict:
+    """An unread address (a placeholder), or the handyman zone of a property no zone covers."""
+    from extraction.onboard import UNASSIGNED, ZONES, zone_for  # the zones live with the upload
 
-    if set(values) != {"address"}:
-        raise ContactError("A property only takes an address here.")
+    if not values or set(values) - {"address", "zone"}:
+        raise ContactError("A property only takes an address or a zone here.")
     row = conn.execute(
         "SELECT address, zone FROM properties WHERE id = %s FOR UPDATE", (property_id,)
     ).fetchone()
     if row is None:
         raise ContactError("No such property.")
-    if not PLACEHOLDER_ADDRESS.fullmatch(row[0]):
-        raise ContactError("The address is already set; it is not changed here.")
-    written = {"address": values["address"]}
-    if row[1] == UNASSIGNED and (zone := zone_for(values["address"])) != UNASSIGNED:
+    written: dict[str, str] = {}
+    if "address" in values:
+        if not PLACEHOLDER_ADDRESS.fullmatch(row[0]):
+            raise ContactError("The address is already set; it is not changed here.")
+        written["address"] = values["address"]
+    if "zone" in values:
+        if row[1] != UNASSIGNED:
+            raise ContactError("The zone is already set; it is not changed here.")
+        if values["zone"] not in ZONES:
+            raise ContactError(f"Unknown zone {values['zone']!r}.")
+        written["zone"] = values["zone"]
+    elif (
+        "address" in values
+        and row[1] == UNASSIGNED
+        and (zone := zone_for(values["address"])) != UNASSIGNED
+    ):
         written["zone"] = zone  # handymen can go now
-    sets = ", ".join(f"{field} = %s" for field in written)
+    sets = ", ".join(f"{field} = %s" for field in written)  # names from this function
     conn.execute(f"UPDATE properties SET {sets} WHERE id = %s", (*written.values(), property_id))
     return written

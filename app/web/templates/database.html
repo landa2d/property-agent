@@ -20,7 +20,7 @@
     <tbody>
     {% for t in tenants %}
     <tr>
-      <td><code>{{ t.id }}</code></td><td><strong>{{ t.name }}</strong></td>
+      <td><code>{{ t.id }}</code></td><td><strong>{{ t.name | person }}</strong></td>
       <td>{% if t.email %}{{ t.email }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td><td>{% if t.phone %}{{ t.phone }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td>
       <td class="contract-cell"><a href="#{{ t.contract_id }}"><code>{{ t.contract_id }}</code></a> {% if t.source == "uploaded" %}<span class="pill src-uploaded">uploaded</span>{% endif %} {{ alert(t.contract_id, missing.get(t.contract_id)) }}</td>
       <td>{{ t.address }}</td>
@@ -37,8 +37,8 @@
     <tbody>
     {% for o in owners %}
     <tr>
-      <td><code>{{ o.id }}</code></td><td><strong>{{ o.name }}</strong> {% if o.uploaded %}<span class="pill src-uploaded">uploaded</span>{% endif %}</td>
-      <td>{{ o.proxy_name or "—" }}</td><td>{% if o.email %}{{ o.email }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td><td>{% if o.phone %}{{ o.phone }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td>
+      <td><code>{{ o.id }}</code></td><td><strong>{{ o.name | person }}</strong> {% if o.uploaded %}<span class="pill src-uploaded">uploaded</span>{% endif %}</td>
+      <td>{{ (o.proxy_name | person) or "—" }}</td><td>{% if o.email %}{{ o.email }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td><td>{% if o.phone %}{{ o.phone }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td>
       <td class="num-cell">{{ o.properties }}</td><td class="num-cell">{{ o.threshold }} €</td>
     </tr>
     {% endfor %}
@@ -72,7 +72,7 @@
     <tr>
       <td><code>{{ p.id }}</code></td><td>{{ p.address }}</td>
       <td>{% if p.zone == unassigned %}<span class="pill val-ambiguous">no handyman</span>{% else %}{{ p.zone }}{% endif %}</td>
-      <td>{{ p.owner }}</td><td class="num-cell">{{ p.approval_threshold_eur }} €</td>
+      <td>{{ p.owner | person }}</td><td class="num-cell">{{ p.approval_threshold_eur }} €</td>
     </tr>
     {% endfor %}
     </tbody>
@@ -85,7 +85,7 @@
   <details class="contract" id="{{ c.id }}"{% if c.source == "uploaded" and loop.first %} open{% endif %}>
     <summary>
       <code>{{ c.id }}</code> <span class="pill src-{{ c.source }}">{{ c.source }}</span>
-      <strong>{{ c.tenants }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner }}</span> {{ alert(c.id, missing.get(c.id)) }}{% if c.source == "uploaded" %} <button type="button" class="trash-icon" title="Delete this upload" aria-label="Delete upload {{ c.id }}" hx-get="/contracts/{{ c.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">{% include "_trash.svg" %}</button>{% endif %}
+      <strong>{{ c.tenants | person }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner | person }}</span> {{ alert(c.id, missing.get(c.id)) }}{% if c.source == "uploaded" %} <button type="button" class="trash-icon" title="Delete this upload" aria-label="Delete upload {{ c.id }}" hx-get="/contracts/{{ c.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">{% include "_trash.svg" %}</button>{% endif %}
     </summary>
     <table class="terms">
       <thead><tr><th>Term</th><th>Status</th><th>Value</th><th>Clause</th></tr></thead>

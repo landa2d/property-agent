@@ -4,7 +4,7 @@
 {% block main %}
 <div class="live-head">
   <span class="live-dot" title="Panels refresh every {{ poll_ms / 1000 }} s"></span>
-  <strong>{{ conversation.tenant }}</strong>
+  <strong>{{ conversation.tenant | person }}</strong>
   <span>{{ conversation.address }}</span>
   <span class="pill">contract {{ conversation.contract_id }}</span>
   <span class="muted small">live · refreshes every {{ poll_ms / 1000 }} s</span>

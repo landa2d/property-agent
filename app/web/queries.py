@@ -346,6 +346,7 @@ def missing(
     ):
         if zone == "unassigned":
             entry(cid)["zone"] = True
+            entry(cid)["property_id"] = property_id
         if PLACEHOLDER_ADDRESS.fullmatch(address):
             entry(cid)["address"] = property_id
     for cid, found_notes in (notes or {}).items():
@@ -368,6 +369,9 @@ def missing(
             )
     for item in found.values():
         item["alert"] = bool(item["contacts"] or item["zone"] or item["address"] or item["notes"])
+        item["count"] = (
+            len(item["contacts"]) + item["zone"] + bool(item["address"]) + len(item["notes"])
+        )
         item["tip"] = _tip(item)
     return found
 

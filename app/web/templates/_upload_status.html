@@ -1,32 +1,58 @@
-{% from "_alert.html" import alert %}
 {% if state == "running" %}
 <div class="upload-card" hx-get="/tenants/upload/{{ job }}" hx-trigger="load delay:1500ms" hx-swap="outerHTML">
-  <span class="spinner"></span> <strong>Reading the lease…</strong> {{ elapsed }} s <span class="muted">(usually 25–35 s)</span>
+  <div class="card-row"><span class="spinner"></span> <strong>Reading the lease…</strong> <span class="muted">{{ elapsed }} s · usually 25–35 s</span></div>
   <p class="muted small">Opus 5.5 lists the clauses and the 14 terms · code cuts each clause from the PDF text and checks every quote · then the owner, property and tenants are saved.</p>
 </div>
 {% elif state == "done" %}
 {% set u = outcome.uploaded %}
-<div class="upload-card ok">
-  <h3>Lease <code>{{ u.contract.id }}</code> added {{ alert(u.contract.id, missing.get(u.contract.id)) }}</h3>
-  <dl class="facts">
-    <dt>Address</dt><dd>{{ u.property.address }}</dd>
-    <dt>Owner</dt><dd>{{ u.owner.name }}{% if u.owner.proxy_name %} (represented by {{ u.owner.proxy_name }}){% endif %}</dd>
-    {% for label, t in terms.rows %}
-    <dt>{{ label }}</dt><dd>{% if t.status == "stated" %}{{ t.value | term_value }}{% else %}<span class="pill val-{{ t.status }}">{{ t.status | replace("_", " ") }}</span>{% endif %}</dd>
+{% set item = missing.get(u.contract.id) %}
+<div class="upload-card ok lease-card">
+  <header class="lease-head">
+    <span class="tick" aria-hidden="true">✓</span>
+    <h3>Lease added <code>{{ u.contract.id }}</code></h3>
+    <button type="button" class="link-danger small" hx-get="/contracts/{{ u.contract.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">Wrong file? Delete it</button>
+  </header>
+  <p class="lease-where"><strong>{{ u.property.address }}</strong><br>
+    <span class="muted">Owner</span> {{ u.owner.name | person }}{% if u.owner.proxy_name %} <span class="muted">· represented by {{ u.owner.proxy_name | person }}</span>{% endif %}<br>
+    <span class="muted">Owner approves repairs above</span> {{ u.property.approval_threshold_eur }} € <span class="muted">· handyman zone</span> {{ "none yet" if u.property.zone == "unassigned" else u.property.zone }}</p>
+
+  <dl class="tiles">
+    {% for f in facts %}
+    <div class="tile"><dt>{{ f.label }}</dt><dd>{% if f.status == "stated" %}{{ f.text }}{% else %}<span class="pill val-{{ f.status }}">{{ f.status | replace("_", " ") }}</span>{% endif %}</dd></div>
     {% endfor %}
-    <dt>Zone</dt><dd>{{ u.property.zone }} · owner approves above {{ u.property.approval_threshold_eur }} €</dd>
   </dl>
-  <p class="small">{{ terms.counts.stated }} of 14 terms stated · {{ terms.counts.ambiguous }} ambiguous · {{ terms.counts.not_stated }} not stated <span class="muted">(the agent escalates on those) · {{ u.contract.clauses | length }} clauses · extraction cost ${{ "%.3f" | format(u.cost_usd) }}</span></p>
-  {% if u.notes %}<p class="small warn">Created, with {{ u.notes | length }} thing{{ "s" if u.notes | length > 1 }} to check: click the warning icon to see them and fill in what is missing.</p>{% endif %}
+  <p class="small muted">{{ terms.counts.stated }} of 14 terms read{% if terms.counts.ambiguous %} · {{ terms.counts.ambiguous }} ambiguous{% endif %}{% if terms.counts.not_stated %} · {{ terms.counts.not_stated }} not in the lease{% endif %} · {{ u.contract.clauses | length }} clauses · ${{ "%.2f" | format(u.cost_usd) }} · <a href="/database#{{ u.contract.id }}">all the terms →</a></p>
+
+  {% if item and item.alert %}
+  <div class="to-check">
+    <div>
+      <strong>{{ item.count }} thing{{ "s" if item.count > 1 }} to complete</strong>
+      <ul>
+        {% if item.zone %}<li>No handyman zone yet: until you pick one, repair visits go to a person.</li>{% endif %}
+        {% for p in item.contacts %}<li>{{ p.name | person }} ({{ p.role }}): no {{ p.fields | join(", ") }}</li>{% endfor %}
+        {% if item.address %}<li>The address could not be read.</li>{% endif %}
+        {% for n in item.notes %}<li>{{ n }}</li>{% endfor %}
+      </ul>
+    </div>
+    <button type="button" class="secondary-plain" hx-get="/contracts/{{ u.contract.id }}/missing" hx-target="#side-panel-body" hx-swap="innerHTML">Complete it →</button>
+  </div>
+  {% endif %}
   {% for l in u.linked %}<p class="small muted">{{ l }}</p>{% endfor %}
-  {% if u.property.zone == "unassigned" %}<p class="small warn">No handyman covers this address: repair visits will be handed to a person.</p>{% endif %}
-  <div class="chat-as">
-    <span>Chat as</span>
-    {% for t in u.tenants %}
-    <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": u.contract.id, "live": "1" if live else ""} | tojson }}'>{{ t.name }}</button>
-    {% endfor %}
-    <a href="/database#{{ u.contract.id }}">See it in the database →</a>
-    <button type="button" class="link-danger" hx-get="/contracts/{{ u.contract.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">Wrong file? Delete it</button>
+
+  <div class="who-writes">
+    {% if u.tenants | length > 1 %}
+    <p><strong>Who is writing?</strong> <span class="muted">This lease has {{ u.tenants | length }} tenants. Each gets their own chat about the same lease: pick the one you want to play.</span></p>
+    {% else %}
+    <p><strong>Try it</strong> <span class="muted">as the tenant of this lease.</span></p>
+    {% endif %}
+    <div class="tenant-choices">
+      {% for t in u.tenants %}
+      <button class="tenant-choice" hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": u.contract.id, "live": "1" if live else ""} | tojson }}'>
+        <span class="name">{{ t.name | person }}</span>
+        <span class="go">{{ "Open the live view" if live else "Open the chat" }} →</span>
+      </button>
+      {% endfor %}
+    </div>
   </div>
 </div>
 {% else %}
