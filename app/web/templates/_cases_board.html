@@ -1,0 +1,22 @@
+<div id="cases-board" hx-get="/cases/board" hx-trigger="every {{ poll_ms }}ms" hx-swap="outerHTML">
+{% if not cases %}
+<p class="records-empty">No cases yet. Report a fault in a chat and it appears here.</p>
+{% else %}
+<table class="board">
+  <thead><tr><th>Case</th><th>Tenant</th><th>Repair</th><th>State</th><th>Owner</th><th>Visit</th><th>Updated</th></tr></thead>
+  <tbody>
+  {% for c in cases %}
+  <tr class="{{ 'is-open' if c.open else 'is-closed' }}">
+    <td><a href="/cases/{{ c.id }}"><strong>#{{ c.id }}</strong></a></td>
+    <td><a href="/database/tenants/{{ c.tenant_id }}">{{ c.tenant | person }}</a><div class="muted small">{{ c.address }}</div></td>
+    <td>{{ c.label }}{% if c.payer %}<div class="muted small">paid by the {{ c.payer }}{% if c.estimate %} · {{ c.estimate }} €{% endif %}</div>{% endif %}</td>
+    <td><span class="pill state-pill st-{{ c.state }}">{{ c.state | replace("_", " ") }}</span>{% if c.open_escalations %}<div class="small warn">with a person</div>{% endif %}</td>
+    <td><span class="owner-status os-{{ c.owner_status.key }}">{{ c.owner_status.text }}</span>{% if c.owner_status.since %}<div class="muted small">{{ c.owner_status.since | madrid("%d %b %H:%M") }}</div>{% endif %}</td>
+    <td>{% if c.visit %}{{ c.visit | madrid("%a %d %b %H:%M") }}<div class="muted small">{% if c.handyman_id %}<a href="/database/handymen/{{ c.handyman_id }}">{{ c.handyman }}</a> · {% endif %}{{ c.booking }}{% if c.visit_past %} · past{% endif %}</div>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="muted small">{{ (c.updated_at or c.created_at) | madrid("%d %b %H:%M") }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+</div>

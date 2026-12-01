@@ -48,6 +48,7 @@ Status: `open` · `proposed` · `decided` · `superseded`
 | D35 | Agent model chosen by the eval comparison | decided (Sonnet 5.5) |
 | D36 | Hardening after the independent security review of Phase 8 | decided |
 | D37 | Add a tenant from a lease PDF, and a database screen | decided |
+| D38 | Follow a case through its life: cases board, profiles, the owner's answer reaching the tenant | decided |
 
 ---
 
@@ -735,4 +736,16 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **L1.** `handymen.phone` is no longer readable by `web_reader` (column grant).
 - **L2.** The JSON is written atomically, and a file that does not load or claims ids outside `c_uNN` is skipped at start instead of stopping the app.
 - **L3.** The JSON is written inside the DB transaction, so a failed write rolls the rows back and leaves no files; a Postgres advisory lock keeps one upload at a time across processes, not only threads.
+
+## D38 — Follow a case through its life
+
+**Status:** decided (2026-12-01), after Phase 8, at the user's request: to show a property manager the whole cycle of a repair, not only the conversation.
+
+**Context.** Every fact was already recorded (case transitions, approvals, notifications, bookings, escalations), but only per conversation (live view, trace) or as a pending list (operator screen). Nothing showed whether the owner had been asked and had answered, a handyman's visits, or everything about one tenant.
+
+**Decision.**
+- **Cases board** (`/cases`, refreshes every 3 s): every case, open first, with its state, who pays, where the owner stands (not needed · waiting since · approved or rejected at) and the visit (when, who, held or confirmed, past or upcoming).
+- **Case page** (`/cases/{id}`): the same facts and a timeline built from the records (state changes with their actor, every message to the owner, handyman or tenant, the owner's answers, hand-offs to a person). A pending question to the owner can be answered there, with the same `apply_decision` as the operator screen.
+- **Profiles**: a tenant (leases, cases, conversations with links to the live view and trace) and a handyman (upcoming, past and cancelled visits, next free slots), linked from the database screen, the board and the case page.
+- Read through `web_reader`, as the other screens (D26); "past" is measured against the app's today (D17) at the current Madrid time.
 

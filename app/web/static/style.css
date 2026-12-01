@@ -426,3 +426,36 @@ button.link-danger { background: none; border: 0; padding: 0; color: var(--bad);
 .tenant-choice .name { font-weight: 700; }
 .tenant-choice .go { font-size: .82rem; opacity: .85; }
 .tenant-choice:hover { background: #1b3f63; }
+
+/* Cases board, case page, profiles (D38). */
+table.board { border: 1px solid var(--line); }
+table.board th { background: var(--head); }
+table.board tr.is-closed td { opacity: .7; }
+table.board td { vertical-align: top; }
+.state-pill { background: #f3f2ee; color: var(--muted); border-color: var(--line-soft); }
+.st-confirmed { color: var(--ok); background: #eaf5ee; border-color: #9cc8aa; }
+.st-pending_owner_approval, .st-pending_owner_review { color: var(--warn); background: #fdf6e7; border-color: #e2c48a; }
+.st-escalated { color: var(--accent); background: var(--soft); border-color: #a9bfd6; }
+.st-cancelled, .st-closed_rejected { color: var(--bad); background: #fbeceb; border-color: #e0b4b0; }
+.owner-status { font-weight: 600; }
+.os-none { color: var(--muted); font-weight: 400; }
+.os-waiting { color: var(--warn); }
+.os-approved { color: var(--ok); }
+.os-rejected { color: var(--bad); }
+.section-title { font-size: 1.05rem; margin: 1.4rem 0 .5rem; display: flex; align-items: center; gap: .5rem; }
+.section-title .count { font-size: .72rem; background: #1f2a37; color: #fff; border-radius: 99px; padding: 0 .45rem; }
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.timeline li { display: grid; grid-template-columns: 9rem 5.5rem 1fr; gap: .6rem; padding: .35rem 0 .35rem .8rem; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -.42rem; top: .7rem; width: .7rem; height: .7rem; border-radius: 50%; background: #fff; border: 2px solid var(--muted); }
+.timeline .ev-answer::before { border-color: var(--ok); background: #eaf5ee; }
+.timeline .ev-message::before { border-color: var(--accent); }
+.timeline .ev-escalation::before { border-color: var(--warn); }
+.timeline time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .88rem; }
+.who { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; align-self: start;
+  padding: .05rem .4rem; border-radius: 4px; background: #f3f2ee; color: var(--muted); text-align: center; }
+.who-owner { background: #eaf5ee; color: var(--ok); }
+.who-agent { background: var(--soft); color: var(--accent); }
+.who-staff { background: #fdf6e7; color: var(--warn); }
+.owner-ask form button { white-space: nowrap; }
+.plain-list { padding-left: 1.1rem; }
+.plain-list li { margin: .25rem 0; }

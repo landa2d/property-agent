@@ -38,7 +38,7 @@ from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.config import get_settings
-from app.web import display, labels, queries, system_map
+from app.web import display, labels, lifecycle, queries, system_map
 from db import people
 from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
@@ -517,6 +517,96 @@ def delete_upload(request: Request, contract_id: str, fields: Form) -> HTMLRespo
     page = _page(request, "_delete_panel.html", contract_id=contract_id, deleted=gone)
     page.headers["HX-Trigger"] = "contacts-saved"  # the page reloads when the panel closes
     return page
+
+
+# ---------------------------------------------------------------- cases and profiles (D38)
+
+CASES_POLL_MS = 3000
+
+
+@router.get("/cases")
+def cases_page(request: Request) -> HTMLResponse:
+    with connect_web() as web:
+        rows = lifecycle.board(web)
+    return _page(request, "cases.html", cases=rows, poll_ms=CASES_POLL_MS)
+
+
+@router.get("/cases/board")
+def cases_board(request: Request) -> HTMLResponse:
+    with connect_web() as web:
+        rows = lifecycle.board(web)
+    return _page(request, "_cases_board.html", cases=rows, poll_ms=CASES_POLL_MS)
+
+
+def _case_or_404(web, case_id: int) -> dict:
+    found = lifecycle.case(web, case_id)
+    if found is None:
+        raise HTTPException(404, "no such case")
+    return found
+
+
+@router.get("/cases/{case_id}")
+def case_page(request: Request, case_id: int) -> HTMLResponse:
+    with connect_web() as web:
+        found = _case_or_404(web, case_id)
+    return _page(request, "case.html", c=found, poll_ms=CASES_POLL_MS)
+
+
+@router.get("/cases/{case_id}/status")
+def case_status_fragment(request: Request, case_id: int) -> HTMLResponse:
+    with connect_web() as web:
+        found = _case_or_404(web, case_id)
+    return _page(request, "_case_status.html", c=found, poll_ms=CASES_POLL_MS)
+
+
+@router.post("/cases/{case_id}/owner")
+def case_owner_decision(
+    request: Request, case_id: int, fields: Form, background: BackgroundTasks,
+    agent: Annotated[Agent, Depends(get_agent)],
+) -> HTMLResponse:  # fmt: skip
+    """Answer as the owner from the case page: the same decision as the operator screen."""
+    decision = fields.get("decision")
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(422, "decision must be approved or rejected")
+    with connect_web() as web:
+        found = _case_or_404(web, case_id)
+    approval_id = found["pending_approval_id"]
+    flash, error = "", False
+    if approval_id is None:
+        flash, error = "There is no question waiting for the owner on this case.", True
+    else:
+        try:
+            result = apply_decision(approval_id[0], decision)  # type: ignore[arg-type]
+            flash = f"Answered as the owner: {decision}. The case is now {result['case_state']}."
+            _after_owner_decision(background, agent, case_id)
+        except HTTPException as e:
+            flash, error = f"Not applied: {e.detail}", True
+    with connect_web() as web:
+        found = _case_or_404(web, case_id)
+    return _page(request, "_case_status.html", c=found, poll_ms=CASES_POLL_MS, flash=flash,
+                 error=error)  # fmt: skip
+
+
+def _after_owner_decision(background: BackgroundTasks, agent: Agent, case_id: int) -> None:
+    """Hook for telling the tenant (D38 part 2)."""
+
+
+@router.get("/database/tenants/{tenant_id}")
+def tenant_profile(request: Request, tenant_id: str) -> HTMLResponse:
+    with connect_web() as web:
+        found = lifecycle.tenant(web, tenant_id)
+    if found is None:
+        raise HTTPException(404, "no such tenant")
+    return _page(request, "tenant.html", t=found)
+
+
+@router.get("/database/handymen/{handyman_id}")
+def handyman_profile(request: Request, handyman_id: str) -> HTMLResponse:
+    with connect_web() as web:
+        found = lifecycle.handyman(web, handyman_id)
+    if found is None:
+        raise HTTPException(404, "no such handyman")
+    return _page(request, "handyman.html", h=found)
 
 
 # ---------------------------------------------------------------- how the system works

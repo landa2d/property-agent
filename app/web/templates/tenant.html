@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name | person }} · property-agent{% endblock %}
+{% block main %}
+<p class="small"><a href="/database#tenants">← Database</a></p>
+<h1>{{ t.name | person }} <span class="muted small">tenant · {{ t.id }}</span></h1>
+<p class="lease-where">{{ t.email or "no email" }} · {{ t.phone or "no phone" }}</p>
+
+<h2 class="section-title">Leases</h2>
+<ul class="plain-list">{% for c in t.contracts %}<li><a href="/database#{{ c.id }}"><code>{{ c.id }}</code></a> {{ c.address }} <span class="muted">· owner {{ c.owner | person }}{% if c.source == "uploaded" %} · uploaded{% endif %}</span></li>{% endfor %}</ul>
+
+<h2 class="section-title">Repair cases <span class="count">{{ t.cases | length }}</span></h2>
+{% if t.cases %}
+<table class="board">
+  <thead><tr><th>Case</th><th>Repair</th><th>State</th><th>Owner</th><th>Visit</th></tr></thead>
+  <tbody>{% for c in t.cases %}
+  <tr class="{{ 'is-open' if c.open else 'is-closed' }}"><td><a href="/cases/{{ c.id }}"><strong>#{{ c.id }}</strong></a></td><td>{{ c.label }}</td>
+    <td><span class="pill state-pill st-{{ c.state }}">{{ c.state | replace("_", " ") }}</span></td>
+    <td><span class="owner-status os-{{ c.owner_status.key }}">{{ c.owner_status.text }}</span></td>
+    <td>{% if c.visit %}{{ c.visit | madrid("%a %d %b %H:%M") }}{% if c.visit_past %} <span class="muted">· past</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% else %}<p class="muted">No repair cases.</p>{% endif %}
+
+<h2 class="section-title">Conversations <span class="count">{{ t.conversations | length }}</span></h2>
+{% if t.conversations %}
+<ul class="plain-list">{% for v in t.conversations %}<li>{{ v.created_at | madrid("%d %b %H:%M") }} · <code>{{ v.contract_id }}</code> · {{ v.messages }} messages · <a href="/live/{{ v.public_id }}">live view</a> · <a href="/trace/{{ v.public_id }}">trace</a></li>{% endfor %}</ul>
+{% else %}<p class="muted">No conversations yet.</p>{% endif %}
+{% endblock %}

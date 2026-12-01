@@ -1,0 +1,29 @@
+<div id="case-status" hx-get="/cases/{{ c.id }}/status" hx-trigger="every {{ poll_ms }}ms [!document.activeElement.closest('#case-status form')]" hx-swap="outerHTML">
+  {% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
+  <dl class="tiles">
+    <div class="tile"><dt>State</dt><dd><span class="pill state-pill st-{{ c.state }}">{{ c.state | replace("_", " ") }}</span></dd></div>
+    <div class="tile"><dt>Who pays</dt><dd>{{ c.payer or "not decided yet" }}{% if c.estimate %} · {{ c.estimate }} €{% endif %}{% if c.cause %}<div class="muted small">cause: {{ c.cause | replace("_", " ") }}</div>{% endif %}</dd></div>
+    <div class="tile"><dt>Owner</dt><dd><span class="owner-status os-{{ c.owner_status.key }}">{{ c.owner_status.text }}</span>{% if c.owner_status.since %}<div class="muted small">{{ "asked" if c.owner_status.key == "waiting" else "answered" }} {{ c.owner_status.since | madrid("%d %b %H:%M") }}</div>{% endif %}</dd></div>
+    <div class="tile"><dt>Visit</dt><dd>{% if c.visit %}{{ c.visit | madrid("%a %d %b %H:%M") }}<div class="muted small">{% if c.handyman_id %}<a href="/database/handymen/{{ c.handyman_id }}">{{ c.handyman }}</a> · {% endif %}{{ c.booking }}{% if c.visit_past %} · past{% endif %}</div>{% else %}<span class="muted">none</span>{% endif %}</dd></div>
+  </dl>
+
+  {% if c.pending_approval_id %}
+  <div class="to-check owner-ask">
+    <div>
+      <strong>The owner has a question waiting</strong>
+      <p class="small">{% if c.approval_kind == "cost" %}Approve a cost of {{ c.approval_eur }} €, above the {{ c.owner | person }}'s limit? The slot is held until then.{% else %}The tenant asked the owner to review who pays.{% endif %} Answer as the owner:</p>
+    </div>
+    <form class="confirm-row" hx-post="/cases/{{ c.id }}/owner" hx-target="#case-status" hx-swap="outerHTML">
+      <button name="decision" value="approved">Approve</button>
+      <button name="decision" value="rejected" class="secondary">Reject</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <h2 class="section-title">What happened</h2>
+  <ol class="timeline">
+    {% for e in c.timeline %}
+    <li class="ev-{{ e.kind }}"><time>{{ e.at | madrid("%d %b %H:%M:%S") }}</time><span class="who who-{{ e.who }}">{{ e.who }}</span><span>{{ e.text }}</span></li>
+    {% endfor %}
+  </ol>
+</div>

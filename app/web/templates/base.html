@@ -13,7 +13,7 @@
     <strong class="brand">property-agent</strong>
     <nav>
       {% set here = request.url.path %}
-      {% for href, label in [("/chat", "Tenant chat"), ("/operator", "Operator"), ("/flow", "Decision flow"), ("/live", "Live view"), ("/database", "Database"), ("/how", "How it works")] %}
+      {% for href, label in [("/chat", "Tenant chat"), ("/operator", "Operator"), ("/flow", "Decision flow"), ("/live", "Live view"), ("/cases", "Cases"), ("/database", "Database"), ("/how", "How it works")] %}
       <a href="{{ href }}"{% if here == href or here.startswith(href ~ "/") %} class="current" aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>

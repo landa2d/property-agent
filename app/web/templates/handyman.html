@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ h.name }} · property-agent{% endblock %}
+{% block main %}
+<p class="small"><a href="/database#handymen">← Database</a></p>
+<h1>{{ h.name }} <span class="muted small">handyman · {{ h.id }}</span></h1>
+<p class="lease-where">{% for s in h.skills %}<span class="chip">{{ s }}</span>{% endfor %} <span class="muted">in</span> {% for z in h.zones %}<span class="chip">{{ z }}</span>{% endfor %}</p>
+
+{% macro visits(rows, empty) %}
+{% if rows %}
+<table class="board">
+  <thead><tr><th>When</th><th>Repair</th><th>Tenant and address</th><th>Booking</th><th>Case</th></tr></thead>
+  <tbody>{% for v in rows %}
+  <tr><td>{{ v.starts_at | madrid("%a %d %b %H:%M") }}–{{ v.ends_at | madrid("%H:%M") }}</td><td>{{ v.label }}</td>
+    <td><a href="/database/tenants/{{ v.tenant_id }}">{{ v.tenant | person }}</a><div class="muted small">{{ v.address }}</div></td>
+    <td><span class="pill state-pill st-{{ 'confirmed' if v.status == 'confirmed' else ('pending_owner_approval' if v.status == 'held' else 'cancelled') }}">{{ "waiting for the owner" if v.status == "held" else v.status }}</span></td>
+    <td><a href="/cases/{{ v.case_id }}">#{{ v.case_id }}</a></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% else %}<p class="muted">{{ empty }}</p>{% endif %}
+{% endmacro %}
+
+<h2 class="section-title">Upcoming visits <span class="count">{{ h.upcoming | length }}</span></h2>
+{{ visits(h.upcoming, "No visits booked.") }}
+<h2 class="section-title">Past visits <span class="count">{{ h.past | length }}</span></h2>
+{{ visits(h.past, "No past visits.") }}
+{% if h.cancelled %}<h2 class="section-title">Cancelled <span class="count">{{ h.cancelled | length }}</span></h2>{{ visits(h.cancelled, "") }}{% endif %}
+
+<h2 class="section-title">Next free slots</h2>
+{% if h.free %}<p>{% for s in h.free %}<span class="chip">{{ s.starts_at | madrid("%a %d %b %H:%M") }}</span>{% endfor %}</p>{% else %}<p class="muted">No free slots ahead.</p>{% endif %}
+{% endblock %}

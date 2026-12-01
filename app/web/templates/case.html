@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Case #{{ c.id }} · property-agent{% endblock %}
+{% block main %}
+<p class="small"><a href="/cases">← All cases</a></p>
+<h1>Case #{{ c.id }} · {{ c.label }}</h1>
+<p class="lease-where"><a href="/database/tenants/{{ c.tenant_id }}"><strong>{{ c.tenant | person }}</strong></a> · {{ c.address }}<br>
+  <span class="muted">Owner</span> {{ c.owner | person }} · <span class="muted">reported</span> {{ c.created_at | madrid("%d %b %H:%M") }} · <a href="/live/{{ c.public_id }}">open the conversation (live view)</a> · <a href="/trace/{{ c.public_id }}">trace</a></p>
+<blockquote>{{ c.description }}</blockquote>
+{% include "_case_status.html" %}
+{% endblock %}
