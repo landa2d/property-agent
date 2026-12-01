@@ -132,7 +132,8 @@ def trace(web: psycopg.Connection, conversation_id: int) -> tuple[list[Turn], di
         "SELECT id, role, content, created_at FROM messages WHERE conversation_id = %s",
         (conversation_id,),
     ):
-        items.append(Item(at, 0 if role == "user" else 4, mid, role, {"text": content}))
+        starts = role in ("user", "event")  # a system notice starts a turn too (D38)
+        items.append(Item(at, 0 if starts else 4, mid, role, {"text": content}))
     for row in web.execute(
         "SELECT id, kind, payload, input_tokens, output_tokens, cache_read_tokens, cost_usd,"
         " latency_ms, created_at FROM agent_events WHERE conversation_id = %s",
@@ -189,7 +190,7 @@ def trace(web: psycopg.Connection, conversation_id: int) -> tuple[list[Turn], di
     }
     turns: list[Turn] = [Turn(0)]
     for item in items:
-        if item.kind == "user":
+        if item.kind in ("user", "event"):
             turns.append(Turn(len(turns)))
         if item.kind == "reply":
             item.data["clauses"] = [
@@ -202,7 +203,7 @@ def trace(web: psycopg.Connection, conversation_id: int) -> tuple[list[Turn], di
 
     calls = [i.data for i in items if i.kind == "model_call"]
     totals = {
-        "turns": sum(1 for i in items if i.kind == "user"),
+        "turns": sum(1 for i in items if i.kind in ("user", "event")),
         "model_calls": len(calls),
         "tool_calls": sum(1 for i in items if i.kind == "tool_call"),
         "tool_errors": sum(1 for i in items if i.kind == "tool_error"),

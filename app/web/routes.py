@@ -14,6 +14,7 @@ same browser cannot approve a repair or speak as a tenant (D26).
 
 from __future__ import annotations
 
+import itertools
 import json
 import logging
 import time
@@ -33,6 +34,7 @@ from pydantic import ValidationError
 
 from agent.interface import Agent, Session
 from agent.loop import TurnInProgress
+from app.api import notify
 from app.api.conversations import get_agent, open_conversation, session_for
 from app.api.operator import apply_decision
 from app.api.operator import approvals as pending_approvals
@@ -180,13 +182,16 @@ def progress(request: Request, public_id: UUID, after: int, n: int = 0) -> HTMLR
     session = session_for(public_id)
     n = max(n, 0)
     with tenant_reads(session) as conn:
+        found = queries.messages(conn, session.conversation_id, after)
+        # The reply to the tenant's message, not a reply to a system notice that came after
+        # it: those arrive through the inbox (D38).
         replies = [
-            m for m in queries.messages(conn, session.conversation_id, after)
-            if m["role"] == "assistant"
+            m for prev, m in itertools.pairwise(found)
+            if m["role"] == "assistant" and prev["role"] == "user"
         ]  # fmt: skip
         if replies:
             return _page(
-                request, "_answered.html", public_id=public_id, reply=replies[-1],
+                request, "_answered.html", public_id=public_id, reply=replies[0],
                 **_chat_context(conn, session),
             )  # fmt: skip
     with connect_web() as web:  # agent_app cannot read the event log; scoped by conversation
@@ -196,6 +201,27 @@ def progress(request: Request, public_id: UUID, after: int, n: int = 0) -> HTMLR
         request, "_progress.html", public_id=public_id, after=after, n=n + 1, steps=steps,
         poll_ms=POLL_MS, gave_up=n + 1 >= POLL_LIMIT,
     )  # fmt: skip
+
+
+@router.get("/chat/{public_id}/inbox")
+def inbox(request: Request, public_id: UUID, after: int = 0) -> Response:
+    """What reached the chat without the tenant asking (D38): a system notice, the agent's
+    reply to it, a message from the management team. Nothing new: 204, the page keeps polling.
+    Replies to the tenant's own messages come through the progress poll, never here."""
+    session = session_for(public_id)
+    with tenant_reads(session) as conn:
+        found = queries.messages(conn, session.conversation_id)
+        news = [
+            m for i, m in enumerate(found)
+            if m["id"] > after and (
+                m["role"] in ("event", "staff")
+                or (m["role"] == "assistant" and i > 0 and found[i - 1]["role"] == "event")
+            )
+        ]  # fmt: skip
+        if not news:
+            return Response(status_code=204)
+        context = _chat_context(conn, session)
+    return _page(request, "_inbox.html", news=news, **context)
 
 
 # ---------------------------------------------------------------- trace (English)
@@ -588,7 +614,8 @@ def case_owner_decision(
 
 
 def _after_owner_decision(background: BackgroundTasks, agent: Agent, case_id: int) -> None:
-    """Hook for telling the tenant (D38 part 2)."""
+    """The tenant hears about it in their chat, after this response is sent (D38)."""
+    background.add_task(notify.tell_tenant, agent, case_id)
 
 
 @router.get("/database/tenants/{tenant_id}")
@@ -657,13 +684,17 @@ def _operator_context(flash: str = "", error: bool = False) -> dict:
 
 
 @router.post("/operator/approvals/{approval_id}")
-def decide(request: Request, approval_id: int, fields: Form) -> HTMLResponse:
+def decide(
+    request: Request, approval_id: int, fields: Form, background: BackgroundTasks,
+    agent: Annotated[Agent, Depends(get_agent)],
+) -> HTMLResponse:  # fmt: skip
     decision = fields.get("decision")
     if decision not in ("approved", "rejected"):
         raise HTTPException(422, "decision must be approved or rejected")
     choice: Literal["approved", "rejected"] = decision  # type: ignore[assignment]
     try:
         result = apply_decision(approval_id, choice)
+        _after_owner_decision(background, agent, result["case_id"])
         flash, error = (
             f"Approval {approval_id} {decision}: case {result['case_id']} is now"
             f" {result['case_state']}.",

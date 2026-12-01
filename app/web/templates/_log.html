@@ -14,6 +14,8 @@
     <time>{{ i.at | madrid }}</time>
     <span class="what">    {% if i.kind == "user" %}<b class="k-input">tenant</b> {{ i.data.text | truncate(90) }}
     {% elif i.kind == "assistant" %}<b class="k-input">reply</b> {{ i.data.text | truncate(90) }}
+    {% elif i.kind == "event" %}<b class="k-person">notice</b> {{ i.data.text | truncate(90) }}
+    {% elif i.kind == "staff" %}<b class="k-person">team</b> {{ i.data.text | truncate(90) }}
     {% elif i.kind == "model_call" %}<b class="k-llm">LLM</b> {{ p.model }}{% if p.error %} <span class="error">{{ p.error | truncate(60) }}</span>{% else %} → {% if p.tools %}{{ p.tools | join(", ") }}{% else %}text{% endif %} · {{ i.data.latency_ms }} ms · ${{ "%.4f" | format(i.data.cost_usd or 0) }}{% endif %}
     {% elif i.kind == "tool_call" %}<b class="k-code">tool</b> <code>{{ p.tool }}</code>{% if p.input %} <span class="muted">{{ p.input | tojson | truncate(70) }}</span>{% endif %}
     {% elif i.kind == "tool_error" %}<b class="k-bad">refused</b> <code>{{ p.tool }}</code> {{ p.error | truncate(80) }}

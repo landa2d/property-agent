@@ -459,3 +459,8 @@ table.board td { vertical-align: top; }
 .owner-ask form button { white-space: nowrap; }
 .plain-list { padding-left: 1.1rem; }
 .plain-list li { margin: .25rem 0; }
+/* Messages that do not come from the tenant (D38). */
+.msg.event { align-self: center; max-width: 92%; background: #f3f2ee; border: 1px dashed var(--line); border-radius: 99px;
+  padding: .35rem .9rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.msg.staff { align-self: flex-start; background: #fdf6e7; border-color: #e2c48a; }
+.msg.staff .who { color: var(--warn); }

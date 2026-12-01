@@ -1,0 +1,2 @@
+<div hx-swap-oob="beforeend:#messages">{% for m in news %}{% with role = m.role, content = m.content, mid = m.id %}{% include "_message.html" %}{% endwith %}{% endfor %}</div>
+{% with oob = true %}{% include "_cases.html" %}{% endwith %}

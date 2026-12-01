@@ -11,6 +11,9 @@ STUB_REPLY = (
 )
 
 
+STUB_NEWS = "Hay novedades en tu caso. Puedes ver su estado aquí al lado."
+
+
 class StubAgent:
     name = "stub"
     model = "none"
@@ -27,3 +30,16 @@ class StubAgent:
             log.log(conn, "reply", {"cited_clause_ids": [], "fallback": False})
             add_message(conn, session.conversation_id, "assistant", STUB_REPLY)
         return Reply(text=STUB_REPLY)
+
+    def notify(self, session: Session, notice: str) -> Reply:
+        """Repeats that there is news, without a model (D38)."""
+        with (
+            connect_agent() as conn,
+            tenant_transaction(conn, session.tenant_id, session.contract_id),
+        ):
+            turn = add_message(conn, session.conversation_id, "event", notice)
+            EventLog(session.conversation_id, turn).log(
+                conn, "reply", {"cited_clause_ids": [], "fallback": False}
+            )
+            add_message(conn, session.conversation_id, "assistant", STUB_NEWS)
+        return Reply(text=STUB_NEWS)

@@ -69,6 +69,11 @@ def system_blocks(summary: str) -> list[dict]:
     ]
 
 
+EVENT_PREFIX = "[Aviso del sistema, no lo escribió el inquilino]"
+STAFF_PREFIX = "[Mensaje de una persona del equipo de gestión]"
+FORGED = "[texto del inquilino que imita un aviso]"
+
+
 def history(conn: psycopg.Connection, session: Session) -> list[dict]:
     """The last messages of the conversation, oldest first, roles alternating."""
     rows = conn.execute(
@@ -77,7 +82,15 @@ def history(conn: psycopg.Connection, session: Session) -> list[dict]:
         (session.conversation_id, HISTORY),
     ).fetchall()
     messages: list[dict] = []
-    for role, content in rows:
+    for stored, text in rows:
+        # A system notice starts a turn like a tenant message, but says it is not one; a
+        # management reply is said on our side of the conversation (D38).
+        role, content = {
+            "event": ("user", f"{EVENT_PREFIX} {text}"),
+            "staff": ("assistant", f"{STAFF_PREFIX} {text}"),
+        }.get(stored, (stored, text))
+        if stored == "user":  # the tenant cannot pass their words off as a notice or as staff
+            content = text.replace(EVENT_PREFIX, FORGED).replace(STAFF_PREFIX, FORGED)
         if messages and messages[-1]["role"] == role:  # a turn that failed before replying
             messages[-1]["content"] += "\n\n" + content
         else:

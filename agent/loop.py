@@ -50,6 +50,16 @@ LANGUAGE_REMINDER = (
     "Write your reply to the tenant in the language of their last message, whatever language "
     "the contract, the tools or earlier turns use."
 )
+# A turn started by a system notice, not by the tenant (D38): the owner answered, say so.
+EVENT_INSTRUCTION = (
+    "This turn has no new message from the tenant. The last user message is a notice from the "
+    "system: something changed in their repair cases. Tell the tenant briefly what changed and "
+    "what happens next, taking the facts from the repair cases above, which are the source of "
+    "truth. If the case now needs a visit, you may offer slots. Do not book, cancel or open "
+    "anything, and ask nothing you do not need. Write in the language of the tenant's own last "
+    "message, not the notice's."
+)
+NOTIFY_WAIT_S = 90  # a notice waits this long for a tenant turn in progress to end
 
 Tx = Callable[[], AbstractContextManager[psycopg.Connection]]
 
@@ -70,6 +80,22 @@ class ClaudeAgent:
         self.tool_definitions = [t.definition() for t in self.tools.values()]
 
     def turn(self, session: Session, text: str) -> Reply:
+        return self._locked(session, text, "user")
+
+    def notify(self, session: Session, notice: str, wait_s: float = NOTIFY_WAIT_S) -> Reply:
+        """Tell the tenant about a change they did not ask about (the owner answered, D38).
+        The notice is stored as a system message the tenant cannot write; the turn runs like
+        any other (tools, output guard, log). Waits for a tenant turn in progress."""
+        deadline = time.monotonic() + wait_s
+        while True:
+            try:
+                return self._locked(session, notice, "event")
+            except TurnInProgress:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(1)
+
+    def _locked(self, session: Session, text: str, role: str) -> Reply:
         with connect_agent() as conn:
             # Session-level lock on the turn's own connection: held across the turn's short
             # transactions, released at the end or when the connection drops.
@@ -79,17 +105,19 @@ class ClaudeAgent:
             if not locked:
                 raise TurnInProgress("still answering the previous message")
             try:
-                return self._turn(conn, session, text)
+                return self._turn(conn, session, text, role)
             finally:
                 with suppress(psycopg.Error):  # a dead connection has released it already
                     conn.execute("SELECT pg_advisory_unlock(%s)", (session.conversation_id,))
 
-    def _turn(self, conn: psycopg.Connection, session: Session, text: str) -> Reply:
+    def _turn(
+        self, conn: psycopg.Connection, session: Session, text: str, role: str = "user"
+    ) -> Reply:
         def tx():
             return tenant_transaction(conn, session.tenant_id, session.contract_id)
 
         with tx():
-            turn = add_message(conn, session.conversation_id, "user", text)
+            turn = add_message(conn, session.conversation_id, role, text)
         log = EventLog(session.conversation_id, turn)
         try:
             with tx():
@@ -99,7 +127,11 @@ class ClaudeAgent:
                 # write (a mid-conversation system message keeps the cached prefix intact).
                 # The language reminder sits next to the latest message, where it is not lost
                 # after a long contract summary in Spanish and several tool results (D29).
-                status = case_status(conn, session) + "\n" + LANGUAGE_REMINDER
+                status = (
+                    case_status(conn, session)
+                    + "\n"
+                    + (EVENT_INSTRUCTION if role == "event" else LANGUAGE_REMINDER)
+                )
                 messages.append({"role": "system", "content": status})
             reply, failure = self._loop(conn, tx, log, session, system_blocks(summary), messages)
         except Exception as e:  # anything unexpected still ends in an escalation (D21)

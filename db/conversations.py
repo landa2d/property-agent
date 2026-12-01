@@ -17,13 +17,14 @@ def start_conversation(conn: psycopg.Connection, tenant_id: str, contract_id: st
 
 
 def add_message(conn: psycopg.Connection, conversation_id: int, role: str, content: str) -> int:
-    """Store a message; returns the turn number (count of user messages so far)."""
+    """Store a message; returns the turn number (count of the messages that start a turn so
+    far: the tenant's, and the system notices that make the agent speak, D38)."""
     conn.execute(
         "INSERT INTO messages (conversation_id, role, content) VALUES (%s, %s, %s)",
         (conversation_id, role, content),
     )
     return conn.execute(
-        "SELECT count(*) FROM messages WHERE conversation_id = %s AND role = 'user'",
+        "SELECT count(*) FROM messages WHERE conversation_id = %s AND role IN ('user', 'event')",
         (conversation_id,),
     ).fetchone()[0]
 

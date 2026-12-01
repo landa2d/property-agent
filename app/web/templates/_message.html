@@ -1,1 +1,2 @@
-<div class="msg {{ role }}"><div class="who">{{ "Tú" if role == "user" else "Asistente" }}</div><div class="text">{{ content }}</div></div>
+{% if role == "event" %}<div class="msg event"{% if mid %} data-id="{{ mid }}"{% endif %}><div class="text">{{ content }}</div></div>
+{% else %}<div class="msg {{ role }}"{% if mid %} data-id="{{ mid }}"{% endif %}><div class="who">{{ "Tú" if role == "user" else ("Equipo de gestión" if role == "staff" else "Asistente") }}</div><div class="text">{{ content }}</div></div>{% endif %}

@@ -1,3 +1,3 @@
-{% with role = "assistant", content = reply.content %}{% include "_message.html" %}{% endwith %}
+{% with role = "assistant", content = reply.content, mid = reply.id %}{% include "_message.html" %}{% endwith %}
 {% with oob = true %}{% include "_cases.html" %}{% endwith %}
 {% include "_composer_oob_idle.html" %}

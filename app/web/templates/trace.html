@@ -36,6 +36,10 @@
         <div class="label">Tenant</div><div class="said">{{ i.data.text }}</div>
       {% elif i.kind == "assistant" %}
         <div class="label">Reply shown</div><div class="said">{{ i.data.text }}</div>
+      {% elif i.kind == "event" %}
+        <div class="label">System notice</div><div class="said">{{ i.data.text }}</div>
+      {% elif i.kind == "staff" %}
+        <div class="label">Management team</div><div class="said">{{ i.data.text }}</div>
       {% elif i.kind == "model_call" %}
         <div class="label">Model call {{ p.call }}</div>
         <div>

@@ -27,3 +27,8 @@ class Agent(Protocol):
     def turn(self, session: Session, text: str) -> Reply:
         """Handle one tenant message: store it, act, store and return the reply."""
         ...
+
+    def notify(self, session: Session, notice: str) -> Reply:
+        """Tell the tenant about a change outside the conversation (D38): store the system
+        notice, act, store and return the reply."""
+        ...

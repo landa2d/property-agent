@@ -13,9 +13,12 @@
   <section>
     <div id="messages" class="messages">
       {% if not history %}<p class="muted">Pregunta por tu contrato o avisa de una avería.</p>{% endif %}
-      {% for m in history %}{% with role = m.role, content = m.content %}{% include "_message.html" %}{% endwith %}{% endfor %}
+      {% for m in history %}{% with role = m.role, content = m.content, mid = m.id %}{% include "_message.html" %}{% endwith %}{% endfor %}
       {% if waiting %}{% with steps = [], n = 0, gave_up = false %}{% include "_progress.html" %}{% endwith %}{% endif %}
     </div>
+    {# News the tenant did not ask for: the owner answered, the team replied (D38). #}
+    <div id="inbox" hidden hx-get="/chat/{{ public_id }}/inbox" hx-vals='js:{after: lastMessageId()}' hx-trigger="every 3s" hx-swap="none"></div>
+    <script>function lastMessageId() { return Math.max(0, ...[...document.querySelectorAll("#messages [data-id]")].map(e => Number(e.dataset.id))); }</script>
     <form hx-post="/chat/{{ public_id }}/messages" hx-target="#messages" hx-swap="beforeend"
           hx-on::after-request="if (event.detail.successful) this.reset()"
           hx-on::before-request="document.getElementById('send-error').textContent = ''"

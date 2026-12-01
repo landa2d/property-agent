@@ -7,13 +7,16 @@ writes, on the admin role (D26).
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 import psycopg
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 
 from agent.context import when
+from agent.interface import Agent
+from app.api.conversations import get_agent
+from app.api.notify import tell_tenant
 from app.config import get_settings
 from db.approvals import decide_approval
 from db.web import connect_web
@@ -54,8 +57,13 @@ def approvals() -> list[dict]:
 
 
 @router.post("/approvals/{approval_id}")
-def decide(approval_id: int, body: Decision) -> dict:
-    return apply_decision(approval_id, body.decision)
+def decide(
+    approval_id: int, body: Decision, background: BackgroundTasks,
+    agent: Annotated[Agent, Depends(get_agent)],
+) -> dict:  # fmt: skip
+    result = apply_decision(approval_id, body.decision)
+    background.add_task(tell_tenant, agent, result["case_id"])  # D38
+    return result
 
 
 def apply_decision(approval_id: int, decision: Literal["approved", "rejected"]) -> dict:
