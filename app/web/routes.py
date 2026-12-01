@@ -101,8 +101,8 @@ def home() -> RedirectResponse:
 @router.get("/chat")
 def picker(request: Request) -> HTMLResponse:
     with connect_web() as web:
-        people = queries.tenants(web)
-    return _page(request, "picker.html", tenants=people, zones=onboard.ZONES)
+        people, missing = queries.tenants(web), queries.missing(web)
+    return _page(request, "picker.html", tenants=people, zones=onboard.ZONES, missing=missing)
 
 
 @router.post("/chat")
@@ -218,8 +218,10 @@ LIVE_POLL_MS = 1500
 @router.get("/live")
 def live_picker(request: Request) -> HTMLResponse:
     with connect_web() as web:
-        people = queries.tenants(web)
-    return _page(request, "picker.html", tenants=people, live=True, zones=onboard.ZONES)
+        people, missing = queries.tenants(web), queries.missing(web)
+    return _page(
+        request, "picker.html", tenants=people, live=True, zones=onboard.ZONES, missing=missing
+    )
 
 
 @router.get("/live/{public_id}")
@@ -316,11 +318,16 @@ def _onboard(job: str, data: bytes, threshold: int, zone: str) -> None:
 def _upload_card(request: Request, *, job: str = "", error: str = "") -> HTMLResponse:
     state = UPLOADS.get(job, {})
     outcome = state.get("outcome")
+    missing = {}
+    if outcome:
+        with connect_web() as web:
+            missing = queries.missing(web, outcome.uploaded.contract.id)
     return _page(
         request, "_upload_status.html", job=job, error=error or state.get("error", ""),
         state=state.get("state", "failed" if error else ""), outcome=outcome,
         elapsed=round(time.monotonic() - state["started"]) if state else 0,
         live=state.get("live", False), terms=_term_summary(outcome) if outcome else {},
+        missing=missing,
     )  # fmt: skip
 
 
@@ -365,7 +372,26 @@ def upload_status(request: Request, job: str) -> HTMLResponse:
 def database(request: Request) -> HTMLResponse:
     with connect_web() as web:
         data = queries.database(web, get_settings().today)
-    return _page(request, "database.html", unassigned=onboard.UNASSIGNED, **data)
+        missing = queries.missing(web)
+    return _page(request, "database.html", unassigned=onboard.UNASSIGNED, missing=missing, **data)
+
+
+@router.get("/contracts/{contract_id}/missing")
+def missing_panel(request: Request, contract_id: str) -> HTMLResponse:
+    """The side panel behind the warning icon: what this contract's records lack (D37)."""
+    with connect_web() as web:
+        contract = web.execute(
+            "SELECT c.id, c.source, p.address FROM contracts c"
+            " JOIN properties p ON p.id = c.property_id WHERE c.id = %s",
+            (contract_id,),
+        ).fetchone()
+        if contract is None:
+            raise HTTPException(404, "no such contract")
+        item = queries.missing(web, contract_id).get(contract_id)
+    return _page(
+        request, "_missing_panel.html", contract=dict(zip(("id", "source", "address"), contract,
+        strict=True)), item=item,
+    )  # fmt: skip
 
 
 # ---------------------------------------------------------------- how the system works

@@ -1,3 +1,4 @@
+{% from "_alert.html" import alert %}
 {% if state == "running" %}
 <div class="upload-card" hx-get="/tenants/upload/{{ job }}" hx-trigger="load delay:1500ms" hx-swap="outerHTML">
   <span class="spinner"></span> <strong>Reading the lease…</strong> {{ elapsed }} s <span class="muted">(usually 25–35 s)</span>
@@ -6,7 +7,7 @@
 {% elif state == "done" %}
 {% set u = outcome.uploaded %}
 <div class="upload-card ok">
-  <h3>Lease <code>{{ u.contract.id }}</code> added</h3>
+  <h3>Lease <code>{{ u.contract.id }}</code> added {{ alert(u.contract.id, missing.get(u.contract.id)) }}</h3>
   <dl class="facts">
     <dt>Address</dt><dd>{{ u.property.address }}</dd>
     <dt>Owner</dt><dd>{{ u.owner.name }}{% if u.owner.proxy_name %} (represented by {{ u.owner.proxy_name }}){% endif %}</dd>

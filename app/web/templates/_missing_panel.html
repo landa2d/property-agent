@@ -1,0 +1,42 @@
+<h2>Missing data <code>{{ contract.id }}</code></h2>
+<p class="muted small">{{ contract.address }}{% if contract.source == "uploaded" %} · <span class="pill src-uploaded">uploaded</span>{% endif %}</p>
+
+{% if item and item.contacts %}
+<section>
+  <h3><span class="dot warn"></span> Contact details</h3>
+  <ul class="missing-list">
+    {% for p in item.contacts %}
+    <li><strong>{{ p.name }}</strong> <span class="muted">{{ p.role }}</span>
+      <span class="missing-fields">{% for f in p.fields %}<span class="pill val-ambiguous">no {{ f }}</span>{% endfor %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="small muted">A lease does not hold emails or phone numbers. Until someone adds them, the owner's approval requests and the handyman's visit notices have nowhere to go (in this demo they stay in the notifications outbox). The chat works without them.</p>
+</section>
+{% endif %}
+
+{% if item and item.zone %}
+<section>
+  <h3><span class="dot warn"></span> Handyman zone</h3>
+  <p class="small">No handyman covers this address, so repair visits cannot be booked: the agent hands them to a person.</p>
+</section>
+{% endif %}
+
+{% if item and item.terms %}
+<section>
+  <h3><span class="dot info"></span> Terms the lease does not settle <span class="count">{{ item.terms | length }}</span></h3>
+  <table class="terms">
+    <thead><tr><th>Term</th><th>Status</th><th>Clause</th></tr></thead>
+    <tbody>
+    {% for t in item.terms %}
+    <tr><td><code>{{ t.field }}</code></td><td><span class="pill val-{{ t.status }}">{{ t.status | replace("_", " ") }}</span></td><td>{{ t.clause or "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Not an error: the agent never guesses these. Asked about one, it says the lease does not settle it and passes the question to a person.</p>
+</section>
+{% endif %}
+
+{% if not item %}
+<p>Nothing is missing.</p>
+{% endif %}
+<p><a href="/database#{{ contract.id }}">Open the contract in Database →</a></p>

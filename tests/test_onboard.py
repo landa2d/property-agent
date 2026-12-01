@@ -241,3 +241,37 @@ def test_a_bad_uploads_file_is_skipped_not_fatal(seeded, uploads):
     claims_a_seed = (uploads / "c_u01.json").read_text(encoding="utf-8").replace('"c_u01', '"c_01')
     (uploads / "c_u03.json").write_text(claims_a_seed, encoding="utf-8")
     assert [u.contract.id for u in load_uploaded()] == ["c_u01"]
+
+
+# ---------------------------------------------------------------- missing-data icon and panel
+
+
+def test_an_uploaded_lease_is_flagged_with_what_it_lacks(client, can_extract):  # noqa: F811
+    fake = FakeExtractor()
+    onboard.onboard(PDF, threshold_eur=200, zone="unassigned", extractor=fake)
+    for page in ("/chat", "/live", "/database"):
+        text = client.get(page).text
+        assert text.count('hx-get="/contracts/c_u01/missing"') >= 1, page
+        assert "/contracts/c_01/missing" not in text, page  # seeds have every contact detail
+        assert f"No email or phone for {fake.tenant} (tenant)" in text
+        assert f"No email or phone for {fake.owner} (owner)" in text
+        assert "No handyman covers the address" in text
+        assert text.count('id="side-panel"') == 1 and "<title>" in text.split('id="side-panel"')[0]
+        assert "side-panel" not in text.split("</title>")[0]  # the panel is in the body, once
+
+    panel = client.get("/contracts/c_u01/missing").text
+    assert "Contact details" in panel and fake.tenant in panel and "no email" in panel
+    assert "Handyman zone" in panel
+    assert "extra_guarantee_eur" in panel and "not stated" in panel  # c_01's unsettled term
+
+
+def test_the_panel_of_a_complete_lease_lists_only_its_unsettled_terms(client):  # noqa: F811
+    panel = client.get("/contracts/c_01/missing").text
+    assert "Contact details" not in panel and "Terms the lease does not settle" in panel
+    assert client.get("/contracts/c_99/missing").status_code == 404
+
+
+def test_the_upload_card_carries_the_icon(client, can_extract):  # noqa: F811
+    job = post_pdf(client).text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
+    done = client.get(f"/tenants/upload/{job}").text
+    assert 'hx-get="/contracts/c_u01/missing"' in done and "No email or phone" in done

@@ -297,3 +297,70 @@ def database(web: psycopg.Connection, today: dt.date) -> dict[str, list[dict]]:
             today,
         ),
     }
+
+
+# ---------------------------------------------------------------- missing data (D37)
+
+CONTACT_FIELDS = ("email", "phone")
+
+
+def missing(web: psycopg.Connection, contract_id: str | None = None) -> dict[str, dict]:
+    """What each contract's records lack, by contract id; contracts that lack nothing are left
+    out. A lease holds no contact details, so an uploaded one has none until someone adds
+    them. `alert` is what the warning icon is for (the people's details and the handyman
+    zone); `terms` are the terms the lease does not settle, which the agent escalates (rule 6),
+    listed for context only: a seed lease has them on purpose."""
+    found: dict[str, dict] = {}
+
+    def entry(cid: str) -> dict:
+        return found.setdefault(cid, {"contacts": [], "zone": False, "terms": []})
+
+    people = web.execute(
+        "SELECT ct.contract_id, 'tenant', t.name, t.email, t.phone FROM contract_tenants ct"
+        " JOIN tenants t ON t.id = ct.tenant_id WHERE %(c)s::text IS NULL OR ct.contract_id = %(c)s"
+        " UNION ALL"
+        " SELECT c.id, 'owner', o.name, o.email, o.phone FROM contracts c"
+        " JOIN owners o ON o.id = c.owner_id WHERE %(c)s::text IS NULL OR c.id = %(c)s"
+        " ORDER BY 1, 2 DESC, 3",
+        {"c": contract_id},
+    ).fetchall()
+    for cid, role, name, email, phone in people:
+        lacks = [f for f, v in zip(CONTACT_FIELDS, (email, phone), strict=True) if not v.strip()]
+        if lacks:
+            entry(cid)["contacts"].append({"role": role, "name": name, "fields": lacks})
+    for (cid,) in web.execute(
+        "SELECT c.id FROM contracts c JOIN properties p ON p.id = c.property_id"
+        " WHERE p.zone = 'unassigned' AND (%(c)s::text IS NULL OR c.id = %(c)s)",
+        {"c": contract_id},
+    ):
+        entry(cid)["zone"] = True
+    for cid, term, status, number, title in web.execute(
+        "SELECT tm.contract_id, tm.field, tm.status, k.number, k.title FROM contract_terms tm"
+        " LEFT JOIN clauses k ON k.id = tm.clause_id"
+        " WHERE tm.status <> 'stated' AND (%(c)s::text IS NULL OR tm.contract_id = %(c)s)"
+        " ORDER BY tm.contract_id, tm.field",
+        {"c": contract_id},
+    ):
+        if cid in found or contract_id:  # context for an alert, not an alert of its own
+            entry(cid)["terms"].append(
+                {
+                    "field": term,
+                    "status": status,
+                    "clause": f"{number} · {title}" if number else "",
+                }
+            )
+    for item in found.values():
+        item["alert"] = bool(item["contacts"] or item["zone"])
+        item["tip"] = _tip(item)
+    return found
+
+
+def _tip(item: dict) -> str:
+    """The icon's hover text: what is missing, in one line per person."""
+    lines = [
+        f"No {' or '.join(p['fields'])} for {p['name']} ({p['role']})" for p in item["contacts"]
+    ]
+    if item["zone"]:
+        lines.append("No handyman covers the address")
+    lines.append("Click for details")
+    return "\n".join(lines)

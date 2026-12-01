@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Database · property-agent{% endblock %}
 {% block main_class %} class="wide"{% endblock %}
+{% from "_alert.html" import alert %}
 {% block main %}
 <h1>Database</h1>
 <p class="muted">Everyone the agent knows about, read live from Postgres (read-only role). Leases added with “Add tenant” are marked <span class="pill src-uploaded">uploaded</span> and listed first.</p>
@@ -20,8 +21,8 @@
     {% for t in tenants %}
     <tr>
       <td><code>{{ t.id }}</code></td><td><strong>{{ t.name }}</strong></td>
-      <td>{{ t.email or "—" }}</td><td>{{ t.phone or "—" }}</td>
-      <td><a href="#{{ t.contract_id }}"><code>{{ t.contract_id }}</code></a> {% if t.source == "uploaded" %}<span class="pill src-uploaded">uploaded</span>{% endif %}</td>
+      <td>{% if t.email %}{{ t.email }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td><td>{% if t.phone %}{{ t.phone }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td>
+      <td class="contract-cell"><a href="#{{ t.contract_id }}"><code>{{ t.contract_id }}</code></a> {% if t.source == "uploaded" %}<span class="pill src-uploaded">uploaded</span>{% endif %} {{ alert(t.contract_id, missing.get(t.contract_id)) }}</td>
       <td>{{ t.address }}</td>
     </tr>
     {% endfor %}
@@ -37,7 +38,7 @@
     {% for o in owners %}
     <tr>
       <td><code>{{ o.id }}</code></td><td><strong>{{ o.name }}</strong> {% if o.uploaded %}<span class="pill src-uploaded">uploaded</span>{% endif %}</td>
-      <td>{{ o.proxy_name or "—" }}</td><td>{{ o.email or "—" }}</td><td>{{ o.phone or "—" }}</td>
+      <td>{{ o.proxy_name or "—" }}</td><td>{% if o.email %}{{ o.email }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td><td>{% if o.phone %}{{ o.phone }}{% else %}<span class="pill val-ambiguous">missing</span>{% endif %}</td>
       <td class="num-cell">{{ o.properties }}</td><td class="num-cell">{{ o.threshold }} €</td>
     </tr>
     {% endfor %}
@@ -84,7 +85,7 @@
   <details class="contract" id="{{ c.id }}"{% if c.source == "uploaded" and loop.first %} open{% endif %}>
     <summary>
       <code>{{ c.id }}</code> <span class="pill src-{{ c.source }}">{{ c.source }}</span>
-      <strong>{{ c.tenants }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner }}</span>
+      <strong>{{ c.tenants }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner }}</span> {{ alert(c.id, missing.get(c.id)) }}
     </summary>
     <table class="terms">
       <thead><tr><th>Term</th><th>Status</th><th>Value</th><th>Clause</th></tr></thead>
@@ -102,4 +103,5 @@
   </details>
   {% endfor %}
 </section>
+{% include "_side_panel.html" %}
 {% endblock %}

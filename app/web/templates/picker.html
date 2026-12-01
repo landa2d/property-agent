@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set lang = "es" %}
 {% block title %}Elige inquilino · property-agent{% endblock %}
+{% from "_alert.html" import alert %}
 {% block main %}
 <h1>¿Con qué inquilino quieres hablar?</h1>
 {% if live %}<p>Se abrirá la vista en vivo: el chat y, a su lado, la base de datos, el camino por el diagrama y el registro, que se actualizan solos.</p>{% endif %}
@@ -8,7 +9,8 @@
 {% include "_upload_box.html" %}
 <ul class="picker">
 {% for t in tenants %}
-  <li>
+  <li{% if missing.get(t.contract_id, {}).alert %} class="has-alert"{% endif %}>
+    {{ alert(t.contract_id, missing.get(t.contract_id)) }}
     <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": t.contract_id, "live": "1" if live else ""} | tojson }}'>
       <span class="name">{{ t.name }}</span>
       <span class="muted">{{ t.address }} · {{ t.contract_id }}{% if t.source == "uploaded" %} <span class="pill src-uploaded">subido</span>{% endif %}</span>
@@ -16,4 +18,5 @@
   </li>
 {% endfor %}
 </ul>
+{% include "_side_panel.html" %}
 {% endblock %}
