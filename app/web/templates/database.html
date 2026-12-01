@@ -85,7 +85,7 @@
   <details class="contract" id="{{ c.id }}"{% if c.source == "uploaded" and loop.first %} open{% endif %}>
     <summary>
       <code>{{ c.id }}</code> <span class="pill src-{{ c.source }}">{{ c.source }}</span>
-      <strong>{{ c.tenants }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner }}</span> {{ alert(c.id, missing.get(c.id)) }}
+      <strong>{{ c.tenants }}</strong> <span class="muted">· {{ c.address }} · owner {{ c.owner }}</span> {{ alert(c.id, missing.get(c.id)) }}{% if c.source == "uploaded" %} <button type="button" class="trash-icon" title="Delete this upload" aria-label="Delete upload {{ c.id }}" hx-get="/contracts/{{ c.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">{% include "_trash.svg" %}</button>{% endif %}
     </summary>
     <table class="terms">
       <thead><tr><th>Term</th><th>Status</th><th>Value</th><th>Clause</th></tr></thead>

@@ -26,6 +26,7 @@
     <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": u.contract.id, "live": "1" if live else ""} | tojson }}'>{{ t.name }}</button>
     {% endfor %}
     <a href="/database#{{ u.contract.id }}">See it in the database →</a>
+    <button type="button" class="link-danger" hx-get="/contracts/{{ u.contract.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">Wrong file? Delete it</button>
   </div>
 </div>
 {% else %}

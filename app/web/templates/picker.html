@@ -9,8 +9,9 @@
 {% include "_upload_box.html" %}
 <ul class="picker">
 {% for t in tenants %}
-  <li{% if missing.get(t.contract_id, {}).alert %} class="has-alert"{% endif %}>
+  <li class="{% if missing.get(t.contract_id, {}).alert %}has-alert{% endif %}{% if t.source == 'uploaded' %} has-trash{% endif %}">
     {{ alert(t.contract_id, missing.get(t.contract_id)) }}
+    {% if t.source == "uploaded" %}<button type="button" class="trash-icon" title="Delete this upload" aria-label="Delete upload {{ t.contract_id }}" hx-get="/contracts/{{ t.contract_id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">{% include "_trash.svg" %}</button>{% endif %}
     <button hx-post="/chat" hx-vals='{{ {"tenant_id": t.id, "contract_id": t.contract_id, "live": "1" if live else ""} | tojson }}'>
       <span class="name">{{ t.name }}</span>
       <span class="muted">{{ t.address }} · {{ t.contract_id }}{% if t.source == "uploaded" %} <span class="pill src-uploaded">subido</span>{% endif %}</span>

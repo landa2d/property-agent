@@ -74,3 +74,4 @@
 </section>
 {% endif %}
 <p><a href="/database#{{ contract.id }}">Open the contract in Database →</a></p>
+{% if contract.source == "uploaded" %}<p><button type="button" class="link-danger" hx-get="/contracts/{{ contract.id }}/delete" hx-target="#side-panel-body" hx-swap="innerHTML">Wrong file? Delete this upload</button></p>{% endif %}

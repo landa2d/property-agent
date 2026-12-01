@@ -1,0 +1,22 @@
+<h2>Delete upload <code>{{ contract_id }}</code></h2>
+{% if error %}
+<p class="flash error" role="status">{{ error }}</p>
+{% elif deleted %}
+<p class="flash" role="status">Deleted <code>{{ deleted.contract_id }}</code>: the lease, its PDF{% if deleted.people %}, {{ deleted.people | join(", ") }}{% endif %}{% if deleted.conversations %} and {{ deleted.conversations }} chat{{ "s" if deleted.conversations > 1 }}{% endif %}.</p>
+<p class="small muted">Close this panel to refresh the page.</p>
+{% else %}
+<p class="muted small">{{ preview.address }}</p>
+<section>
+  <h3><span class="dot bad"></span> This deletes, for good</h3>
+  <ul class="notes">
+    <li>The lease, its clauses and terms, and the PDF and record in <code>data/uploads/</code>.</li>
+    <li>The property{% if preview.people %} and the people this upload created: {{ preview.people | join(", ") }}{% endif %}. People who were already in the database stay.</li>
+    {% if preview.conversations %}<li><strong>{{ preview.conversations }} chat{{ "s" if preview.conversations > 1 }}</strong> on this lease, with their repair cases, bookings (the slots go free again), notifications and their part of the audit log.</li>{% endif %}
+  </ul>
+  <p class="small muted">It cannot be undone. To use the lease again, upload the PDF again.</p>
+  <div class="confirm-row">
+    <button type="button" class="danger" hx-post="/contracts/{{ contract_id }}/delete" hx-vals='{{ {"confirm": contract_id} | tojson }}' hx-target="#side-panel-body" hx-swap="innerHTML">Yes, delete {{ contract_id }}</button>
+    <button type="button" class="secondary-plain" data-close-panel>Cancel</button>
+  </div>
+</section>
+{% endif %}

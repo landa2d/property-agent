@@ -37,9 +37,9 @@ button:disabled, fieldset:disabled button { opacity: .5; cursor: wait; }
 
 .picker { list-style: none; padding: 0; display: grid; gap: .5rem;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.picker button:not(.alert-icon) { width: 100%; text-align: left; background: var(--panel); color: var(--ink);
+.picker button:not(.alert-icon):not(.trash-icon) { width: 100%; text-align: left; background: var(--panel); color: var(--ink);
   border: 1px solid var(--line); display: flex; flex-direction: column; }
-.picker button:not(.alert-icon):hover { border-color: var(--accent); }
+.picker button:not(.alert-icon):not(.trash-icon):hover { border-color: var(--accent); }
 .picker .name { font-weight: 600; }
 
 .chat-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem;
@@ -348,7 +348,7 @@ body.embed .messages { min-height: calc(100vh - 7rem); }
 .alert-icon:hover::after, .alert-icon:focus-visible::after { opacity: 1; }
 .picker li { position: relative; }
 .picker li > .alert-icon { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
-.picker li.has-alert > button:not(.alert-icon) { border-color: #e2c48a; border-left: 4px solid #c47f00; padding-right: 2.6rem; }
+.picker li.has-alert > button:not(.alert-icon):not(.trash-icon) { border-color: #e2c48a; border-left: 4px solid #c47f00; padding-right: 2.6rem; }
 .upload-card h3 { display: flex; align-items: center; gap: .5rem; }
 .contract summary .alert-icon { margin-left: auto; }
 .side-panel { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(30rem, 92vw); overflow: auto;
@@ -386,3 +386,17 @@ body.embed .messages { min-height: calc(100vh - 7rem); }
 .side-panel ul.notes li { margin: .2rem 0; }
 .contact-form .full-field { grid-column: 1 / -1; }
 .secondary-plain { background: #fff; color: var(--accent); border: 1px solid var(--accent); padding: .3rem .8rem; }
+/* Deleting an upload (D37). */
+.trash-icon { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; padding: 0; border-radius: 6px;
+  background: #fff; color: var(--bad); border: 1px solid #e0b4b0; cursor: pointer; vertical-align: middle; }
+.trash-icon:hover, .trash-icon:focus-visible { background: #fbeceb; border-color: var(--bad); outline: none; }
+.picker li > .trash-icon { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
+.picker li.has-alert > .trash-icon { right: 2.5rem; }
+.picker li.has-trash > button:not(.alert-icon):not(.trash-icon) { padding-right: 4.6rem; }
+.picker li.has-alert > button:not(.alert-icon):not(.trash-icon) { border-color: #e2c48a; border-left: 4px solid #c47f00; }
+.contract summary .trash-icon { margin-left: .3rem; }
+.contract summary .alert-icon + .trash-icon, .contract summary .trash-icon:only-of-type { margin-left: auto; }
+button.danger { background: var(--bad); }
+button.link-danger { background: none; border: 0; padding: 0; color: var(--bad); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.confirm-row { display: flex; gap: .6rem; margin-top: .6rem; }
+.dot.bad { background: var(--bad); }

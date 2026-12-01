@@ -19,11 +19,11 @@
   });
   document.addEventListener("click", (e) => {
     // An icon inside a <summary> must not also open or close the contract.
-    if (e.target.closest("summary .alert-icon")) e.preventDefault();
+    if (e.target.closest("summary .alert-icon, summary .trash-icon")) e.preventDefault();
     const p = panel();
     if (!p || p.hidden) return;
     if (e.target.closest("[data-close-panel]")) return close();
-    if (!p.contains(e.target) && !e.target.closest(".alert-icon")) close();
+    if (!p.contains(e.target) && !e.target.closest(".alert-icon, .trash-icon, .link-danger")) close();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 })();

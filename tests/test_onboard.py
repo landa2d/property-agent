@@ -4,6 +4,7 @@ returns a seed contract, so no credentials are needed."""
 
 import itertools
 
+import psycopg
 import pytest
 
 from agent.stub import StubAgent
@@ -431,3 +432,78 @@ def test_every_failure_has_a_reason(client, can_extract, monkeypatch):  # noqa: 
         job = post_pdf(client).text.split("/tenants/upload/", 1)[1].split('"', 1)[0]
         card = client.get(f"/tenants/upload/{job}").text
         assert "Not added." in card and reason.replace("'", "&#39;") in card
+
+
+# ---------------------------------------------------------------- deleting an upload
+
+
+def test_a_wrong_upload_is_deleted_with_everything_it_made(client, seeded, can_extract, uploads):  # noqa: F811
+    from agent.tools.repairs import book_slot
+    from tests.test_repairs import CHOICE, call, offered, session_for
+
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    s = session_for("t_u01_1", "c_u01")  # a chat on it, with a booked repair and a log
+    case, slots = offered(s)
+    call(book_slot, s, case_id=case, slot_id=slots[0], **CHOICE)
+    seeded.execute(
+        "INSERT INTO agent_events (conversation_id, turn, seq, kind, payload)"
+        " VALUES (%s, 1, 1, 'reply', '{}')",
+        (s.conversation_id,),
+    )
+    assert "Delete this upload" in client.get("/chat").text  # the bin on its card
+    preview = client.get("/contracts/c_u01/delete").text
+    assert "1 chat" in preview and "Ramona Quintero" in preview and "Yes, delete c_u01" in preview
+
+    r = client.post("/contracts/c_u01/delete", data={"confirm": "c_u01"}, headers=HX)
+    assert "Deleted <code>c_u01</code>" in r.text and r.headers["HX-Trigger"]
+    left = seeded.execute(
+        "SELECT (SELECT count(*) FROM contracts WHERE id = 'c_u01'),"
+        " (SELECT count(*) FROM tenants WHERE id LIKE 't\\_u01%%'),"
+        " (SELECT count(*) FROM owners WHERE id = 'o_u01'),"
+        " (SELECT count(*) FROM properties WHERE id = 'p_u01'),"
+        " (SELECT count(*) FROM conversations WHERE id = %s),"
+        " (SELECT count(*) FROM agent_events WHERE conversation_id = %s),"
+        " (SELECT status FROM slots WHERE id = %s)",
+        (s.conversation_id, s.conversation_id, slots[0]),
+    ).fetchone()
+    assert left == (0, 0, 0, 0, 0, 0, "free")  # the slot can be booked again
+    assert list(uploads.iterdir()) == []
+    assert "/contracts/c_u01/delete" not in client.get("/chat").text
+    # The log stays append-only for everything else.
+    other = session_for("t_01", "c_01")
+    seeded.execute(
+        "INSERT INTO agent_events (conversation_id, turn, seq, kind, payload)"
+        " VALUES (%s, 1, 1, 'reply', '{}')",
+        (other.conversation_id,),
+    )
+    with pytest.raises(psycopg.errors.RaiseException, match="append-only"):
+        seeded.execute("DELETE FROM agent_events")
+    # The next upload takes the number again.
+    again = onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    assert again.uploaded.contract.id == "c_u01"
+
+
+def test_linked_people_stay_and_a_lease_relied_on_is_not_deleted(client, seeded, can_extract):  # noqa: F811
+    first = FakeExtractor()
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=first)
+    # A second lease of the same tenant, owned by a seed owner: both people linked.
+    second = FakeExtractor(tenant=first.tenant, owner="Marta Vidal Ortega")
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=second)
+    blocked = client.post("/contracts/c_u01/delete", data={"confirm": "c_u01"}, headers=HX).text
+    assert "c_u02 links a person this upload created: delete c_u02 first." in blocked
+    assert "Deleted" in client.post("/contracts/c_u02/delete", data={"confirm": "c_u02"},
+                                    headers=HX).text  # fmt: skip
+    assert seeded.execute("SELECT count(*) FROM owners WHERE id = 'o_01'").fetchone() == (1,)
+    assert "Deleted" in client.post("/contracts/c_u01/delete", data={"confirm": "c_u01"},
+                                    headers=HX).text  # fmt: skip
+
+
+def test_only_uploads_can_be_deleted_and_only_when_confirmed(client, can_extract):  # noqa: F811
+    assert "Only an uploaded lease" in client.get("/contracts/c_01/delete").text
+    assert (
+        "Only an uploaded lease"
+        in client.post("/contracts/c_01/delete", data={"confirm": "c_01"}, headers=HX).text
+    )
+    onboard.onboard(PDF, threshold_eur=200, zone="auto", extractor=FakeExtractor())
+    assert client.post("/contracts/c_u01/delete", data={}, headers=HX).status_code == 422
+    assert client.post("/contracts/c_u01/delete", data={"confirm": "c_u01"}).status_code == 403

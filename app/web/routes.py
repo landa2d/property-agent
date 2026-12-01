@@ -489,6 +489,31 @@ def notes_reviewed(request: Request, contract_id: str, fields: Form) -> HTMLResp
     return panel
 
 
+@router.get("/contracts/{contract_id}/delete")
+def delete_preview(request: Request, contract_id: str) -> HTMLResponse:
+    """Step one of deleting an uploaded lease: what would go, in the side panel (D37)."""
+    try:
+        with psycopg.connect(get_settings().database_url) as conn:
+            gone = onboard.deletion(conn, contract_id)
+    except onboard.OnboardError as e:
+        return _page(request, "_delete_panel.html", contract_id=contract_id, error=str(e))
+    return _page(request, "_delete_panel.html", contract_id=contract_id, preview=gone)
+
+
+@router.post("/contracts/{contract_id}/delete")
+def delete_upload(request: Request, contract_id: str, fields: Form) -> HTMLResponse:
+    """Step two, after the person confirmed. HTMX only, like every POST (D26)."""
+    if fields.get("confirm") != contract_id:
+        raise HTTPException(422, "confirm with the contract id")
+    try:
+        gone = onboard.delete_upload(contract_id)
+    except onboard.OnboardError as e:
+        return _page(request, "_delete_panel.html", contract_id=contract_id, error=str(e))
+    page = _page(request, "_delete_panel.html", contract_id=contract_id, deleted=gone)
+    page.headers["HX-Trigger"] = "contacts-saved"  # the page reloads when the panel closes
+    return page
+
+
 # ---------------------------------------------------------------- how the system works
 
 

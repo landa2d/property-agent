@@ -300,3 +300,102 @@ def update_contacts(role: str, record_id: str, values: dict[str, str]) -> None:
         else:
             continue
         _write_atomically(path, u.model_dump_json(indent=2))
+
+
+# ---------------------------------------------------------------- deleting an upload
+
+
+@dataclass
+class Deletion:
+    """What deleting an uploaded lease removes, shown before it is confirmed."""
+
+    contract_id: str
+    address: str
+    people: list[str]  # names of the people this upload created
+    conversations: int
+    blockers: list[str]  # why it cannot be deleted (a later upload uses its people)
+
+
+def _created_ids(u: UploadedContract | None, cid: str, conn: psycopg.Connection) -> list[str]:
+    key = cid.removeprefix("c_")
+    if u is not None:
+        owners, tenants = new_people(u)
+        return [p.id for p in (*owners, *tenants)]
+    rows = conn.execute(  # no record left: what the ids say it created
+        "SELECT owner_id FROM contracts WHERE id = %s AND owner_id = %s UNION ALL"
+        " SELECT tenant_id FROM contract_tenants WHERE contract_id = %s AND tenant_id LIKE %s",
+        (cid, f"o_{key}", cid, f"t\\_{key}\\_%"),
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def deletion(conn: psycopg.Connection, contract_id: str) -> Deletion:
+    row = conn.execute(
+        "SELECT c.source, p.address FROM contracts c JOIN properties p ON p.id = c.property_id"
+        " WHERE c.id = %s",
+        (contract_id,),
+    ).fetchone()
+    if row is None or row[0] != "uploaded" or not _UPLOADED_ID.match(contract_id):
+        raise OnboardError("Only an uploaded lease can be deleted here.")
+    created = _created_ids(record(contract_id), contract_id, conn)
+    names = conn.execute(
+        "SELECT name FROM (SELECT id, name FROM owners UNION ALL SELECT id, name FROM tenants) p"
+        " WHERE id = ANY(%s) ORDER BY id",
+        (created,),
+    ).fetchall()
+    used = conn.execute(  # people of this upload that another lease relies on
+        "SELECT DISTINCT contract_id FROM ("
+        " SELECT contract_id FROM contract_tenants WHERE tenant_id = ANY(%(p)s)"
+        " UNION ALL SELECT id FROM contracts WHERE owner_id = ANY(%(p)s)"
+        " UNION ALL SELECT c.id FROM properties pr JOIN contracts c ON c.property_id = pr.id"
+        "  WHERE pr.owner_id = ANY(%(p)s)) x WHERE contract_id <> %(c)s ORDER BY 1",
+        {"p": created, "c": contract_id},
+    ).fetchall()
+    conversations = conn.execute(
+        "SELECT count(*) FROM conversations WHERE contract_id = %s", (contract_id,)
+    ).fetchone()[0]
+    return Deletion(
+        contract_id=contract_id, address=row[1], people=[n for (n,) in names],
+        conversations=conversations,
+        blockers=[f"{c} links a person this upload created: delete {c} first." for (c,) in used],
+    )  # fmt: skip
+
+
+def delete_upload(contract_id: str) -> Deletion:
+    """Remove an uploaded lease and everything that hangs from it (D37): its chats and their
+    log, cases, bookings (the slots go free again), the property, the people it created (not
+    the ones it linked), and the PDF and record. Raises OnboardError when it cannot."""
+    settings = get_settings()
+    directory = settings.uploads_dir
+    if not _lock.acquire(blocking=False):
+        raise OnboardError("A lease is being read. Try again in a minute.")
+    try:
+        with psycopg.connect(settings.database_url) as conn, conn.transaction():
+            if not conn.execute(
+                "SELECT pg_try_advisory_xact_lock(%s, 0)", (UPLOAD_LOCK,)
+            ).fetchone()[0]:
+                raise OnboardError("A lease is being read. Try again in a minute.")
+            gone = deletion(conn, contract_id)
+            if gone.blockers:
+                raise OnboardError(" ".join(gone.blockers))
+            created = _created_ids(record(contract_id), contract_id, conn)
+            # The append-only logs of these chats go with them: an erasure, like the seed
+            # loader's reset, and only for this contract (D37).
+            conn.execute("SELECT set_config('app.reset_logs', 'on', true)")
+            conn.execute(
+                "UPDATE slots SET status = 'free' WHERE id IN (SELECT b.slot_id FROM bookings b"
+                " JOIN cases k ON k.id = b.case_id WHERE k.contract_id = %s)",
+                (contract_id,),
+            )
+            property_id = conn.execute(
+                "DELETE FROM contracts WHERE id = %s RETURNING property_id", (contract_id,)
+            ).fetchone()[0]
+            conn.execute("DELETE FROM properties WHERE id = %s", (property_id,))
+            conn.execute("DELETE FROM tenants WHERE id = ANY(%s)", (created,))
+            conn.execute("DELETE FROM owners WHERE id = ANY(%s)", (created,))
+            # Inside the transaction: if a file cannot be removed, nothing is deleted.
+            for suffix in (".json", ".pdf"):
+                (directory / f"{contract_id}{suffix}").unlink(missing_ok=True)
+        return gone
+    finally:
+        _lock.release()
