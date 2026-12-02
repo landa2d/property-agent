@@ -346,8 +346,8 @@ def test_the_db_keeps_a_case_after_a_rejection_honest(seeded, s01):
     )
     with connect_agent() as conn:
         for category, target, error in (
-            ("boiler_fault", open_one, "was not rejected"),
-            ("dripping_tap", case, "same repair"),
+            ("boiler_fault", open_one, "rejected by the owner"),
+            ("dripping_tap", case, "rejected by the owner"),
         ):
             with (
                 pytest.raises(psycopg.errors.RaiseException, match=error),
