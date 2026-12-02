@@ -5,6 +5,8 @@
     <span class="muted">{{ e.created_at | madrid("%d %b %H:%M") }} ·</span> <span class="pill state-pill st-{{ 'escalated' if e.status == 'open' else 'confirmed' }}">{{ e.status }}</span>
     {% if e.case_id %} · <a href="/cases/{{ e.case_id }}">case #{{ e.case_id }}</a>{% endif %} · <a href="/live/{{ e.public_id }}">live view</a> · <a href="/trace/{{ e.public_id }}">trace</a></p>
 
+  {% with h=e, live=False %}{% include "_handoff.html" %}{% endwith %}
+
   <h2 class="section-title">The conversation <span class="muted small">last {{ e.messages | length }} messages</span></h2>
   <div class="transcript">
     {% for m in e.messages %}

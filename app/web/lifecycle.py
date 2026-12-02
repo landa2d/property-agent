@@ -206,23 +206,54 @@ def handyman(web: psycopg.Connection, handyman_id: str) -> dict | None:
 
 ESCALATIONS = (
     "SELECT e.id, e.reason, e.status, e.created_at, e.case_id, v.id AS conversation_id,"
-    " v.public_id, v.contract_id, t.id AS tenant_id, t.name AS tenant, p.address"
+    " v.public_id, v.contract_id, t.id AS tenant_id, t.name AS tenant, p.address,"
+    " e.decision, e.decided_by, e.decided_at, e.owner_asked_at, e.payer, e.estimate_eur,"
+    " k.state AS case_state, k.category, k.payer AS case_payer,"
+    " k.estimated_cost_eur AS case_estimate, p.approval_threshold_eur AS threshold,"
+    " o.name AS owner"
     " FROM escalations e JOIN conversations v ON v.id = e.conversation_id"
     " JOIN tenants t ON t.id = v.tenant_id JOIN contracts c ON c.id = v.contract_id"
-    " JOIN properties p ON p.id = c.property_id"
+    " JOIN properties p ON p.id = c.property_id JOIN owners o ON o.id = c.owner_id"
+    " LEFT JOIN cases k ON k.id = e.case_id"
 )
+DECIDED = {
+    ("approved", "team"): "Approved by the team",
+    ("rejected", "team"): "Rejected by the team",
+    ("approved", "owner"): "Approved by the owner",
+    ("rejected", "owner"): "Rejected by the owner",
+}
+
+
+def _handoff(e: dict) -> dict:
+    """What the team can do with a hand-off now (D43)."""
+    e["permission"] = e["reason"].startswith("[owner_permission/")  # answered as a request
+    e["repair"] = e["case_state"] == "escalated"
+    e["label"] = category(e["category"]) if e["category"] else None
+    e["outcome"] = DECIDED.get((e["decision"], e["decided_by"]))
+    e["can_decide"] = e["status"] == "open" and not e["permission"] and not e["owner_asked_at"]
+    e["owner_turn"] = (e["status"] == "open" and e["owner_asked_at"] is not None
+                       and not e["decision"])  # fmt: skip
+    return e
+
+
+def conversation_handoffs(web: psycopg.Connection, conversation_id: int) -> list[dict]:
+    """What one conversation handed to a person, open first (D43)."""
+    rows = _rows(web, ESCALATIONS + " WHERE e.conversation_id = %(c)s"
+                 " ORDER BY e.status = 'resolved', e.id DESC", {"c": conversation_id})  # fmt: skip
+    return [_handoff(e) for e in rows if not e["reason"].startswith("[owner_permission/")]
 
 
 def escalations(web: psycopg.Connection) -> list[dict]:
     """Everything handed to a person, open first, newest first (D38)."""
-    return _rows(web, ESCALATIONS + " ORDER BY e.status = 'resolved', e.id DESC")
+    rows = _rows(web, ESCALATIONS + " ORDER BY e.status = 'resolved', e.id DESC")
+    return [_handoff(e) for e in rows]
 
 
 def escalation(web: psycopg.Connection, escalation_id: int) -> dict | None:
     rows = _rows(web, ESCALATIONS + " WHERE e.id = %(id)s", {"id": escalation_id})
     if not rows:
         return None
-    e = rows[0]
+    e = _handoff(rows[0])
     e["messages"] = _rows(
         web,
         "SELECT id, role, content, created_at FROM (SELECT * FROM messages"

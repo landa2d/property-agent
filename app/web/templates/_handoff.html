@@ -1,0 +1,54 @@
+{# One hand-off to a person and what the team (or the owner) can do with it (D43).
+   `h` from lifecycle (_handoff); `live` posts back into the live view's panel. #}
+{% set target = "#live-case" if live else "#escalation-body" %}
+{% set swap = "innerHTML" if live else "outerHTML" %}
+<div class="to-check handoff{% if h.status != 'open' %} done{% endif %}">
+  <div class="handoff-head">
+    <strong>Handed to a person #{{ h.id }}{% if h.case_id %} · case #{{ h.case_id }}{% if h.label %} {{ h.label }}{% endif %}{% endif %}</strong>
+    {% if h.outcome %}<span class="pill state-pill st-{{ 'confirmed' if h.decision == 'approved' else 'closed_rejected' }}">{{ h.outcome }}</span>
+    {% elif h.owner_turn %}<span class="pill state-pill st-pending_owner_approval">with the owner</span>
+    {% elif h.status == "open" %}<span class="pill state-pill st-escalated">with the team</span>
+    {% else %}<span class="pill">resolved</span>{% endif %}
+    {% if live %}<a class="small" href="/escalations/{{ h.id }}" target="_blank" rel="noopener">page →</a>{% endif %}
+  </div>
+  <p class="small">{{ h.reason }}</p>
+  {% if h.payer and h.estimate_eur is not none %}<p class="small muted">{{ h.payer | capitalize }} pays · {{ h.estimate_eur }} €</p>{% endif %}
+
+  {% if h.can_decide %}
+  <form class="handoff-form" hx-post="/escalations/{{ h.id }}/decide" hx-target="{{ target }}" hx-swap="{{ swap }}">
+    {% if live %}<input type="hidden" name="live" value="1">{% endif %}
+    {% if h.repair %}
+    <div class="handoff-fields small">
+      <label>Who pays
+        <select name="payer"{% if h.case_payer %} disabled{% endif %}>
+          <option value="owner"{% if h.case_payer == "owner" %} selected{% endif %}>owner</option>
+          <option value="tenant"{% if h.case_payer == "tenant" %} selected{% endif %}>tenant</option>
+        </select>{% if h.case_payer %}<input type="hidden" name="payer" value="{{ h.case_payer }}">{% endif %}
+      </label>
+      <label>Estimate €
+        <input type="number" name="estimate" min="0" max="100000" step="1" value="{{ h.case_estimate if h.case_estimate is not none else '' }}"{% if h.case_estimate is not none %} readonly{% endif %} required>
+      </label>
+      <span class="muted">The owner pre-authorised up to {{ h.threshold }} €; above it, only the owner can approve.</span>
+    </div>
+    {% endif %}
+    <textarea name="note" rows="2" maxlength="2000" placeholder="Message to the tenant (optional): appears in their chat as the management team."></textarea>
+    <div class="confirm-row">
+      <span class="small muted">As the management team:</span>
+      <button name="action" value="approve">Approve</button>
+      <button name="action" value="ask_owner" class="neutral">Ask the owner</button>
+      <button name="action" value="reject" class="secondary" formnovalidate>Reject</button>
+    </div>
+  </form>
+  {% elif h.owner_turn and not h.repair and not h.case_state == "pending_owner_approval" %}
+  <form class="confirm-row" hx-post="/escalations/{{ h.id }}/decide" hx-target="{{ target }}" hx-swap="{{ swap }}">
+    {% if live %}<input type="hidden" name="live" value="1">{% endif %}
+    <span class="small"><strong>The team passed this to the owner.</strong> Answer as the owner ({{ h.owner | person }}):</span>
+    <button name="action" value="owner_approve">Approve</button>
+    <button name="action" value="owner_reject" class="secondary">Reject</button>
+  </form>
+  {% elif h.owner_turn %}
+  <p class="small"><strong>With the owner:</strong> answer the cost of case #{{ h.case_id }} in its owner box{% if live %} above{% else %} (<a href="/cases/{{ h.case_id }}">case page</a>){% endif %}.</p>
+  {% elif h.permission and h.status == "open" %}
+  <p class="small muted">A request to the owner: the owner answers it as a request.</p>
+  {% endif %}
+</div>

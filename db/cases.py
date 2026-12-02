@@ -25,7 +25,7 @@ def transition_case(
         # Outside a transaction the row lock and app.actor would end immediately.
         raise RuntimeError("transition_case must run inside a transaction")
     row = conn.execute(
-        "SELECT c.state, r.owner_arranges FROM cases c"
+        "SELECT c.state, r.owner_arranges AND c.estimated_cost_eur IS NULL FROM cases c"
         " JOIN repair_catalog r ON r.category = c.category WHERE c.id = %s FOR UPDATE OF c",
         (case_id,),
     ).fetchone()

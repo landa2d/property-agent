@@ -317,6 +317,11 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         )
     if case["state"] in FINAL_STATES:
         raise ToolError(f"Case {case['id']} is closed ({case['state']}).")
+    if case["state"] == S.escalated:
+        raise ToolError(
+            f"Case {case['id']} is with a person from the management team; no slots until "
+            "they decide. Tell the tenant they will hear back here."
+        )
     earliest = earliest_start()
     if args.get("earliest_date"):
         try:

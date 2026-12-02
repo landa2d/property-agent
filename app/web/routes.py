@@ -41,10 +41,11 @@ from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.config import get_settings
 from app.web import display, labels, lifecycle, queries, system_map
-from db import people, staff
+from db import handoffs, people, staff
 from db.records import MADRID, records
 from db.session import connect_agent, tenant_transaction
 from db.web import connect_web
+from domain.cases import InvalidTransition
 from evals import flow
 from evals.graders.judge import credentials_available
 from evals.schema import load_scenarios
@@ -297,10 +298,7 @@ def live_panel(request: Request, public_id: UUID, panel: str) -> HTMLResponse:
             path = flow.conversation_path(web, session.conversation_id)
             return _page(request, "_flow.html", flow=flow.diagram(path), zoom=True)
         if panel == "case":
-            cases = lifecycle.conversation_cases(web, session.conversation_id)
-            asked = lifecycle.owner_requests(web, session.conversation_id)
-            return _page(request, "_live_case.html", cases=cases, requests=asked,
-                         public_id=public_id)  # fmt: skip
+            return _live_case_panel(request, web, session.conversation_id)
         if panel == "calendar":
             cal = lifecycle.calendar(web, session.conversation_id)
             return _page(request, "_live_calendar.html", cal=cal)
@@ -643,10 +641,8 @@ def case_owner_decision(
     with connect_web() as web:
         found = _case_or_404(web, case_id)
         if fields.get("live"):  # answered from the live view (D40): redraw its case panel
-            conversation = _conversation_of(web, case_id)
-            return _page(request, "_live_case.html", public_id=found["public_id"], flash=flash,
-                         error=error, cases=lifecycle.conversation_cases(web, conversation),
-                         requests=lifecycle.owner_requests(web, conversation))  # fmt: skip
+            return _live_case_panel(request, web, _conversation_of(web, case_id), flash=flash,
+                                    error=error)  # fmt: skip
     return _page(request, "_case_status.html", c=found, poll_ms=CASES_POLL_MS, flash=flash,
                  error=error)  # fmt: skip
 
@@ -674,12 +670,7 @@ def request_owner_decision(
     except HTTPException as e:
         flash, error = f"Not applied: {e.detail}", True
     with connect_web() as web:
-        public_id = web.execute(
-            "SELECT public_id FROM conversations WHERE id = %s", (row[0],)
-        ).fetchone()[0]
-        return _page(request, "_live_case.html", public_id=public_id, flash=flash, error=error,
-                     cases=lifecycle.conversation_cases(web, row[0]),
-                     requests=lifecycle.owner_requests(web, row[0]))  # fmt: skip
+        return _live_case_panel(request, web, row[0], flash=flash, error=error)
 
 
 def _conversation_of(web, case_id: int) -> int:
@@ -716,6 +707,65 @@ def escalation_reply(request: Request, escalation_id: int, fields: Form) -> HTML
     except staff.ReplyError as e:
         flash, error = str(e), True
     return _escalation(request, escalation_id, "_escalation_body.html", flash=flash, error=error)
+
+
+@router.post("/escalations/{escalation_id}/decide")
+def escalation_decide(
+    request: Request, escalation_id: int, fields: Form, background: BackgroundTasks,
+    agent: Annotated[Agent, Depends(get_agent)],
+) -> HTMLResponse:  # fmt: skip
+    """Resolve a hand-off as the team, pass it to the owner, or answer it as the owner (D43)."""
+    action = fields.get("action", "")
+    raw = fields.get("estimate", "").strip()
+    flash, error = "", False
+    try:
+        estimate = int(raw) if raw else None
+    except ValueError:
+        estimate, flash, error = None, "Give the estimate as a whole number of euros.", True
+    try:
+        if error:
+            raise handoffs.HandoffError(flash)
+        with psycopg.connect(get_settings().database_url) as conn, conn.transaction():
+            if fields.get("note", "").strip():
+                staff.reply(conn, escalation_id, fields["note"], resolve=False)
+            payer = fields.get("payer") or None
+            done = handoffs.decide(conn, escalation_id, action, payer=payer, estimate=estimate)
+        flash = HANDOFF_FLASH[action]
+        background.add_task(notify.tell_tenant_handoff, agent, escalation_id, action, done.repair)
+    except (handoffs.HandoffError, staff.ReplyError) as e:
+        flash, error = str(e), True
+    except (InvalidTransition, psycopg.errors.RaiseException) as e:
+        detail = getattr(getattr(e, "diag", None), "message_primary", None) or str(e)
+        flash, error = f"Not applied: {detail}", True
+    if fields.get("live"):
+        with connect_web() as web:
+            conversation = web.execute(
+                "SELECT conversation_id FROM escalations WHERE id = %s", (escalation_id,)
+            ).fetchone()
+            if conversation is None:
+                raise HTTPException(404, "no such escalation")
+            return _live_case_panel(request, web, conversation[0], flash=flash, error=error)
+    return _escalation(request, escalation_id, "_escalation_body.html", flash=flash, error=error)
+
+
+HANDOFF_FLASH = {
+    "approve": "Approved as the team. The tenant is told in their chat.",
+    "reject": "Rejected as the team. The tenant is told in their chat.",
+    "ask_owner": "Passed to the owner. The owner's buttons are now shown.",
+    "owner_approve": "Approved as the owner. The tenant is told in their chat.",
+    "owner_reject": "Rejected as the owner. The tenant is told in their chat.",
+}
+
+
+def _live_case_panel(request: Request, web, conversation_id: int, **extra) -> HTMLResponse:
+    public_id = web.execute(
+        "SELECT public_id FROM conversations WHERE id = %s", (conversation_id,)
+    ).fetchone()[0]
+    return _page(request, "_live_case.html", public_id=public_id,
+                 cases=lifecycle.conversation_cases(web, conversation_id),
+                 requests=lifecycle.owner_requests(web, conversation_id),
+                 handoffs=lifecycle.conversation_handoffs(web, conversation_id),
+                 **extra)  # fmt: skip
 
 
 @router.get("/database/tenants/{tenant_id}")

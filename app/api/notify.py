@@ -12,6 +12,7 @@ import logging
 
 from agent.interface import Agent, Session
 from app.web.labels import CATEGORIES
+from db.records import MADRID
 from db.web import connect_web
 
 log = logging.getLogger(__name__)
@@ -86,6 +87,58 @@ def tell_tenant_request(agent: Agent, request_id: int) -> None:
             agent.notify(*found)
     except Exception:
         log.exception("could not tell the tenant about request %s", request_id)
+
+
+PAYER_NAMES = {"owner": "el propietario", "tenant": "tú (el inquilino)"}
+HANDOFF_NOTICES = {
+    ("repair", "approve"): "El equipo de gestión ha revisado tu caso «{repair}» (caso {case}): "
+    "la reparación sigue adelante, la paga {payer} y el coste estimado es de unos {estimate} €. "
+    "Ya se pueden ofrecer huecos para la visita del técnico.",
+    ("repair", "ask_owner"): "El equipo de gestión ha pasado tu caso «{repair}» (caso {case}) "
+    "al propietario, que debe aprobar un coste de unos {estimate} €. Su respuesta llegará aquí.",
+    ("repair", "reject"): "El equipo de gestión ha revisado tu caso «{repair}» (caso {case}) y "
+    "la reparación no sigue adelante por ahora. El caso queda cerrado.",
+    ("other", "approve"): "El equipo de gestión ha respondido a lo que le pasaste el {asked}: "
+    "lo ha aprobado.",
+    ("other", "reject"): "El equipo de gestión ha respondido a lo que le pasaste el {asked}: "
+    "no lo ha aprobado.",
+    ("other", "ask_owner"): "El equipo de gestión ha pasado al propietario lo que le pasaste el "
+    "{asked}. Su respuesta llegará aquí.",
+    ("other", "owner_approve"): "El propietario ha respondido a lo que pasaste al equipo el "
+    "{asked}: lo ha aprobado.",
+    ("other", "owner_reject"): "El propietario ha respondido a lo que pasaste al equipo el "
+    "{asked}: no lo ha aprobado.",
+}
+
+
+def handoff_notice(escalation_id: int, action: str, repair: bool) -> tuple[Session, str] | None:
+    """What the team's or the owner's resolution of a hand-off tells the tenant (D43)."""
+    with connect_web() as web:
+        row = web.execute(
+            "SELECT v.tenant_id, v.contract_id, v.id, e.created_at, e.case_id, k.category,"
+            " e.payer, coalesce(e.estimate_eur, k.estimated_cost_eur)"
+            " FROM escalations e JOIN conversations v ON v.id = e.conversation_id"
+            " LEFT JOIN cases k ON k.id = e.case_id WHERE e.id = %s",
+            (escalation_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    tenant, contract, conversation, asked, case_id, category, payer, estimate = row
+    text = HANDOFF_NOTICES[("repair" if repair else "other", action)].format(
+        repair=CATEGORIES.get(category, category), case=case_id, estimate=estimate,
+        payer=PAYER_NAMES.get(payer, payer), asked=asked.astimezone(MADRID).strftime("%d/%m %H:%M"),
+    )  # fmt: skip
+    return Session(tenant, contract, conversation), text
+
+
+def tell_tenant_handoff(agent: Agent, escalation_id: int, action: str, repair: bool) -> None:
+    """Background task, as tell_tenant: never raises."""
+    try:
+        found = handoff_notice(escalation_id, action, repair)
+        if found is not None:
+            agent.notify(*found)
+    except Exception:
+        log.exception("could not tell the tenant about hand-off %s", escalation_id)
 
 
 def tell_tenant(agent: Agent, case_id: int) -> None:

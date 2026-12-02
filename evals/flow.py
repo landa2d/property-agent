@@ -83,6 +83,7 @@ NODES = [
     # Decisions only a person can make
     N("P_say", 2, 3, "step", "Promise nothing; say what the contract gives"),
     N("P_escalate", 2, 4, "escalate", "Escalate: for the owner or the management to decide", ("escalate",)),
+    N("T_team", 2, 5, "owner", "Team approves, rejects or asks the owner; tenant told"),
     # Repairs and odd jobs
     N("R_urgent", 3, 3, "decision", "Emergency, locked out, missed visit or fault back?"),
     N("R_urgent_x", 4, 3, "escalate", "Escalate now; 112 if anyone is in danger", ("escalate",)),
@@ -123,7 +124,7 @@ EDGES = [
     E("L_read", "L_settles"), E("L_settles", "L_answer", "yes"), E("L_settles", "L_silent", "no"),
     E("L_settles", "L_ask", "owner's to allow"), E("L_ask", "L_owner_dec"),
     E("L_answer", "L_disagree"), E("L_disagree", "P_escalate", "yes"),
-    E("P_say", "P_escalate", "a person decides"),
+    E("P_say", "P_escalate", "a person decides"), E("P_escalate", "T_team", "resolved"),
     E("R_urgent", "R_urgent_x", "yes"), E("R_urgent", "R_list", "no"),
     E("R_list", "R_offer", "no"), E("R_list", "R_open", "yes", unless="R_offer"),
     E("R_offer", "R_offer_no", "no"), E("R_offer", "R_open", "yes: odd job"),
@@ -218,6 +219,8 @@ def walk(events: list[dict], decisions: list[tuple[str, str]]) -> Path:
     for kind, status in decisions:
         if kind == "request":
             path.add("L_owner_dec")
+        elif kind == "handoff":
+            path.add("T_team")
         elif kind == "payer":
             path.add("R_review_dec")
         else:
@@ -291,7 +294,11 @@ def load(conn: psycopg.Connection, conversation_id: int) -> tuple[list[dict], li
         "SELECT kind, status FROM (SELECT a.kind, a.status, a.decided_at FROM approvals a"
         " JOIN cases k ON k.id = a.case_id WHERE k.conversation_id = %(c)s"
         " UNION ALL SELECT 'request', status, decided_at FROM owner_requests"
-        " WHERE conversation_id = %(c)s) d WHERE decided_at IS NOT NULL ORDER BY decided_at",
+        " WHERE conversation_id = %(c)s"
+        " UNION ALL SELECT 'handoff', decision, decided_at FROM escalations"
+        " WHERE conversation_id = %(c)s AND reason NOT LIKE '[owner_permission/%%'"
+        " AND NOT (case_id IS NOT NULL AND decided_by = 'owner'))"
+        " d WHERE decided_at IS NOT NULL ORDER BY decided_at",
         {"c": conversation_id},
     ).fetchall()
     return events, [tuple(d) for d in decisions]

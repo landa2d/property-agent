@@ -115,9 +115,45 @@ def team_messages(conn: psycopg.Connection, session: Session) -> str:
 
 
 def case_status(conn: psycopg.Connection, session: Session) -> str:
-    """The repair cases and the requests to the owner, as they stand now (D42)."""
-    requests = owner_requests(conn, session)
-    return _repair_cases(conn, session) + (f"\n{requests}" if requests else "")
+    """The repair cases, the requests to the owner and the hand-offs to a person, as they
+    stand now (D42, D43)."""
+    extra = [b for b in (owner_requests(conn, session), handoffs(conn, session)) if b]
+    return "\n".join([_repair_cases(conn, session), *extra])
+
+
+HANDOFF_STATE = {
+    ("approved", "team"): "approved by the management team",
+    ("rejected", "team"): "rejected by the management team",
+    ("approved", "owner"): "approved by the owner",
+    ("rejected", "owner"): "rejected by the owner",
+}
+
+
+def handoffs(conn: psycopg.Connection, session: Session) -> str:
+    """What this conversation handed to a person and where it stands (D43). The agent's own
+    words when handing it over are quoted as data; the state is the decision."""
+    rows = conn.execute(
+        "SELECT id, case_id, reason, status, decision, decided_by, decided_at, owner_asked_at,"
+        " created_at FROM escalations WHERE conversation_id = %s ORDER BY id DESC LIMIT 5",
+        (session.conversation_id,),
+    ).fetchall()
+    if not rows:
+        return ""
+    lines = [
+        "Things this conversation handed to a person (newest first). Only the state is a "
+        "decision; the quoted words are yours from when you handed it over:"
+    ]
+    for eid, case_id, reason, status, decision, by, decided, asked, created in rows:
+        if decision:
+            state = f"{HANDOFF_STATE[(decision, by)]} on {when(decided)}"
+        elif asked:
+            state = "passed by the team to the owner, waiting for the owner"
+        else:
+            state = "waiting for the management team" if status == "open" else "closed"
+        about = f", case {case_id}" if case_id else ""
+        words = json.dumps(" ".join(reason.split())[:200], ensure_ascii=False)
+        lines.append(f"- Hand-off {eid} ({when(created)}{about}): {state}. Your words: {words}")
+    return "\n".join(lines)
 
 
 def owner_requests(conn: psycopg.Connection, session: Session) -> str:

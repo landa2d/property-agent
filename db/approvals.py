@@ -34,6 +34,13 @@ def decide_approval(
         (decision, approval_id),
     )
     tenant = conn.execute("SELECT tenant_id FROM cases WHERE id = %s", (case_id,)).fetchone()[0]
+    if kind == "cost":  # a hand-off the team passed to the owner is answered by this (D43)
+        conn.execute(
+            "UPDATE escalations SET decision = %s, decided_by = 'owner', decided_at = now(),"
+            " status = 'resolved' WHERE case_id = %s AND owner_asked_at IS NOT NULL"
+            " AND decision IS NULL",
+            (decision, case_id),
+        )
     notify = (
         "INSERT INTO notifications (case_id, recipient_type, recipient_id, kind)"
         " VALUES (%s, %s, %s, %s)"

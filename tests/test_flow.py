@@ -198,3 +198,10 @@ def test_a_request_to_the_owner_path():
     assert {"L_read", "L_settles", "L_ask", "L_owner_dec"} <= set(path.order)
     edges = {(e["e"].src, e["e"].dst): e["lit"] for e in diagram(path)["edges"]}
     assert edges[("L_settles", "L_ask")] and edges[("L_ask", "L_owner_dec")]
+
+
+def test_a_resolved_hand_off_lights_the_team():
+    path = walk([call(1, "escalate", {"kind": "management_decision"}), reply(1)],
+                [("handoff", "approved")])  # fmt: skip
+    edges = {(e["e"].src, e["e"].dst): e["lit"] for e in diagram(path)["edges"]}
+    assert "T_team" in path and edges[("P_escalate", "T_team")]

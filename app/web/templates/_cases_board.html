@@ -56,9 +56,9 @@
     <td><a href="/database/tenants/{{ e.tenant_id }}">{{ e.tenant | person }}</a><div class="muted small">{{ e.address }}</div></td>
     <td>{{ e.reason | truncate(110) }}</td>
     <td>{% if e.case_id %}<a href="/cases/{{ e.case_id }}">#{{ e.case_id }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
-    <td><span class="pill state-pill st-{{ 'escalated' if e.status == 'open' else 'confirmed' }}">{{ e.status }}</span></td>
+    <td>{% if e.outcome %}<span class="pill state-pill st-{{ 'confirmed' if e.decision == 'approved' else 'closed_rejected' }}">{{ e.outcome }}</span>{% elif e.owner_turn %}<span class="pill state-pill st-pending_owner_approval">with the owner</span>{% else %}<span class="pill state-pill st-{{ 'escalated' if e.status == 'open' else 'confirmed' }}">{{ "with the team" if e.status == "open" else e.status }}</span>{% endif %}</td>
     <td class="muted small">{{ e.created_at | madrid("%d %b %H:%M") }}</td>
-    <td><a href="/escalations/{{ e.id }}"><strong>{{ "Answer →" if e.status == "open" else "See →" }}</strong></a></td>
+    <td><a href="/escalations/{{ e.id }}"><strong>{{ "Decide or answer →" if e.status == "open" else "See →" }}</strong></a></td>
   </tr>
   {% endfor %}
   </tbody>

@@ -506,3 +506,15 @@ table.board td { vertical-align: top; }
 .to-check.done strong { color: var(--muted); }
 .button-link { flex: none; font-weight: 600; white-space: nowrap; }
 .transcript .who-tenant { background: #eef3f8; color: #5c7d9e; }
+
+/* Resolving a hand-off (D43). */
+.handoff { flex-direction: column; align-items: stretch; gap: .35rem; }
+.handoff-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.handoff-head a { margin-left: auto; }
+.handoff p { margin: 0; }
+.handoff-form { display: flex; flex-direction: column; gap: .4rem; }
+.handoff-form textarea { width: 100%; font: inherit; }
+.handoff-fields { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.handoff-fields input[type=number] { width: 7rem; }
+button.neutral { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+
