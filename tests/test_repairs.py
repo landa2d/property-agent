@@ -302,6 +302,10 @@ def test_a_rejection_goes_to_the_team(seeded, s01):
     with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
         text = case_status(conn, s01)
     assert "The management team has it" in text and "tenant_pays_instead" in text
+    from app.api.notify import decision_notice
+
+    _, notice = decision_notice(case)
+    assert "equipo de gestión" in notice and "280 €" in notice and "tenant_" not in notice
 
 
 def test_the_tenant_may_have_it_done_paying_after_a_rejection(seeded, s01):

@@ -22,7 +22,7 @@ NOTICES = {
     ("cost", "rejected"): "El propietario ha rechazado el coste de la reparación «{repair}» "
     "(caso {case}), que según el contrato le corresponde. El caso queda cerrado y se ha pasado "
     "al equipo de gestión, que hablará con el propietario. Si el inquilino necesita la visita "
-    "ya, puede tenerla pagándola él: unos {estimate} € (tenant_pays_instead, solo si lo acepta).",
+    "ya, puede tenerla pagándola él: unos {estimate} €, solo si lo acepta.",
     ("payer", "approved"): "El propietario ha revisado quién paga la reparación «{repair}» "
     "(caso {case}) y la pagará él.",
     ("payer", "rejected"): "El propietario ha revisado quién paga la reparación «{repair}» "

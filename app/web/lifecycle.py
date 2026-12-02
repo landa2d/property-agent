@@ -137,7 +137,11 @@ def timeline(web: psycopg.Connection, case_id: int) -> list[dict]:
                        "text": f"Owner answered on {what}: {a['status']}"})  # fmt: skip
     for e in _rows(web, "SELECT reason, created_at FROM escalations WHERE case_id = %s",
                    (case_id,)):  # fmt: skip
-        events.append({"at": e["created_at"], "who": "agent", "kind": "escalation",
+        by_code = e["reason"].startswith(
+            f"[repair_needs_person] case {case_id}: the owner rejected"
+        )
+        who = "system" if by_code else "agent"  # D41: a rejection is handed over by code
+        events.append({"at": e["created_at"], "who": who, "kind": "escalation",
                        "text": f"Handed to a person: {e['reason']}"})  # fmt: skip
     # Same instant (one transaction): the cause first, then the state, then the messages.
     rank = {"answer": 0, "state": 1, "escalation": 1, "message": 2}
