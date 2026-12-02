@@ -794,3 +794,17 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
   - A pending cost approval forged on a case outside `pending_owner_approval` would show a question the owner cannot answer (409) and block real requests for that case. It needs admin SQL; nothing is bypassed.
   - The calendar now shows nothing, instead of failing, for a category the seeded catalogue does not know.
 
+## D41 — After the owner rejects a cost, the team takes it up and the tenant may pay it
+
+**Status:** decided (2026-12-02), at the user's request (option chosen among: only offer the tenant to pay, only hand it to the team, or both).
+
+**Context.** When the owner rejected the cost of a repair the contract puts on the owner, the case closed and the agent usually, but not always, handed it to a person. The tenant was left without the repair and with no option of their own.
+
+**Decision.**
+- **The team always takes it up.** Rejecting a cost approval now creates an escalation for the case in the same transaction (`decide_approval`), whatever the model does next. The agent is told not to escalate it again.
+- **The tenant may have it done paying it.** The notice and the repair cases tell the agent it may offer this, with the catalogue price. The prompt says to offer it without pressing, after saying that by the contract the owner should pay and that the team is on it. It never says the owner will refund them, and it gives no advice on claiming the cost (that is a legal question, escalated).
+- Only if the tenant clearly accepts: `tenant_pays_instead(case_id, tenant_accepts_cost)` opens a **new case** for the same repair, paid by the tenant (`domain.repairs.payer_after_owner_rejection`), which then follows the normal slots and booking path (booking again requires `tenant_accepts_cost`). It is not available in a turn the system opened (D38), so nothing is booked without the tenant's own message.
+- **The DB keeps it honest** (migration `0019`): the new case points at the rejected one (`after_rejected_case`, fixed once set, one per rejected case), which must be `closed_rejected` and the same repair, tenant and contract, and its payer can only be the tenant. The tenant cannot ask the owner to review who pays on it: the owner already said no.
+- The decision flow gains the branch "rejected → the team takes it up → the tenant may pay it → slots".
+- Evals: no scenario changes. The system prompt and the event instruction changed, so the README results predate D39–D41 until the next `make eval`.
+

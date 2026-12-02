@@ -44,6 +44,7 @@ STEPS = {
     "find_slots": "Buscando citas con técnicos",
     "book_slot": "Reservando la cita",
     "request_owner_approval": "Pidiendo la aprobación del propietario",
+    "tenant_pays_instead": "Preparando la visita a tu cargo",
     "ask_owner_to_review": "Pasando tu petición al propietario",
     "reschedule_booking": "Cambiando la cita",
     "cancel_case": "Anulando el aviso",

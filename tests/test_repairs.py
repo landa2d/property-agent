@@ -10,6 +10,7 @@ from agent.interface import Session
 from agent.tools import ToolError
 from agent.tools.escalation import escalate
 from agent.tools.repairs import (
+    ask_owner_to_review,
     book_slot,
     cancel_case,
     find_slots,
@@ -17,6 +18,7 @@ from agent.tools.repairs import (
     request_owner_approval,
     reschedule_booking,
     set_fault_cause,
+    tenant_pays_instead,
 )
 from app.main import app
 from db.approvals import decide_approval
@@ -279,6 +281,85 @@ def test_after_the_owner_approves_slots_are_offered_and_booked(seeded, s01):
     call(book_slot, s01, case_id=case, slot_id=slots[1], tenant_accepts_cost=False)
     assert (state(seeded, case), slot_status(seeded, slots[1])) == ("confirmed", "booked")
     assert notifications(seeded, case)[-1] == ("handyman", "booking_confirmed")
+
+
+def rejected(seeded, s01):
+    """t_01's boiler (owner pays 280 > 200): asked, and the owner said no."""
+    case = decided(s01, "boiler_fault", "age")
+    approval = call(request_owner_approval, s01, case_id=case)["approval_id"]
+    with seeded.transaction():
+        decide_approval(seeded, approval, "rejected")
+    return case
+
+
+def test_a_rejection_goes_to_the_team(seeded, s01):
+    case = rejected(seeded, s01)
+    assert state(seeded, case) == "closed_rejected"
+    (reason,) = seeded.execute(
+        "SELECT reason FROM escalations WHERE case_id = %s", (case,)
+    ).fetchone()
+    assert reason.startswith("[repair_needs_person]") and "rejected" in reason
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+        text = case_status(conn, s01)
+    assert "The management team has it" in text and "tenant_pays_instead" in text
+
+
+def test_the_tenant_may_have_it_done_paying_after_a_rejection(seeded, s01):
+    """D41: only after the owner rejected, only if the tenant accepts, once, paid by them."""
+    open_one = decided(s01)
+    with pytest.raises(ToolError, match="only after the owner rejected"):
+        call(tenant_pays_instead, s01, case_id=open_one, tenant_accepts_cost=True)
+    case = rejected(seeded, s01)
+    with pytest.raises(ToolError, match="280 EUR"):
+        call(tenant_pays_instead, s01, case_id=case, tenant_accepts_cost=False)
+    result = call(tenant_pays_instead, s01, case_id=case, tenant_accepts_cost=True)
+    new = result["case_id"]
+    row = seeded.execute(
+        "SELECT state, payer, category, after_rejected_case FROM cases WHERE id = %s", (new,)
+    ).fetchone()
+    assert row == ("payer_decided", "tenant", "boiler_fault", case)
+    with pytest.raises(ToolError, match="already took on"):
+        call(tenant_pays_instead, s01, case_id=case, tenant_accepts_cost=True)
+    with pytest.raises(ToolError, match="already rejected"):
+        call(ask_owner_to_review, s01, case_id=new, reason="No quiero pagarlo yo, que pague él.")
+    slots = [x["slot_id"] for x in call(find_slots, s01, case_id=new)["slots"]]
+    with pytest.raises(ToolError, match="accept the cost"):
+        call(book_slot, s01, case_id=new, slot_id=slots[0], tenant_accepts_cost=False)
+    call(book_slot, s01, case_id=new, slot_id=slots[0], tenant_accepts_cost=True)
+    assert state(seeded, new) == "confirmed"
+    assert notifications(seeded, new)[-1] == ("handyman", "booking_confirmed")
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+        assert f"took it on as case {new}" in case_status(conn, s01)
+
+
+def test_the_db_keeps_a_case_after_a_rejection_honest(seeded, s01):
+    open_one = decided(s01, "boiler_fault", "age")
+    case = rejected(seeded, s01)
+    insert = (
+        "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
+        " after_rejected_case) SELECT conversation_id, contract_id, tenant_id, %s, 'x', %s"
+        " FROM cases WHERE id = %s RETURNING id"
+    )
+    with connect_agent() as conn:
+        for category, target, error in (
+            ("boiler_fault", open_one, "was not rejected"),
+            ("dripping_tap", case, "same repair"),
+        ):
+            with (
+                pytest.raises(psycopg.errors.RaiseException, match=error),
+                tenant_transaction(conn, "t_01", "c_01"),
+            ):
+                conn.execute(insert, (category, target, case))
+        with (
+            pytest.raises(psycopg.errors.RaiseException, match="only the tenant"),
+            tenant_transaction(conn, "t_01", "c_01"),
+        ):
+            new = conn.execute(insert, ("boiler_fault", case, case)).fetchone()[0]
+            conn.execute(
+                "UPDATE cases SET cause = 'age', cause_justification = 'x', payer = 'owner'"
+                " WHERE id = %s",
+                (new,),
+            )
 
 
 def test_reschedule_booking(seeded, s01):

@@ -98,7 +98,8 @@ NODES = [
     N("R_owner_dec", 5, 8, "owner", "Owner approves or rejects; tenant notified"),
     N("R_slots", 3, 9, "step", "Offer free slots", ("find_slots",)),
     N("R_noslots", 4, 9, "escalate", "No technician free: escalate", ("escalate",)),
-    N("R_rejected", 5, 9, "end", "Rejected: case closed"),
+    N("R_rejected", 5, 9, "escalate", "Rejected: case closed, the team takes it up with the owner"),
+    N("R_instead", 5, 10, "step", "Tenant may have it done paying it: a new case", ("tenant_pays_instead",)),
     N("R_booked", 3, 10, "end", "Tenant picks one: visit confirmed; handyman notified", ("book_slot",)),
     N("R_change", 3, 11, "step", "Change or cancel the visit; handyman notified", ("reschedule_booking", "cancel_case")),
     # No contract or tool needed
@@ -129,7 +130,8 @@ EDGES = [
     E("R_review_dec", "R_slots", "as decided"), E("R_cost", "R_slots", "accepts"),
     E("R_threshold", "R_hold", "yes"), E("R_threshold", "R_slots", "no", unless="R_hold"),
     E("R_hold", "R_owner_dec"), E("R_owner_dec", "R_slots", "approved"),
-    E("R_owner_dec", "R_rejected", "rejected"),
+    E("R_owner_dec", "R_rejected", "rejected"), E("R_rejected", "R_instead", "tenant accepts"),
+    E("R_instead", "R_slots"),
     E("R_slots", "R_noslots", "none"), E("R_slots", "R_booked", "tenant picks one"),
     E("R_booked", "R_change", "later"),
     E("N_reply", "N_offer"), E("N_offer", "N_escalate", "yes"),
@@ -138,12 +140,13 @@ EDGES = [
 
 REPAIR_TOOLS = frozenset(
     {"open_case", "set_fault_cause", "find_slots", "book_slot", "request_owner_approval",
-     "ask_owner_to_review", "reschedule_booking", "cancel_case"}
+     "ask_owner_to_review", "reschedule_booking", "cancel_case", "tenant_pays_instead"}
 )  # fmt: skip
 ERROR_NODE = {
     "get_contract_terms": "L_read", "get_clause": "L_read", "open_case": "R_open",
     "set_fault_cause": "R_open", "find_slots": "R_slots", "book_slot": "R_booked",
     "request_owner_approval": "R_hold", "ask_owner_to_review": "R_review",
+    "tenant_pays_instead": "R_instead",
     "reschedule_booking": "R_change", "cancel_case": "R_change", "escalate": "P_escalate",
 }  # fmt: skip
 
@@ -259,6 +262,8 @@ def _step(path: Path, tool: str, args: dict, result: dict, seen: set[str]) -> No
         path.add("R_slots")
     elif tool == "request_owner_approval":
         path.add("R_threshold", "R_hold")
+    elif tool == "tenant_pays_instead":
+        path.add("R_owner_dec", "R_rejected", "R_instead")
     elif tool == "book_slot":
         path.add("R_slots", "R_booked")
     elif tool in ("reschedule_booking", "cancel_case"):

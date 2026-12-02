@@ -73,6 +73,16 @@ def service_payer(estimate_eur: int) -> PayerDecision:
     )
 
 
+def payer_after_owner_rejection(estimate_eur: int) -> PayerDecision:
+    """The owner rejected the cost of a repair the contract puts on them; the tenant chose to
+    have it done anyway, paying it (D41). The team still takes it up with the owner."""
+    return PayerDecision(
+        Party.tenant,
+        f"The owner rejected paying this repair; the tenant chose to have it done paying the "
+        f"{estimate_eur} EUR estimate. The management team still takes it up with the owner.",
+    )
+
+
 def owner_review_allowed(payer: Party | None, reviews_so_far: int) -> bool:
     """The tenant may ask the owner once per case to pay what falls to the tenant (D28)."""
     return payer == Party.tenant and reviews_so_far == 0

@@ -20,7 +20,9 @@ NOTICES = {
     ("cost", "approved"): "El propietario ha aprobado el coste de la reparación «{repair}» "
     "(caso {case}). Ya se pueden ofrecer huecos para la visita del técnico.",
     ("cost", "rejected"): "El propietario ha rechazado el coste de la reparación «{repair}» "
-    "(caso {case}). El caso queda cerrado.",
+    "(caso {case}), que según el contrato le corresponde. El caso queda cerrado y se ha pasado "
+    "al equipo de gestión, que hablará con el propietario. Si el inquilino necesita la visita "
+    "ya, puede tenerla pagándola él: unos {estimate} € (tenant_pays_instead, solo si lo acepta).",
     ("payer", "approved"): "El propietario ha revisado quién paga la reparación «{repair}» "
     "(caso {case}) y la pagará él.",
     ("payer", "rejected"): "El propietario ha revisado quién paga la reparación «{repair}» "
@@ -32,7 +34,8 @@ def decision_notice(case_id: int) -> tuple[Session, str] | None:
     """The conversation to tell and what to tell it, from the case's latest decided approval."""
     with connect_web() as web:
         row = web.execute(
-            "SELECT k.tenant_id, k.contract_id, k.conversation_id, k.category, a.kind, a.status"
+            "SELECT k.tenant_id, k.contract_id, k.conversation_id, k.category, a.kind, a.status,"
+            " k.estimated_cost_eur"
             " FROM cases k JOIN LATERAL (SELECT kind, status FROM approvals WHERE case_id = k.id"
             "  AND status <> 'pending' ORDER BY decided_at DESC, id DESC LIMIT 1) a ON true"
             " WHERE k.id = %s",
@@ -40,8 +43,10 @@ def decision_notice(case_id: int) -> tuple[Session, str] | None:
         ).fetchone()
     if row is None:
         return None
-    tenant, contract, conversation, category, kind, status = row
-    text = NOTICES[(kind, status)].format(repair=CATEGORIES.get(category, category), case=case_id)
+    tenant, contract, conversation, category, kind, status, estimate = row
+    text = NOTICES[(kind, status)].format(
+        repair=CATEGORIES.get(category, category), case=case_id, estimate=estimate
+    )
     return Session(tenant, contract, conversation), text
 
 

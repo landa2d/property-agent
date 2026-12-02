@@ -151,6 +151,16 @@ def case_status(conn: psycopg.Connection, session: Session) -> str:
             lines.append(f"  Owner approval of the cost: {approval[0]}.")
             if approval[0] == "approved" and state == "payer_decided":
                 lines.append("  Next: offer visit slots with find_slots.")
+            if approval[0] == "rejected" and state == "closed_rejected":
+                retry = conn.execute(
+                    "SELECT id FROM cases WHERE after_rejected_case = %s", (case_id,)
+                ).fetchone()
+                lines.append(
+                    f"  The management team has it. The tenant took it on as case {retry[0]}."
+                    if retry
+                    else "  The management team has it. If the tenant wants the visit anyway, "
+                    f"paying about {estimate} EUR, use tenant_pays_instead."
+                )
         if state == "slots_offered":
             offered = conn.execute(
                 "SELECT s.id, s.starts_at FROM slot_offers o JOIN slots s ON s.id = o.slot_id"

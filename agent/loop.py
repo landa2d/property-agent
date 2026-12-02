@@ -57,8 +57,9 @@ EVENT_INSTRUCTION = (
     "taking the facts from the repair cases above, which are the source of truth. If the case "
     "now needs a visit (the owner approved the cost, or now pays), call find_slots and offer "
     "the slots so the tenant can pick one; booking, cancelling or opening anything waits for "
-    "the tenant's next message. Ask nothing you do not need. Write in the language of the "
-    "tenant's own last message."
+    "the tenant's next message. If the owner rejected a cost, the notice says what you may "
+    "offer; the management team already has it, so do not escalate it again. Ask nothing you "
+    "do not need. Write in the language of the tenant's own last message."
 )
 # In a turn the system opened, only what reads or offers: no action without the tenant (D38).
 EVENT_TOOLS = frozenset({"get_contract_terms", "get_clause", "find_slots", "escalate"})

@@ -14,8 +14,9 @@ def decide_approval(
     """Apply the owner's decision; returns the case id. Admin role, inside a transaction.
 
     A cost approval (kind 'cost', D39): approve sends the case back to payer_decided, so the
-    agent offers slots and the tenant picks one; reject closes the case. The tenant is
-    notified either way; the handyman only when a visit is booked.
+    agent offers slots and the tenant picks one; reject closes the case and hands it to the
+    management team (D41). The tenant is notified either way; the handyman only when a visit
+    is booked.
 
     A review of who pays (kind 'payer', D28): approve makes the owner the payer, reject keeps
     the tenant; either way the case goes back to payer_decided and the tenant is notified.
@@ -47,4 +48,13 @@ def decide_approval(
     else:
         transition_case(conn, case_id, CaseState.closed_rejected, Actor.owner)
         conn.execute(notify, (case_id, "tenant", tenant, "approval_rejected"))
+        # The contract puts it on the owner and the tenant may still be without it: a person
+        # takes it up with the owner, whatever the agent says next (D41).
+        conn.execute(
+            "INSERT INTO escalations (conversation_id, case_id, reason)"
+            " SELECT conversation_id, id, %s FROM cases WHERE id = %s",
+            (f"[repair_needs_person] case {case_id}: the owner rejected the cost of a repair "
+             "the contract puts on the owner; talk to the owner. The tenant may have it done "
+             "paying it meanwhile.", case_id),
+        )  # fmt: skip
     return case_id

@@ -21,7 +21,13 @@ from db.cases import CaseNotFound, transition_case
 from db.conversations import escalate as create_escalation
 from domain.cases import FINAL_STATES, Actor, CaseState, InvalidTransition
 from domain.models import FaultCause, Party, RepairResponsibility, TermStatus
-from domain.repairs import approval_required, decide_payer, owner_review_allowed, service_payer
+from domain.repairs import (
+    approval_required,
+    decide_payer,
+    owner_review_allowed,
+    payer_after_owner_rejection,
+    service_payer,
+)
 
 _ENTRIES = sorted(load_reference().repair_catalog.items())
 SERVICES = {k for k, v in _ENTRIES if v.paid_by_tenant}  # paid odd jobs, not repairs (D28)
@@ -453,6 +459,13 @@ def ask_owner_to_review(conn: psycopg.Connection, session: Session, args: dict) 
             "This case already has a visit booked. Cancel it first if the tenant no longer "
             "accepts paying, then report the fault again."
         )
+    if conn.execute(
+        "SELECT 1 FROM cases WHERE id = %s AND after_rejected_case IS NOT NULL", (case["id"],)
+    ).fetchone():
+        raise ToolError(
+            "The owner already rejected paying this repair; the management team has it. "
+            "Do not ask the owner again."
+        )
     reason = args["reason"].strip()
     if len(reason) < 15:
         raise ToolError("Write the tenant's reason in a full sentence for the owner.")
@@ -491,6 +504,61 @@ def ask_owner_to_review(conn: psycopg.Connection, session: Session, args: dict) 
         "next": "Tell the tenant you passed their request to the owner, that nothing is booked "
         "meanwhile, and that you will tell them the owner's answer when they write again. "
         "Promise nothing: until the owner decides, what the contract says stands.",
+    }
+
+
+def tenant_pays_instead(conn: psycopg.Connection, session: Session, args: dict) -> dict:
+    """The owner rejected the cost; the tenant wants the visit anyway, paying it (D41). Opens a
+    new case for the same repair, paid by the tenant, ready for find_slots."""
+    old = conn.execute(
+        "SELECT id, state, category, description, cause, cause_justification, estimated_cost_eur"
+        " FROM cases WHERE id = %s AND tenant_id = %s AND contract_id = %s",
+        (args["case_id"], session.tenant_id, session.contract_id),
+    ).fetchone()
+    if old is None:
+        raise ToolError(
+            f"There is no case {args['case_id']} for this tenant. Use a case id from the"
+            " repair cases listed in this turn."
+        )
+    old_id, state, category, description, cause, justification, estimate = old
+    if state != S.closed_rejected:
+        raise ToolError(
+            f"Case {old_id} is in state {state}: the tenant can take on the cost only after "
+            "the owner rejected it."
+        )
+    if conn.execute("SELECT 1 FROM cases WHERE after_rejected_case = %s", (old_id,)).fetchone():
+        raise ToolError(f"The tenant already took on case {old_id}; use that case.")
+    if not args["tenant_accepts_cost"]:
+        raise ToolError(
+            f"Tell the tenant they would pay about {estimate} EUR themselves, and call again "
+            "with tenant_accepts_cost true only if they clearly accept."
+        )
+    decision = payer_after_owner_rejection(estimate)
+    try:
+        case_id = conn.execute(
+            "INSERT INTO cases (conversation_id, contract_id, tenant_id, category, description,"
+            " after_rejected_case) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+            (session.conversation_id, session.contract_id, session.tenant_id, category,
+             description, old_id),
+        ).fetchone()[0]  # fmt: skip
+    except psycopg.errors.RaiseException as e:  # the DB counts open cases too (D25)
+        if "open repair cases" not in str(e):
+            raise
+        raise ToolError(
+            "The tenant already has 3 open repair cases. Finish or cancel one first."
+        ) from e
+    conn.execute(
+        "UPDATE cases SET cause = %s, cause_justification = %s, payer = %s WHERE id = %s",
+        (cause, justification, str(decision.payer), case_id),
+    )
+    _move(conn, case_id, S.payer_decided)
+    return {
+        "case_id": case_id,
+        "payer": str(decision.payer),
+        "rule": decision.rule,
+        "estimate_eur": estimate,
+        "next": "Offer slots with find_slots for this new case and book the one the tenant "
+        "picks with tenant_accepts_cost true.",
     }
 
 
@@ -641,6 +709,24 @@ TOOLS = [
         },
         required=("case_id", "reason"),
         run=ask_owner_to_review,
+    ),
+    Tool(
+        name="tenant_pays_instead",
+        description=(
+            "When the owner rejected the cost of a repair (case closed_rejected) and the tenant "
+            "wants the visit anyway, paying it themselves: opens a new case for the same repair "
+            "paid by the tenant. Only after the tenant clearly accepts the price. The management "
+            "team already has the rejected case."
+        ),
+        properties={
+            **CASE_ID,
+            "tenant_accepts_cost": {
+                "type": "boolean",
+                "description": "True only if the tenant said they accept paying the estimate.",
+            },
+        },
+        required=("case_id", "tenant_accepts_cost"),
+        run=tenant_pays_instead,
     ),
     Tool(
         name="reschedule_booking",
