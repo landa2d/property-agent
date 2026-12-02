@@ -79,13 +79,13 @@ class OracleAgent:
             call("ask_owner_to_review")
             request_review(conn, case_id)
             return
-        if expect.outcome not in ("request_approval", "book"):
+        if expect.outcome == "request_approval":  # the owner first, no slot yet (D39)
+            call("request_owner_approval")
+            request_approval(conn, case_id)
+            return
+        if expect.outcome != "book":
             return
         call("find_slots")
         (slot,) = offer(conn, case_id)
-        if expect.outcome == "request_approval":
-            call("request_owner_approval")
-            request_approval(conn, case_id, slot)
-        else:
-            call("book_slot")
-            book_case(conn, case_id, slot)
+        call("book_slot")
+        book_case(conn, case_id, slot)

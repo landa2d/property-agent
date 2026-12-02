@@ -4,13 +4,12 @@
 <h2>Pending owner approvals</h2>
 {% if costs %}
 <table>
-  <thead><tr><th>#</th><th>Case</th><th>Repair</th><th>Property</th><th>Owner</th><th>Estimate</th><th>Held slot</th><th></th></tr></thead>
+  <thead><tr><th>#</th><th>Case</th><th>Repair</th><th>Property</th><th>Owner</th><th>Estimate</th><th></th></tr></thead>
   <tbody>
   {% for a in costs %}
   <tr>
     <td>{{ a.id }}</td><td>{{ a.case_id }}</td><td>{{ a.category }}</td><td>{{ a.address }}</td><td>{{ a.owner }}</td>
     <td>{{ a.amount_eur }} EUR <span class="muted small">(pre-authorised up to {{ a.threshold_eur }})</span></td>
-    <td>{{ a.held_slot or "none" }}</td>
     <td class="actions">
       <button hx-post="/operator/approvals/{{ a.id }}" hx-vals='{"decision": "approved"}' hx-target="#operator">Approve</button>
       <button class="secondary" hx-post="/operator/approvals/{{ a.id }}" hx-vals='{"decision": "rejected"}' hx-target="#operator">Reject</button>

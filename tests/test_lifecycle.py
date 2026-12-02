@@ -6,7 +6,7 @@ import re
 import pytest
 
 from agent.tools.repairs import book_slot, request_owner_approval
-from tests.test_repairs import CHOICE, call, offered, session_for
+from tests.test_repairs import CHOICE, call, decided, offered, session_for
 from tests.test_web import HX, client  # noqa: F401
 
 
@@ -19,10 +19,11 @@ def answer_as_owner(client, case, decision):  # noqa: F811
 
 @pytest.fixture
 def boiler(seeded):
-    """t_01's boiler: the owner pays and the cost is above the limit, so the slot is held."""
+    """t_01's boiler: the owner pays and the cost is above the limit, so the owner is asked
+    before any slot is offered (D39)."""
     s = session_for("t_01", "c_01")
-    case, slots = offered(s, "boiler_fault", "age")
-    call(request_owner_approval, s, case_id=case, slot_id=slots[0])
+    case = decided(s, "boiler_fault", "age")
+    call(request_owner_approval, s, case_id=case)
     return s, case
 
 
@@ -51,21 +52,21 @@ def test_the_case_page_tells_the_story_and_the_owner_answers_there(client, boile
     page = client.get(f"/cases/{case}").text
     assert "The owner has a question waiting" in page
     story = page.split("What happened", 1)[1]
-    order = ["Case opened", "Payer decided", "Slots offered", "Waiting for the owner",
+    order = ["Case opened", "Payer decided", "Waiting for the owner",
              "Message to the owner: asked to approve the cost"]  # fmt: skip
+    assert "Slots offered" not in story  # the owner first (D39)
     positions = [story.index(step) for step in order]
     assert positions == sorted(positions)
 
     answered = answer_as_owner(client, case, "approved")
     assert "Answered as the owner: approved" in answered.text
-    assert "Owner answered on the cost" in answered.text and "Visit confirmed" in answered.text
-    assert "Message to the handyman: visit confirmed" in answered.text
     after = answered.text.split("What happened", 1)[1]
     assert (
-        after.index("Owner answered")
-        < after.index("Visit confirmed")
-        < after.index("Message to the handyman")
+        after.index("Owner answered on the cost")
+        < after.index("Approved: visit slots can be offered")
+        < after.index("Message to the tenant: the owner approved")
     )  # the cause, then the state, then the messages
+    assert "Message to the handyman" not in after  # no visit until the tenant picks one
     assert "The owner has a question waiting" not in answered.text
     again = answer_as_owner(client, case, "approved")
     assert "no question waiting" in again.text
@@ -194,8 +195,8 @@ def test_the_owners_answer_reaches_the_tenants_chat(client, boiler, decision):  
 def test_every_way_of_answering_tells_the_tenant(client, seeded):  # noqa: F811
     for path in ("operator", "api"):
         s = session_for("t_01", "c_01")
-        case, slots = offered(s, "boiler_fault", "age")
-        approval = call(request_owner_approval, s, case_id=case, slot_id=slots[0])["approval_id"]
+        case = decided(s, "boiler_fault", "age")
+        approval = call(request_owner_approval, s, case_id=case)["approval_id"]
         if path == "operator":
             client.post(f"/operator/approvals/{approval}", data={"decision": "approved"},
                         headers=HX)  # fmt: skip

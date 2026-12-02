@@ -65,25 +65,33 @@ def test_an_odd_job_booking_and_its_notifications_path():
     path = walk(events, [])
     assert path.order[3:] == [
         "R_urgent", "R_list", "R_offer", "R_open", "R_payer", "R_cost", "G_guard", "G_reply",
-        "R_slots", "R_threshold", "R_booked",
+        "R_slots", "R_booked",
     ]  # fmt: skip
     edges = {(e["e"].src, e["e"].dst): e["lit"] for e in diagram(path)["edges"]}
     assert edges[("R_offer", "R_open")] and not edges[("R_list", "R_open")]
-    assert edges[("R_threshold", "R_booked")] and not edges[("R_threshold", "R_hold")]
+    assert edges[("R_cost", "R_slots")] and edges[("R_slots", "R_booked")]
+    assert "R_threshold" not in path
 
 
-def test_owner_approval_and_rejection():
-    events = [
+def test_owner_approval_before_slots_and_rejection():
+    asked = [
         call(1, "open_case", {"category": "boiler_fault"}),
         call(1, "set_fault_cause", result={"payer": "owner"}),
-        call(1, "find_slots"), reply(1), call(2, "request_owner_approval"), reply(2),
+        call(1, "request_owner_approval"), reply(1),
     ]  # fmt: skip
-    approved = walk(events, [("cost", "approved")])
-    assert {"R_hold", "R_owner_dec", "R_booked"} <= set(approved.order)
+    booked = [call(2, "find_slots"), reply(2), call(3, "book_slot"), reply(3)]
+    approved = walk(asked + booked, [("cost", "approved")])
+    order = approved.order
+    assert order.index("R_hold") < order.index("R_owner_dec") < order.index("R_slots")
+    assert order.index("R_slots") < order.index("R_booked")
     edges = {(e["e"].src, e["e"].dst): e["lit"] for e in diagram(approved)["edges"]}
-    assert edges[("R_payer", "R_slots")] and not edges[("R_threshold", "R_booked")]
-    rejected = walk(events, [("cost", "rejected")])
-    assert "R_rejected" in rejected and "R_booked" not in rejected
+    assert edges[("R_payer", "R_threshold")] and edges[("R_owner_dec", "R_slots")]
+    assert not edges[("R_threshold", "R_slots")]
+    rejected = walk(asked, [("cost", "rejected")])
+    assert "R_rejected" in rejected and "R_slots" not in rejected
+    cheap = walk([call(1, "set_fault_cause", result={"payer": "owner"}), call(1, "find_slots")], [])
+    edges = {(e["e"].src, e["e"].dst): e["lit"] for e in diagram(cheap)["edges"]}
+    assert edges[("R_threshold", "R_slots")] and "R_hold" not in cheap
 
 
 def test_review_cause_escalation_and_no_slots():

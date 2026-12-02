@@ -60,7 +60,7 @@ def test_no_later_step_is_allowed_on_it(seeded, s01):
         call(set_fault_cause, s01, case_id=case, cause="age", justification="Es muy viejo")
     for tool, args in (
         (find_slots, {}),
-        (request_owner_approval, {"slot_id": 1}),
+        (request_owner_approval, {}),
         (ask_owner_to_review, {"reason": "Dice que el horno es del piso."}),
     ):
         with pytest.raises(ToolError):

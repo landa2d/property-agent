@@ -232,7 +232,6 @@ def test_a_review_is_not_a_cost_approval(seeded, s01):
             (case,),
         )
         act_as(seeded, "agent")
-        seeded.execute("UPDATE cases SET state = 'slots_offered' WHERE id = %s", (case,))
         seeded.execute("UPDATE cases SET state = 'pending_owner_approval' WHERE id = %s", (case,))
 
 

@@ -118,10 +118,12 @@ def timeline(web: psycopg.Connection, case_id: int) -> list[dict]:
     """Everything that happened to a case, oldest first: state changes, messages to the owner,
     the handyman and the tenant, the owner's answers, hand-offs to a person."""
     events: list[dict] = []
-    for t in _rows(web, "SELECT to_state, actor, at FROM case_transitions WHERE case_id = %s"
-                   " ORDER BY id", (case_id,)):  # fmt: skip
-        events.append({"at": t["at"], "who": t["actor"], "kind": "state",
-                       "text": STATES.get(t["to_state"], t["to_state"])})  # fmt: skip
+    for t in _rows(web, "SELECT from_state, to_state, actor, at FROM case_transitions"
+                   " WHERE case_id = %s ORDER BY id", (case_id,)):  # fmt: skip
+        text = STATES.get(t["to_state"], t["to_state"])
+        if t["from_state"] == "pending_owner_approval" and t["to_state"] == "payer_decided":
+            text = "Approved: visit slots can be offered"  # D39
+        events.append({"at": t["at"], "who": t["actor"], "kind": "state", "text": text})
     for n in _rows(web, "SELECT recipient_type, kind, created_at FROM notifications"
                    " WHERE case_id = %s ORDER BY id", (case_id,)):  # fmt: skip
         what = NOTIFICATIONS.get(n["kind"], n["kind"].replace("_", " "))

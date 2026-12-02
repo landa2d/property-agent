@@ -140,8 +140,7 @@ def case_status(conn: psycopg.Connection, session: Session) -> str:
             (case_id,),
         ).fetchone()
         if booking:
-            what = "Visit confirmed" if booking[0] == "confirmed" else "Slot held"
-            lines.append(f"  {what}: {when(booking[1])}.")
+            lines.append(f"  Visit confirmed: {when(booking[1])}.")
         approval = conn.execute(
             "SELECT status, kind FROM approvals WHERE case_id = %s ORDER BY id DESC LIMIT 1",
             (case_id,),
@@ -149,7 +148,9 @@ def case_status(conn: psycopg.Connection, session: Session) -> str:
         if approval and approval[1] == "payer":
             lines.append(f"  Owner review of who pays: {approval[0]}.")
         elif approval:
-            lines.append(f"  Owner approval: {approval[0]}.")
+            lines.append(f"  Owner approval of the cost: {approval[0]}.")
+            if approval[0] == "approved" and state == "payer_decided":
+                lines.append("  Next: offer visit slots with find_slots.")
         if state == "slots_offered":
             offered = conn.execute(
                 "SELECT s.id, s.starts_at FROM slot_offers o JOIN slots s ON s.id = o.slot_id"

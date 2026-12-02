@@ -53,10 +53,17 @@ def test_final_states_have_no_exit_and_every_other_state_can_escalate_or_cancel(
 
 
 def test_only_owner_or_operator_decides_an_approval():
-    for to in (S.confirmed, S.closed_rejected):
+    for to in (S.payer_decided, S.closed_rejected):
         assert TRANSITIONS[(S.pending_owner_approval, to)] == {A.owner, A.operator}
     with pytest.raises(InvalidTransition, match="operator or owner"):
-        check_transition(S.pending_owner_approval, S.confirmed, A.agent)
+        check_transition(S.pending_owner_approval, S.payer_decided, A.agent)
+
+
+def test_the_owner_is_asked_before_any_slot_is_offered():
+    """D39: approval comes right after the payer; a case with slots cannot ask any more."""
+    assert (S.payer_decided, S.pending_owner_approval) in TRANSITIONS
+    assert (S.slots_offered, S.pending_owner_approval) not in TRANSITIONS
+    assert (S.pending_owner_approval, S.confirmed) not in TRANSITIONS
 
 
 # ---------------------------------------------------------------- database fixtures
@@ -64,12 +71,12 @@ def test_only_owner_or_operator_decides_an_approval():
 
 @pytest.fixture
 def boiler(seeded):
-    """t_01 (c_01, threshold 200): boiler fault, catalogue cost 280, owner pays -> approval."""
+    """t_01 (c_01, threshold 200): boiler fault, catalogue cost 280, owner pays -> approval
+    before any slot (D39)."""
     with seeded.transaction():
         _, case = new_case(seeded, "t_01", "c_01", "boiler_fault")
         decide(seeded, case, payer="owner", cause="age")
-        (slot,) = offer(seeded, case)
-    return case, slot
+    return case
 
 
 @pytest.fixture
@@ -148,7 +155,7 @@ def test_estimate_comes_from_the_catalogue(seeded):
 
 
 def test_payer_needs_cause_and_is_frozen_once_decided(seeded, boiler):
-    case, _ = boiler
+    case = boiler
     with pytest.raises(RaiseException, match="fixed once decided"), seeded.transaction():
         act_as(seeded, "agent")
         seeded.execute("UPDATE cases SET payer = 'tenant' WHERE id = %s", (case,))
@@ -164,52 +171,75 @@ def test_payer_needs_cause_and_is_frozen_once_decided(seeded, boiler):
 
 @pytest.mark.parametrize("actor", ["agent", "owner", "operator"])
 def test_cannot_confirm_above_threshold_without_approval(seeded, boiler, actor):
-    case, _ = boiler
+    case = boiler
     with pytest.raises(RaiseException), seeded.transaction():
         act_as(seeded, actor)
         seeded.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
 
 
 def test_pending_requires_an_approval_request(seeded, boiler):
-    case, _ = boiler
+    case = boiler
     with pytest.raises(RaiseException, match="no pending approval"), seeded.transaction():
         act_as(seeded, "agent")
         seeded.execute("UPDATE cases SET state = 'pending_owner_approval' WHERE id = %s", (case,))
 
 
 def test_owner_approval_flow(seeded, boiler):
-    case, slot = boiler
+    case = boiler
     with seeded.transaction():
-        approval = request_approval(seeded, case, slot)
-    assert slot_status(seeded, slot) == "held"
-    # Not approved yet: even the owner cannot confirm.
-    with pytest.raises(RaiseException, match="owner approval required"), seeded.transaction():
-        transition_case(seeded, case, S.confirmed, A.owner)
+        approval = request_approval(seeded, case)
+    # Not approved yet: even the owner cannot send it on to booking.
+    with pytest.raises(RaiseException, match="once the owner approves"), seeded.transaction():
+        transition_case(seeded, case, S.payer_decided, A.owner)
     with seeded.transaction():
         seeded.execute(
             "UPDATE approvals SET status = 'approved', decided_at = now() WHERE id = %s",
             (approval,),
         )
-        transition_case(seeded, case, S.confirmed, A.owner)
-        seeded.execute("UPDATE bookings SET status = 'confirmed' WHERE case_id = %s", (case,))
+        transition_case(seeded, case, S.payer_decided, A.owner)
+    with seeded.transaction():
+        (slot,) = offer(seeded, case)
+        book(seeded, case, slot)
     assert slot_status(seeded, slot) == "booked"
     log = seeded.execute(
         "SELECT to_state, actor FROM case_transitions WHERE case_id = %s ORDER BY id", (case,)
     ).fetchall()
-    assert log[-1] == ("confirmed", "owner")
+    assert [s for s, _ in log] == [
+        "reported", "payer_decided", "pending_owner_approval", "payer_decided",
+        "slots_offered", "confirmed",
+    ]  # fmt: skip
+    assert log[3] == ("payer_decided", "owner")
+
+
+def test_no_slot_is_ever_held(seeded, boiler, tap):
+    """D39: a case waiting for the owner gets no slots, and no booking is ever 'held'."""
+    with seeded.transaction():
+        request_approval(seeded, boiler)
+    with pytest.raises(RaiseException, match="cannot receive slot offers"), seeded.transaction():
+        offer(seeded, boiler)
+    case, slot = tap
+    with pytest.raises(RaiseException, match="no slot is held"), seeded.transaction():
+        act_as(seeded, "agent")
+        seeded.execute(
+            "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
+            " VALUES (%s, %s, 'ignored', 'held')",
+            (case, slot),
+        )
 
 
 def test_approval_for_less_than_the_estimate_is_not_enough(seeded, boiler):
-    case, slot = boiler
+    case = boiler
     with seeded.transaction():
-        approval = request_approval(seeded, case, slot)
+        approval = request_approval(seeded, case)
         seeded.execute(
             "UPDATE approvals SET status = 'approved', decided_at = now(), amount_eur = 100"
             " WHERE id = %s",
             (approval,),
         )
+        transition_case(seeded, case, S.payer_decided, A.owner)
+        offer(seeded, case)
     with pytest.raises(RaiseException, match="owner approval required"), seeded.transaction():
-        transition_case(seeded, case, S.confirmed, A.owner)
+        transition_case(seeded, case, S.confirmed, A.agent)
 
 
 def test_no_approval_needed_when_tenant_pays(seeded, tap):
@@ -221,17 +251,17 @@ def test_no_approval_needed_when_tenant_pays(seeded, tap):
 
 
 def test_agent_cannot_approve_even_writing_sql(seeded, boiler):
-    """A bug that skips check_transition still cannot confirm a pending approval."""
-    case, slot = boiler
+    """A bug that skips check_transition still cannot move a pending approval on."""
+    case = boiler
     with seeded.transaction():
-        request_approval(seeded, case, slot)
+        request_approval(seeded, case)
     with connect_agent() as agent:
         with (
             pytest.raises(RaiseException, match="not allowed for agent"),
             tenant_transaction(agent, *session("t_01")),
         ):
             agent.execute("SELECT set_config('app.actor', 'owner', true)")  # forged
-            agent.execute("UPDATE cases SET state = 'confirmed' WHERE id = %s", (case,))
+            agent.execute("UPDATE cases SET state = 'payer_decided' WHERE id = %s", (case,))
         with tenant_transaction(agent, *session("t_01")):
             transition_case(agent, case, S.cancelled, A.agent)  # allowed for the agent
             actor = agent.execute(
@@ -239,6 +269,7 @@ def test_agent_cannot_approve_even_writing_sql(seeded, boiler):
                 (case,),
             ).fetchone()[0]
     assert actor == "agent"
+    assert _state(seeded, case) == "cancelled"
 
 
 # ---------------------------------------------------------------- bookings (review finding 3)
@@ -373,16 +404,16 @@ def test_closing_a_case_releases_its_slot(seeded, tap, final):
     )
 
 
-def test_owner_rejection_releases_the_held_slot(seeded, boiler):
-    case, slot = boiler
+def test_owner_rejection_closes_the_case(seeded, boiler):
+    case = boiler
     with seeded.transaction():
-        approval = request_approval(seeded, case, slot)
+        approval = request_approval(seeded, case)
         seeded.execute(
             "UPDATE approvals SET status = 'rejected', decided_at = now() WHERE id = %s",
             (approval,),
         )
         transition_case(seeded, case, S.closed_rejected, A.owner)
-    assert slot_status(seeded, slot) == "free"
+    assert _state(seeded, case) == "closed_rejected"
 
 
 def test_at_most_three_open_cases_per_tenant(seeded):

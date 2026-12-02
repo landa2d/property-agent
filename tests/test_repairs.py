@@ -19,6 +19,7 @@ from agent.tools.repairs import (
     set_fault_cause,
 )
 from app.main import app
+from db.approvals import decide_approval
 from db.conversations import start_conversation
 from db.session import connect_agent, tenant_transaction
 from domain.models import FaultCause, Party, RepairResponsibility, TermStatus
@@ -232,11 +233,12 @@ def test_book_slot(seeded, s01):
         call(book_slot, s01, case_id=case, slot_id=slots[1], **CHOICE)
 
 
-def test_book_slot_refused_when_the_owner_must_approve(seeded, s01):
-    case, slots = offered(s01, "boiler_fault", "age")  # owner pays 280 > 200
-    with pytest.raises(ToolError, match="Owner approval required"):
-        call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
-    assert state(seeded, case) == "slots_offered"
+def test_slots_wait_for_the_owners_approval(seeded, s01):
+    """D39: owner pays 280 > 200, so the owner approves before any slot is offered."""
+    case = decided(s01, "boiler_fault", "age")
+    with pytest.raises(ToolError, match="request_owner_approval first"):
+        call(find_slots, s01, case_id=case)
+    assert state(seeded, case) == "payer_decided"
 
 
 def test_book_slot_refused_when_the_slot_was_taken(seeded, s01):
@@ -249,18 +251,34 @@ def test_book_slot_refused_when_the_slot_was_taken(seeded, s01):
 
 
 def test_request_owner_approval(seeded, s01):
-    tap, tap_slots = offered(s01)
+    tap = decided(s01)
     with pytest.raises(ToolError, match="No owner approval is needed"):
-        call(request_owner_approval, s01, case_id=tap, slot_id=tap_slots[0])
-    case, slots = offered(s01, "boiler_fault", "age")
-    result = call(request_owner_approval, s01, case_id=case, slot_id=slots[0])
+        call(request_owner_approval, s01, case_id=tap)
+    offered_tap, _ = offered(s01)
+    with pytest.raises(ToolError, match="before any slot is offered"):
+        call(request_owner_approval, s01, case_id=offered_tap)
+    case = decided(s01, "boiler_fault", "age")
+    result = call(request_owner_approval, s01, case_id=case)
     assert result["approval_id"] and state(seeded, case) == "pending_owner_approval"
-    assert slot_status(seeded, slots[0]) == "held"
+    assert "offer no slots" in result["next"]
     assert notifications(seeded, case) == [("owner", "approval_requested")]
     with pytest.raises(ToolError, match="state pending_owner_approval"):
-        call(request_owner_approval, s01, case_id=case, slot_id=slots[1])
+        call(request_owner_approval, s01, case_id=case)
     with pytest.raises(ToolError, match="waiting for the owner"):
         call(find_slots, s01, case_id=case)
+
+
+def test_after_the_owner_approves_slots_are_offered_and_booked(seeded, s01):
+    case = decided(s01, "boiler_fault", "age")
+    approval = call(request_owner_approval, s01, case_id=case)["approval_id"]
+    with seeded.transaction():
+        decide_approval(seeded, approval, "approved")
+    assert state(seeded, case) == "payer_decided"
+    slots = [s["slot_id"] for s in call(find_slots, s01, case_id=case)["slots"]]
+    assert len(slots) == 3
+    call(book_slot, s01, case_id=case, slot_id=slots[1], tenant_accepts_cost=False)
+    assert (state(seeded, case), slot_status(seeded, slots[1])) == ("confirmed", "booked")
+    assert notifications(seeded, case)[-1] == ("handyman", "booking_confirmed")
 
 
 def test_reschedule_booking(seeded, s01):
@@ -305,7 +323,7 @@ def test_tools_never_touch_another_tenants_case(seeded, s01):
         (set_fault_cause, {"cause": "age", "justification": "Es muy vieja la caldera"}),
         (find_slots, {}),
         (book_slot, {"slot_id": 1, **CHOICE}),
-        (request_owner_approval, {"slot_id": 1}),
+        (request_owner_approval, {}),
         (reschedule_booking, {"slot_id": 1}),
         (cancel_case, {}),
         (escalate, {"kind": "repair_needs_person", "reason": "Una razón cualquiera aquí."}),
@@ -316,15 +334,21 @@ def test_tools_never_touch_another_tenants_case(seeded, s01):
 
 
 def test_case_status_lists_state_slots_and_approval(seeded, s01):
-    case, slots = offered(s01, "boiler_fault", "age")
+    tap, slots = offered(s01)
+    case = decided(s01, "boiler_fault", "age")
     with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
         text = case_status(conn, s01)
-    assert f"Case {case}: boiler_fault, state slots_offered, payer owner" in text
+    assert f"Case {tap}: dripping_tap, state slots_offered, payer tenant" in text
     assert f"slot {slots[0]}" in text
-    call(request_owner_approval, s01, case_id=case, slot_id=slots[0])
+    approval = call(request_owner_approval, s01, case_id=case)["approval_id"]
     with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
         text = case_status(conn, s01)
-    assert "Slot held" in text and "Owner approval: pending" in text
+    assert "Owner approval of the cost: pending" in text
+    with seeded.transaction():
+        decide_approval(seeded, approval, "approved")
+    with connect_agent() as conn, tenant_transaction(conn, "t_01", "c_01"):
+        text = case_status(conn, s01)
+    assert "Owner approval of the cost: approved" in text and "offer visit slots" in text
 
 
 # ---------------------------------------------------------------- operator API
@@ -332,12 +356,12 @@ def test_case_status_lists_state_slots_and_approval(seeded, s01):
 
 def test_operator_approves_and_sees_escalations(seeded, s01):
     client = TestClient(app, base_url="http://localhost")
-    case, slots = offered(s01, "boiler_fault", "age")
-    approval = call(request_owner_approval, s01, case_id=case, slot_id=slots[0])["approval_id"]
+    case = decided(s01, "boiler_fault", "age")
+    approval = call(request_owner_approval, s01, case_id=case)["approval_id"]
     (listed,) = client.get("/api/operator/approvals").json()
-    assert listed["id"] == approval and listed["amount_eur"] == 280 and listed["held_slot"]
+    assert listed["id"] == approval and listed["amount_eur"] == 280
     decided_ = client.post(f"/api/operator/approvals/{approval}", json={"decision": "approved"})
-    assert decided_.json()["case_state"] == "confirmed"
+    assert decided_.json()["case_state"] == "payer_decided"
     again = client.post(f"/api/operator/approvals/{approval}", json={"decision": "rejected"})
     assert again.status_code == 409
     assert client.get("/api/operator/approvals").json() == []
@@ -348,8 +372,8 @@ def test_operator_approves_and_sees_escalations(seeded, s01):
 
 def test_operator_cannot_approve_a_cancelled_case(seeded, s01):
     client = TestClient(app, base_url="http://localhost")
-    case, slots = offered(s01, "boiler_fault", "age")
-    approval = call(request_owner_approval, s01, case_id=case, slot_id=slots[0])["approval_id"]
+    case = decided(s01, "boiler_fault", "age")
+    approval = call(request_owner_approval, s01, case_id=case)["approval_id"]
     call(cancel_case, s01, case_id=case)
     assert client.get("/api/operator/approvals").json() == []
     response = client.post(f"/api/operator/approvals/{approval}", json={"decision": "approved"})
@@ -385,21 +409,13 @@ def test_past_slots_cannot_be_booked(seeded, s01, monkeypatch):
         call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
 
 
-def test_owner_cannot_approve_a_held_slot_that_has_passed(seeded, s01, monkeypatch):
-    case, slots = offered(s01, "boiler_fault", "age")
-    approval = call(request_owner_approval, s01, case_id=case, slot_id=slots[0])["approval_id"]
-    monkeypatch.setenv("TODAY", "2027-06-01")
-    response = TestClient(app, base_url="http://localhost").post(f"/api/operator/approvals/{approval}",
-                                    json={"decision": "approved"})  # fmt: skip
-    assert response.status_code == 409 and "passed" in response.json()["detail"]
-
-
 def test_tool_results_carry_no_technician_names_or_threshold(seeded, s01):
-    case, slots = offered(s01, "boiler_fault", "age")
+    case = decided(s01, "boiler_fault", "age")
     names = [r[0] for r in seeded.execute("SELECT name FROM handymen")]
     with pytest.raises(ToolError) as refused:
-        call(book_slot, s01, case_id=case, slot_id=slots[0], **CHOICE)
-    offers = str(call(find_slots, s01, case_id=case))
+        call(find_slots, s01, case_id=case)
+    tap = decided(s01)
+    offers = str(call(find_slots, s01, case_id=tap))
     for text in (offers, str(refused.value)):
         assert not any(n.split()[0] in text for n in names)
         assert "200" not in text  # c_01's approval threshold

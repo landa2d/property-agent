@@ -209,28 +209,32 @@ def test_full_repair_flow_through_the_screens(client, seeded):
             tool_use("set_fault_cause", case_id=case, cause="age",
                      justification="Caldera de más de quince años"),
         ),
-        response(tool_use("find_slots", case_id=case)),
-        answer("La reparación la paga el propietario. Tengo estas citas."),
+        response(tool_use("request_owner_approval", case_id=case)),
+        answer("La paga el propietario; antes debe aprobar el coste.", ["c_01_09", "c_02_02"]),
     )  # fmt: skip
-    say(client, public_id, "Es muy antigua, tiene quince años.")
-    slot = seeded.execute(
-        "SELECT slot_id FROM slot_offers WHERE case_id = %s ORDER BY slot_id LIMIT 1", (case,)
-    ).fetchone()[0]
-
-    scripted(
-        response(tool_use("request_owner_approval", case_id=case, slot_id=slot)),
-        answer("He pedido la aprobación al propietario.", ["c_01_09", "c_02_02"]),
-    )
-    done = say(client, public_id, "Me viene bien la primera.")
-    assert "Esperando al propietario" in done and "Cita reservada" in done
+    done = say(client, public_id, "Es muy antigua, tiene quince años.")
+    assert "Esperando al propietario" in done
+    assert not seeded.execute("SELECT 1 FROM slot_offers WHERE case_id = %s", (case,)).fetchone()
 
     operator = client.get("/operator").text
     assert "boiler_fault" in operator and "280 EUR" in operator and "Approve" in operator
     approval = seeded.execute("SELECT id FROM approvals WHERE case_id = %s", (case,)).fetchone()[0]
+    scripted(  # the owner's answer opens a turn: the agent offers slots (D38, D39)
+        response(tool_use("find_slots", case_id=case)),
+        answer("El propietario lo ha aprobado. Tengo estas citas: ¿cuál prefieres?"),
+    )
     decided = client.post(
         f"/operator/approvals/{approval}", data={"decision": "approved"}, headers=HX
     ).text
-    assert f"case {case} is now confirmed" in decided and "No approval waiting" in decided
+    assert f"case {case} is now payer_decided" in decided and "No approval waiting" in decided
+    slot = seeded.execute(
+        "SELECT slot_id FROM slot_offers WHERE case_id = %s ORDER BY slot_id LIMIT 1", (case,)
+    ).fetchone()[0]
+    scripted(
+        response(tool_use("book_slot", case_id=case, slot_id=slot, tenant_accepts_cost=False)),
+        answer("Listo, la visita queda confirmada."),
+    )
+    say(client, public_id, "Me viene bien la primera.")
     again = client.post(
         f"/operator/approvals/{approval}", data={"decision": "rejected"}, headers=HX
     ).text
@@ -240,11 +244,12 @@ def test_full_repair_flow_through_the_screens(client, seeded):
 
     trace = client.get(f"/trace/{public_id}").text
     for expected in (
-        "Turn 1", "Turn 3", "Model call 1", "claude-sonnet-5-5", "set_fault_cause",
+        "Turn 1", "Turn 4", "Model call 1", "claude-sonnet-5-5", "set_fault_cause",
         "find_slots", "request_owner_approval", "<code>new</code> → <code>reported</code>",
-        "<code>pending_owner_approval</code> → <code>confirmed</code> by <strong>owner</strong>",
+        "<code>pending_owner_approval</code> → <code>payer_decided</code> by "
+        "<strong>owner</strong>",
         "Owner decision", "<strong>approved</strong>", "approval_requested",
-        "booking_confirmed", "Me viene bien la primera.", "He pedido la aprobación",
+        "booking_confirmed", "Me viene bien la primera.", "antes debe aprobar el coste",
     ):  # fmt: skip
         assert expected in trace, expected
     # The cited clause of this contract, with its text; another contract's clause is dropped.
@@ -293,12 +298,12 @@ def test_operator_decision_must_be_approve_or_reject(client):
 
 def test_operator_rejects_and_the_tenant_sees_it(client):
     from agent.tools.repairs import request_owner_approval
-    from tests.test_repairs import call, offered, session_for
+    from tests.test_repairs import call, decided, session_for
 
     public_id = start(client)
     s01 = session_for("t_01", "c_01")
-    case, slots = offered(s01, "boiler_fault", "age")
-    approval = call(request_owner_approval, s01, case_id=case, slot_id=slots[0])["approval_id"]
+    case = decided(s01, "boiler_fault", "age")
+    approval = call(request_owner_approval, s01, case_id=case)["approval_id"]
     page = client.post(
         f"/operator/approvals/{approval}", data={"decision": "rejected"}, headers=HX
     ).text

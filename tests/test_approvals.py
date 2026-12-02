@@ -3,7 +3,7 @@
 import pytest
 
 from db.approvals import decide_approval
-from evals.reference_flow import decide, new_case, offer, request_approval, slot_status
+from evals.reference_flow import decide, new_case, request_approval
 
 
 @pytest.fixture
@@ -12,9 +12,8 @@ def pending(seeded):
     with seeded.transaction():
         _, case = new_case(seeded, "t_01", "c_01", "boiler_fault")
         decide(seeded, case, payer="owner", cause="age")
-        (slot,) = offer(seeded, case)
-        approval = request_approval(seeded, case, slot)
-    return seeded, case, slot, approval
+        approval = request_approval(seeded, case)
+    return seeded, case, approval
 
 
 def _notifications(conn, case):
@@ -25,36 +24,32 @@ def _notifications(conn, case):
     )
 
 
-def test_approve_confirms_case_and_booking(pending):
-    conn, case, slot, approval = pending
+def test_approve_sends_the_case_back_to_booking(pending):
+    """D39: the owner approves before any slot; the agent then offers slots to the tenant."""
+    conn, case, approval = pending
     with conn.transaction():
         decide_approval(conn, approval, "approved")
-    state, booking = conn.execute(
-        "SELECT k.state, b.status FROM cases k JOIN bookings b ON b.case_id = k.id WHERE k.id = %s",
-        (case,),
-    ).fetchone()
-    assert (state, booking, slot_status(conn, slot)) == ("confirmed", "confirmed", "booked")
-    assert _notifications(conn, case) == [
-        ("handyman", "booking_confirmed"),
-        ("tenant", "approval_approved"),
-    ]
+    state = conn.execute("SELECT state FROM cases WHERE id = %s", (case,)).fetchone()[0]
+    assert state == "payer_decided"
+    assert not conn.execute("SELECT 1 FROM bookings WHERE case_id = %s", (case,)).fetchone()
+    assert _notifications(conn, case) == [("tenant", "approval_approved")]  # no handyman yet
     actor = conn.execute(
         "SELECT actor FROM case_transitions WHERE case_id = %s ORDER BY id DESC LIMIT 1", (case,)
     ).fetchone()[0]
     assert actor == "owner"
 
 
-def test_reject_closes_case_and_frees_slot(pending):
-    conn, case, slot, approval = pending
+def test_reject_closes_the_case(pending):
+    conn, case, approval = pending
     with conn.transaction():
         decide_approval(conn, approval, "rejected")
     state = conn.execute("SELECT state FROM cases WHERE id = %s", (case,)).fetchone()[0]
-    assert (state, slot_status(conn, slot)) == ("closed_rejected", "free")
+    assert state == "closed_rejected"
     assert _notifications(conn, case) == [("tenant", "approval_rejected")]
 
 
 def test_decision_only_once_and_inside_a_transaction(pending):
-    conn, _, _, approval = pending
+    conn, _, approval = pending
     with pytest.raises(RuntimeError, match="inside a transaction"):
         decide_approval(conn, approval, "approved")
     with conn.transaction():

@@ -276,14 +276,21 @@ def set_fault_cause(conn: psycopg.Connection, session: Session, args: dict) -> d
         }
     _move(conn, case["id"], S.payer_decided)
     case["payer"] = str(decision.payer)
+    approval = _needs_approval(conn, case)
     return {
         "payer": str(decision.payer),
         "rule": decision.rule,
         "clause": clause,
         "quote": quote,
         "estimate_eur": case["estimate"],
-        "owner_approval_required": _needs_approval(conn, case),
-        "next": _payer_note(case) + " Then offer slots with find_slots.",
+        "owner_approval_required": approval,
+        "next": (
+            "The owner must approve the cost before any visit is offered: call "
+            "request_owner_approval now, then tell the tenant you will offer slots once the "
+            "owner answers."
+            if approval
+            else _payer_note(case) + " Then offer slots with find_slots."
+        ),
     }
 
 
@@ -292,7 +299,12 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
     if case["state"] == S.reported:
         raise ToolError("Decide the cause first with set_fault_cause.")
     if case["state"] == S.pending_owner_approval:
-        raise ToolError("This case is waiting for the owner's approval; no new slots until then.")
+        raise ToolError("This case is waiting for the owner's approval; no slots until then.")
+    if _needs_approval(conn, case):
+        raise ToolError(
+            f"The owner must approve the cost ({case['estimate']} EUR, above what they "
+            "pre-authorised) before any visit is offered. Call request_owner_approval first."
+        )
     if case["state"] == S.pending_owner_review:
         raise ToolError(
             "The owner is reviewing who pays this case; no slots until the owner decides."
@@ -344,10 +356,8 @@ def find_slots(conn: psycopg.Connection, session: Session, args: dict) -> dict:
     return {
         "slots": [{"slot_id": s, "when": when(t)} for s, t in rows],
         "next": (
-            "Offer these. When the tenant picks one, call reschedule_booking."
-            if rebooking
-            else "Offer these. When the tenant picks one, call "
-            + ("request_owner_approval." if _needs_approval(conn, case) else "book_slot.")
+            "Offer these. When the tenant picks one, call "
+            + ("reschedule_booking." if rebooking else "book_slot.")
         ),
     }
 
@@ -367,11 +377,10 @@ def book_slot(conn: psycopg.Connection, session: Session, args: dict) -> dict:
             "to confirm they accept the cost, then call again with "
             "tenant_accepts_cost true."
         )
-    if _needs_approval(conn, case):
+    if _needs_approval(conn, case):  # cannot happen through find_slots; the DB checks it too
         raise ToolError(
-            f"Owner approval required: {case['estimate']} EUR is above the "
-            "amount the owner pre-authorised. Use "
-            "request_owner_approval with the slot the tenant chose."
+            f"Owner approval required: {case['estimate']} EUR is above the amount the owner "
+            "pre-authorised, and the owner has not approved it. Escalate (repair_needs_person)."
         )
     _move(conn, case["id"], S.confirmed)
     booking_id = conn.execute(
@@ -396,30 +405,25 @@ def book_slot(conn: psycopg.Connection, session: Session, args: dict) -> dict:
 
 
 def request_owner_approval(conn: psycopg.Connection, session: Session, args: dict) -> dict:
+    """Ask the owner to approve the cost before any visit is offered (D39)."""
     case = _case(conn, session, args["case_id"])
-    if case["state"] != S.slots_offered:
+    if case["state"] != S.payer_decided:
         raise ToolError(
-            f"Case {case['id']} is in state {case['state']}; offer slots first with find_slots."
+            f"Case {case['id']} is in state {case['state']}; the owner is asked right after "
+            "the payer is decided, before any slot is offered."
         )
     if not _needs_approval(conn, case):
         raise ToolError(
             f"No owner approval is needed (payer {case['payer']}, "
             f"{case['estimate']} EUR, within what the owner pre-authorised). "
-            "Use book_slot."
+            "Offer slots with find_slots."
         )
-    if _live_booking(conn, case["id"]):
-        raise ToolError("This case already has a booking or a held slot.")
-    slot_id, starts_at, _, handyman_id = _offered_free_slot(conn, case["id"], args["slot_id"])
     approval_id = conn.execute(
         "INSERT INTO approvals (case_id, owner_id, amount_eur)"
         " SELECT %s, owner_id, %s FROM contracts WHERE id = %s RETURNING id, owner_id",
         (case["id"], case["estimate"], session.contract_id),
     ).fetchone()
     _move(conn, case["id"], S.pending_owner_approval)
-    conn.execute(
-        "INSERT INTO bookings (case_id, slot_id, handyman_id, status) VALUES (%s, %s, %s, 'held')",
-        (case["id"], slot_id, handyman_id),
-    )
     _notify(
         conn,
         case["id"],
@@ -428,13 +432,11 @@ def request_owner_approval(conn: psycopg.Connection, session: Session, args: dic
         "approval_requested",
         approval_id=approval_id[0],
         amount_eur=case["estimate"],
-        starts_at=starts_at.isoformat(),
     )
     return {
         "approval_id": approval_id[0],
-        "held_slot": when(starts_at),
-        "next": "Tell the tenant the slot is held and the owner must approve the cost; the "
-        "visit is not confirmed until then.",
+        "next": "Tell the tenant the owner must approve the cost first and that you will offer "
+        "visit slots as soon as the owner answers. Nothing is booked yet; offer no slots now.",
     }
 
 
@@ -586,7 +588,7 @@ TOOLS = [
         description=(
             "Offer up to 3 free visits by a technician with the right skill for the tenant's "
             "area, earliest first. Call again for more options. Also the first step to "
-            "reschedule a confirmed visit."
+            "reschedule a confirmed visit. Refused while the owner must still approve the cost."
         ),
         properties={
             **CASE_ID,
@@ -602,7 +604,7 @@ TOOLS = [
         name="book_slot",
         description=(
             "Confirm the visit on the slot the tenant chose. Refused if the tenant pays and "
-            "has not accepted the cost, or if the owner must approve first."
+            "has not accepted the cost."
         ),
         properties={
             **CASE_ID,
@@ -618,12 +620,12 @@ TOOLS = [
     Tool(
         name="request_owner_approval",
         description=(
-            "Hold the slot the tenant chose and ask the owner to approve the cost, when the "
-            "owner pays and the cost is above what they pre-authorised. Nothing is confirmed "
-            "until the owner decides."
+            "Ask the owner to approve the cost, when the owner pays and the cost is above what "
+            "they pre-authorised. Call it right after set_fault_cause, before offering any "
+            "slot; slots are offered once the owner approves."
         ),
-        properties={**CASE_ID, **SLOT_ID},
-        required=("case_id", "slot_id"),
+        properties=CASE_ID,
+        required=("case_id",),
         run=request_owner_approval,
     ),
     Tool(
@@ -650,7 +652,7 @@ TOOLS = [
     Tool(
         name="cancel_case",
         description=(
-            "Cancel a repair case and its visit or held slot, when the tenant asks to cancel "
+            "Cancel a repair case and its visit, when the tenant asks to cancel "
             "or the case was opened for the wrong fault. Confirm with the tenant first."
         ),
         properties=CASE_ID,

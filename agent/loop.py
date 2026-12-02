@@ -55,7 +55,8 @@ EVENT_INSTRUCTION = (
     "This turn has no new message from the tenant: the system opened it because something "
     "changed in their repair cases. Tell the tenant briefly what changed and what happens next, "
     "taking the facts from the repair cases above, which are the source of truth. If the case "
-    "now needs a visit, you may offer slots; booking, cancelling or opening anything waits for "
+    "now needs a visit (the owner approved the cost, or now pays), call find_slots and offer "
+    "the slots so the tenant can pick one; booking, cancelling or opening anything waits for "
     "the tenant's next message. Ask nothing you do not need. Write in the language of the "
     "tenant's own last message."
 )

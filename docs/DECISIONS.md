@@ -761,3 +761,18 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
   - **Recorded, not fixed:** a notice waits in the web server's shared thread pool (up to 90 s), acceptable for a local demo, a job queue at scale (`docs/at-scale.md`); the team's reply uses the admin connection like the owner's decisions (D26), a narrow `staff_writer` role belongs with staff accounts.
 - Out of scope, recorded: marking a visit as done (a new case state), real delivery of the notifications, and a login that would tell who in the team answered (`docs/at-scale.md`).
 
+## D39 — The owner approves the cost before any slot is offered
+
+**Status:** decided (2026-12-02), at the user's request; supersedes the order in D5 and the held slot of D9.
+
+**Context.** Until now the tenant picked a slot first; when the owner had to approve the cost, that slot was held until the owner answered. In a demo with a property manager this read backwards: the tenant chooses a time for a visit that may never happen, the handyman's slot is blocked meanwhile, and the slot may pass before the owner answers (which needed its own refusal).
+
+**Decision.**
+- When the owner pays and the estimate is above the owner's threshold, the agent asks the owner **right after code decides the payer**, before offering any slot: `payer_decided → pending_owner_approval` (agent, `request_owner_approval(case_id)`, no slot argument).
+- **Approve** sends the case back to `payer_decided` (owner or operator). The tenant is notified and, through the system notice of D38, the agent offers slots in the same chat; the tenant picks one and `book_slot` confirms it and notifies the handyman, as for any case. **Reject** closes the case (`closed_rejected`), as before.
+- Enforced in three places, each tested: the tools (`find_slots` refuses while the approval is needed and not granted; `request_owner_approval` only from `payer_decided`), the domain transition table, and the DB (migration `0017`: the transitions table, a case leaves `pending_owner_approval` for `payer_decided` only with an approved cost approval, and a `held` booking is refused). The rule that a case above the threshold cannot be `confirmed` without an approval for at least the estimate is unchanged.
+- An approved review of who pays (D28) still counts as the owner agreeing to the amount, so it needs no second approval.
+- No slot is ever held now. The `held` value stays in the column checks for history; the migration cancels any held booking left from the old order (the request itself stays pending).
+- The decision-flow diagram follows the new order (threshold check right after the payer, then slots), and so do the system prompt (one step reordered), the event-turn instruction (after an approval, call `find_slots` and offer), the notices, the operator screen (no "held slot" column) and the case timeline ("Approved: visit slots can be offered").
+- **Evals.** No scenario's expected outcome changes: F-APPROVAL-01 still expects an approval request, a pending case and no confirmed booking. The oracle agent and the `pending_approval` fixture follow the new order. The system prompt changed, so the README results come from the old order until the next `make eval`.
+

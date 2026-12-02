@@ -18,9 +18,9 @@ log = logging.getLogger(__name__)
 
 NOTICES = {
     ("cost", "approved"): "El propietario ha aprobado el coste de la reparación «{repair}» "
-    "(caso {case}). La visita queda confirmada.",
+    "(caso {case}). Ya se pueden ofrecer huecos para la visita del técnico.",
     ("cost", "rejected"): "El propietario ha rechazado el coste de la reparación «{repair}» "
-    "(caso {case}). El caso queda cerrado y el hueco que estaba reservado se libera.",
+    "(caso {case}). El caso queda cerrado.",
     ("payer", "approved"): "El propietario ha revisado quién paga la reparación «{repair}» "
     "(caso {case}) y la pagará él.",
     ("payer", "rejected"): "El propietario ha revisado quién paga la reparación «{repair}» "

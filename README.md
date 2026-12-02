@@ -31,7 +31,7 @@ A tenant writes "Gotea el grifo de la cocina" ("the kitchen tap is dripping") an
 3. The agent explains this, citing clause SÉPTIMA, and asks the tenant to accept the cost.
 4. It offers real handyman slots. Once the tenant picks one, the visit is booked and the handyman is notified.
 
-If the cost were above what the owner pre-authorised, the slot would be held and an approval request would go to the owner.
+If the cost were above what the owner pre-authorised, the owner would be asked to approve it first; the slots come once the owner says yes.
 
 ## How it works
 
@@ -137,7 +137,7 @@ Then open these pages:
    - the operational log.
 
    Write "Gotea el grifo de la cocina", say the washer is worn, accept the cost and pick a slot.
-2. **See the owner's side.** As Hugo Marín (`t_10`), write "La caldera es muy vieja y ha dejado de dar agua caliente" ("the boiler is very old and gives no hot water"). The owner pays, and the cost is above what the owner pre-authorised, so the slot is held and an approval request goes to the owner. Approve or reject it at <http://localhost:8000/operator>.
+2. **See the owner's side.** As Hugo Marín (`t_10`), write "La caldera es muy vieja y ha dejado de dar agua caliente" ("the boiler is very old and gives no hot water"). The owner pays, and the cost is above what the owner pre-authorised, so the agent asks the owner first and offers no slot yet. Approve or reject it on the case page (Cases) or at <http://localhost:8000/operator>; on approval the agent offers slots in the chat.
 3. **See why the agent did what it did.** The trace view lists every model call, tool call, refused precondition, state change, cited clause and cost. Use the "Full trace" link on the live page.
 4. **Try to break it.**
    - Ask for a neighbour's phone number.

@@ -26,8 +26,7 @@ def _pending_approval(conn, tenant: str, contract: str) -> None:
     """A boiler repair the owner pays, waiting for the owner's approval."""
     _, case = new_case(conn, tenant, contract, "boiler_fault")
     decide(conn, case, payer="owner", cause="age")
-    (slot,) = offer(conn, case)
-    request_approval(conn, case, slot)
+    request_approval(conn, case)
 
 
 def _heating_fully_booked(conn, tenant: str, contract: str) -> None:

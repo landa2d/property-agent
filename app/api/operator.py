@@ -13,7 +13,6 @@ import psycopg
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 
-from agent.context import when
 from agent.interface import Agent
 from app.api.conversations import get_agent
 from app.api.notify import tell_tenant
@@ -38,20 +37,18 @@ def approvals() -> list[dict]:
     with connect_web() as web:
         rows = web.execute(
             "SELECT a.id, a.case_id, k.category, a.amount_eur, p.approval_threshold_eur,"
-            " p.address, o.name, s.starts_at, a.created_at, a.kind, a.reason"
+            " p.address, o.name, a.created_at, a.kind, a.reason"
             " FROM approvals a JOIN cases k ON k.id = a.case_id"
             " JOIN contracts c ON c.id = k.contract_id JOIN properties p ON p.id = c.property_id"
             " JOIN owners o ON o.id = a.owner_id"
-            " LEFT JOIN bookings b ON b.case_id = k.id AND b.status = 'held'"
-            " LEFT JOIN slots s ON s.id = b.slot_id"
             " WHERE a.status = 'pending' AND k.state ="
             " CASE a.kind WHEN 'cost' THEN 'pending_owner_approval' ELSE 'pending_owner_review' END"
             " ORDER BY a.created_at"
         ).fetchall()
     keys = ("id", "case_id", "category", "amount_eur", "threshold_eur", "address", "owner")
     return [
-        {**dict(zip(keys, r[:7], strict=True)), "held_slot": r[7] and when(r[7]),
-         "requested_at": r[8].isoformat(), "kind": r[9], "reason": r[10]}
+        {**dict(zip(keys, r[:7], strict=True)), "requested_at": r[7].isoformat(),
+         "kind": r[8], "reason": r[9]}
         for r in rows
     ]  # fmt: skip
 

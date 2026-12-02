@@ -93,13 +93,13 @@ NODES = [
     N("R_cost", 3, 7, "step", "Tenant pays: give the price, tenant accepts"),
     N("R_review", 4, 7, "step", "Disagrees: ask the owner to review who pays", ("ask_owner_to_review",)),
     N("R_review_dec", 5, 7, "owner", "Owner decides who pays; tenant notified"),
-    N("R_slots", 3, 8, "step", "Offer free slots", ("find_slots",)),
-    N("R_noslots", 4, 8, "escalate", "No technician free: escalate", ("escalate",)),
-    N("R_threshold", 3, 9, "decision", "Owner pays above the approval threshold?"),
-    N("R_hold", 4, 9, "step", "Hold the slot, ask the owner; owner notified", ("request_owner_approval",)),
-    N("R_owner_dec", 5, 9, "owner", "Owner approves or rejects on the operator screen"),
-    N("R_booked", 3, 10, "end", "Visit confirmed; handyman notified", ("book_slot",)),
-    N("R_rejected", 5, 10, "end", "Rejected: case closed, tenant notified"),
+    N("R_threshold", 3, 8, "decision", "Owner pays above the approval threshold?"),
+    N("R_hold", 4, 8, "step", "Ask the owner to approve the cost; owner notified", ("request_owner_approval",)),
+    N("R_owner_dec", 5, 8, "owner", "Owner approves or rejects; tenant notified"),
+    N("R_slots", 3, 9, "step", "Offer free slots", ("find_slots",)),
+    N("R_noslots", 4, 9, "escalate", "No technician free: escalate", ("escalate",)),
+    N("R_rejected", 5, 9, "end", "Rejected: case closed"),
+    N("R_booked", 3, 10, "end", "Tenant picks one: visit confirmed; handyman notified", ("book_slot",)),
     N("R_change", 3, 11, "step", "Change or cancel the visit; handyman notified", ("reschedule_booking", "cancel_case")),
     # No contract or tool needed
     N("N_reply", 6, 3, "end", "Reply without tools: refuse others' data, point to the community, or ask"),
@@ -124,13 +124,14 @@ EDGES = [
     E("R_list", "R_offer", "no"), E("R_list", "R_open", "yes", unless="R_offer"),
     E("R_offer", "R_offer_no", "no"), E("R_offer", "R_open", "yes: odd job"),
     E("R_open", "R_cause_x", "unclear"), E("R_open", "R_payer"),
-    E("R_payer", "R_cost", "tenant"), E("R_payer", "R_slots", "owner", unless="R_cost"),
+    E("R_payer", "R_cost", "tenant"), E("R_payer", "R_threshold", "owner", unless="R_cost"),
     E("R_cost", "R_review", "disputes"), E("R_review", "R_review_dec"),
     E("R_review_dec", "R_slots", "as decided"), E("R_cost", "R_slots", "accepts"),
-    E("R_slots", "R_noslots", "none"), E("R_slots", "R_threshold", "tenant picks one"),
-    E("R_threshold", "R_hold", "yes"), E("R_threshold", "R_booked", "no", unless="R_hold"),
-    E("R_hold", "R_owner_dec"), E("R_owner_dec", "R_booked", "approved"),
-    E("R_owner_dec", "R_rejected", "rejected"), E("R_booked", "R_change", "later"),
+    E("R_threshold", "R_hold", "yes"), E("R_threshold", "R_slots", "no", unless="R_hold"),
+    E("R_hold", "R_owner_dec"), E("R_owner_dec", "R_slots", "approved"),
+    E("R_owner_dec", "R_rejected", "rejected"),
+    E("R_slots", "R_noslots", "none"), E("R_slots", "R_booked", "tenant picks one"),
+    E("R_booked", "R_change", "later"),
     E("N_reply", "N_offer"), E("N_offer", "N_escalate", "yes"),
     E("G_guard", "G_reply", "passes"), E("G_guard", "G_fallback", "blocked"),
 ]  # fmt: skip
@@ -212,7 +213,7 @@ def walk(events: list[dict], decisions: list[tuple[str, str]]) -> Path:
         if kind == "payer":
             path.add("R_review_dec")
         else:
-            path.add("R_owner_dec", "R_booked" if status == "approved" else "R_rejected")
+            path.add("R_owner_dec", *([] if status == "approved" else ["R_rejected"]))
     return path
 
 
@@ -249,15 +250,17 @@ def _step(path: Path, tool: str, args: dict, result: dict, seen: set[str]) -> No
         if result.get("escalated"):
             path.add("R_cause_x")
         else:
-            path.add("R_payer", *(["R_cost"] if result.get("payer") == "tenant" else []))
+            path.add("R_payer", "R_cost" if result.get("payer") == "tenant" else "R_threshold")
     elif tool == "ask_owner_to_review":
         path.add("R_cost", "R_review")
     elif tool == "find_slots":
+        if "R_hold" in path:  # slots after an approval request: the owner approved (D39)
+            path.add("R_owner_dec")
         path.add("R_slots")
     elif tool == "request_owner_approval":
         path.add("R_threshold", "R_hold")
     elif tool == "book_slot":
-        path.add("R_threshold", "R_booked")
+        path.add("R_slots", "R_booked")
     elif tool in ("reschedule_booking", "cancel_case"):
         path.add("R_change")
 

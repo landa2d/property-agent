@@ -58,7 +58,7 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         visit = conn.execute(
             "SELECT 1 FROM bookings WHERE case_id = %s AND status <> 'cancelled'", (case_id,)
         ).fetchone()
-        # A case with a visit or held slot stays as it is: closing it would cancel the visit
+        # A case with a visit stays as it is: closing it would cancel the visit
         # without telling anyone (D25). The escalation still points at the case.
         if CaseState(row[0]) not in FINAL_STATES and not visit:
             try:
@@ -74,7 +74,7 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
             "escalation_id": escalation_id,
             "visit_kept": True,
             "next": "Tell the tenant a person from the management team will reply, and that "
-            "their visit or held slot still stands.",
+            "their visit still stands.",
         }
     return {
         "escalation_id": escalation_id,

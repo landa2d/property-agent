@@ -90,8 +90,8 @@ def book(conn, case: int, slot: int) -> int:
     ).fetchone()[0]
 
 
-def request_approval(conn, case: int, slot: int) -> int:
-    """Ask the owner, hold the slot, move the case to pending_owner_approval."""
+def request_approval(conn, case: int) -> int:
+    """Ask the owner to approve the cost, before any slot (D39): pending_owner_approval."""
     act_as(conn, "agent")
     approval = conn.execute(
         "INSERT INTO approvals (case_id, owner_id, amount_eur)"
@@ -100,11 +100,6 @@ def request_approval(conn, case: int, slot: int) -> int:
         (case,),
     ).fetchone()[0]
     conn.execute("UPDATE cases SET state = 'pending_owner_approval' WHERE id = %s", (case,))
-    conn.execute(
-        "INSERT INTO bookings (case_id, slot_id, handyman_id, status)"
-        " VALUES (%s, %s, 'ignored', 'held')",
-        (case, slot),
-    )
     return approval
 
 

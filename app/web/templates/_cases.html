@@ -9,7 +9,7 @@
     <dl>
       {% if c.payer %}<dt>Paga</dt><dd>{{ labels.PAYERS[c.payer] }}</dd>{% endif %}
       {% if c.estimate is not none %}<dt>Presupuesto</dt><dd>{{ c.estimate }} €</dd>{% endif %}
-      {% if c.visit %}<dt>{{ "Visita" if c.booking == "confirmed" else "Cita reservada" }}</dt><dd>{{ c.visit }}</dd>{% endif %}
+      {% if c.visit %}<dt>Visita</dt><dd>{{ c.visit }}</dd>{% endif %}
       {% if c.approval and c.review %}<dt>Revisión del propietario</dt><dd>{{ labels.REVIEWS[c.approval] }}</dd>
       {% elif c.approval %}<dt>Aprobación</dt><dd>{{ labels.APPROVALS[c.approval] }}</dd>{% endif %}
     </dl>

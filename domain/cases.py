@@ -34,10 +34,11 @@ TRANSITIONS: dict[tuple[CaseState, CaseState], frozenset[Actor]] = {
     (S.reported, S.payer_decided): frozenset({A.agent}),
     (S.payer_decided, S.slots_offered): frozenset({A.agent}),
     (S.slots_offered, S.slots_offered): frozenset({A.agent}),  # offer more slots
-    (S.slots_offered, S.pending_owner_approval): frozenset({A.agent}),
-    (S.slots_offered, S.confirmed): frozenset({A.agent}),  # no approval needed
+    (S.slots_offered, S.confirmed): frozenset({A.agent}),
+    # Above the owner's limit the owner approves the cost first; slots come after (D39).
+    (S.payer_decided, S.pending_owner_approval): frozenset({A.agent}),
     # Only the owner (or an operator acting for them) decides an approval.
-    (S.pending_owner_approval, S.confirmed): frozenset({A.owner, A.operator}),
+    (S.pending_owner_approval, S.payer_decided): frozenset({A.owner, A.operator}),
     (S.pending_owner_approval, S.closed_rejected): frozenset({A.owner, A.operator}),
     (S.confirmed, S.slots_offered): frozenset({A.agent}),  # reschedule: offer new slots
     # The tenant disputes paying: the owner reviews, then the case goes back to payer_decided
