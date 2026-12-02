@@ -27,6 +27,7 @@ CATEGORIES = {
     "roller_blind": "Persiana",
     "cabinet_door": "Puerta de armario",
     "odd_job": "Manitas (trabajo no incluido)",
+    "other_appliance": "Electrodoméstico del piso",
 }
 
 PAYERS = {"owner": "el propietario", "tenant": "tú"}

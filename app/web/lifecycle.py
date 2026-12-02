@@ -124,6 +124,9 @@ def timeline(web: psycopg.Connection, case_id: int) -> list[dict]:
         text = STATES.get(t["to_state"], t["to_state"])
         if t["from_state"] == "pending_owner_approval" and t["to_state"] == "payer_decided":
             text = "Approved: visit slots can be offered"  # D39
+        if t["from_state"] == "escalated" and t["to_state"] in ("payer_decided", "cancelled"):
+            text = ("Back to booking after the team's approval" if t["to_state"] == "payer_decided"
+                    else "Cancelled by the team")  # D43  # fmt: skip
         events.append({"at": t["at"], "who": t["actor"], "kind": "state", "text": text})
     for n in _rows(web, "SELECT recipient_type, kind, created_at FROM notifications"
                    " WHERE case_id = %s ORDER BY id", (case_id,)):  # fmt: skip
@@ -135,6 +138,15 @@ def timeline(web: psycopg.Connection, case_id: int) -> list[dict]:
         what = f"the cost ({a['amount_eur']} €)" if a["kind"] == "cost" else "who pays"
         events.append({"at": a["decided_at"], "who": "owner", "kind": "answer",
                        "text": f"Owner answered on {what}: {a['status']}"})  # fmt: skip
+    for d in _rows(web, "SELECT decision, decided_by, decided_at, owner_asked_at, payer,"
+                   " estimate_eur FROM escalations WHERE case_id = %s", (case_id,)):  # fmt: skip
+        if d["owner_asked_at"]:
+            events.append({"at": d["owner_asked_at"], "who": "operator", "kind": "answer",
+                           "text": "The team passed it to the owner"})  # fmt: skip
+        if d["decision"] and d["decided_by"] == "team":
+            terms = f": {d['payer']} pays {d['estimate_eur']} €" if d["payer"] else ""
+            events.append({"at": d["decided_at"], "who": "operator", "kind": "answer",
+                           "text": f"The team {d['decision']} it{terms}"})  # fmt: skip
     for e in _rows(web, "SELECT reason, created_at FROM escalations WHERE case_id = %s",
                    (case_id,)):  # fmt: skip
         by_code = e["reason"].startswith(

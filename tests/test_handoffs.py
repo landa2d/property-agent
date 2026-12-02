@@ -198,3 +198,8 @@ def test_the_team_decides_in_the_live_view_and_the_tenant_is_told(client, seeded
     assert "la paga el propietario" in notice and "150 €" in notice
     assert STUB_NEWS in client.get(f"/chat/{public_id}").text
     assert state(seeded, case) == "payer_decided"
+    story = client.get(f"/cases/{case}").text.split("What happened", 1)[1]
+    assert story.index("The team approved it: owner pays 150 €") < story.index(
+        "Back to booking after the team"
+    )
+    assert "Electrodoméstico del piso" in notice
