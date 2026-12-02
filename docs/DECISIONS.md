@@ -789,4 +789,8 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - **Under the hood**, in tabs: the decision path, the database rows and the log (the tab is remembered in the browser).
 - Every panel but the chat refreshes every 1.5 s; the case panel waits while a button in it has focus.
 - `web_reader` now reads `slot_offers` (case and slot ids only; migration `0018`), to mark the offered slots. It still cannot read the catalogue, the handymen's phones or anything it could not before.
+- **Independent security review (D39, D40).** No critical, high or medium finding: forged SQL as `agent_app` (confirming without approval, posing as the owner, writing approvals, a held booking) is refused by the DB, and the web route keeps the HX-Request and approval-id checks. Low, recorded:
+  - A case left in `slots_offered` by the old order (owner pays, above the threshold, not approved) can now only be escalated or cancelled. It fails closed; none existed in the demo database when 0017 ran, and the eval database is reseeded.
+  - A pending cost approval forged on a case outside `pending_owner_approval` would show a question the owner cannot answer (409) and block real requests for that case. It needs admin SQL; nothing is bypassed.
+  - The calendar now shows nothing, instead of failing, for a category the seeded catalogue does not know.
 

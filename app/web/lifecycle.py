@@ -253,7 +253,10 @@ def calendar(web: psycopg.Connection, conversation_id: int) -> dict | None:
     if found is None:
         return None
     case_id, category_name, zone = found
-    skill = load_reference().repair_catalog[category_name].required_skill  # seeded, as the tools
+    entry = load_reference().repair_catalog.get(category_name)  # seeded, as the tools read it
+    if entry is None:  # a category the seeds do not know: no calendar rather than an error
+        return None
+    skill = entry.required_skill
     earliest = dt.datetime.combine(get_settings().today + dt.timedelta(days=1), dt.time(), MADRID)
     select = (
         "SELECT s.id, s.starts_at, s.ends_at, s.status, h.id AS handyman_id, h.name AS handyman,"
