@@ -33,7 +33,7 @@ from db.session import connect_agent, tenant_transaction
 MAX_MODEL_CALLS = 12  # per turn; hitting it escalates (SPEC §6.1)
 MAX_TOKENS = 4096
 # Tools that can escalate; after a turn's first escalation they are refused (D21, D25).
-ESCALATING_TOOLS = ("escalate", "open_case", "set_fault_cause")
+ESCALATING_TOOLS = ("escalate", "open_case", "set_fault_cause", "ask_owner_permission")
 # The reply ends with the clauses it relies on: <citas>c_01_02, c_01_09</citas>. Code reads and
 # removes the line. (Structured output made the model loop on tool calls instead of answering:
 # D23.)

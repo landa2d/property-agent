@@ -189,3 +189,12 @@ def test_a_lease_answer_after_a_repair_still_lights_the_lease_branch():
     path = walk(events, [])
     assert {"R_open", "R_payer", "L_read", "L_answer"} <= set(path.order)
     assert path.order.index("R_open") < path.order.index("L_answer")
+
+
+def test_a_request_to_the_owner_path():
+    path = walk(
+        [call(1, "ask_owner_permission"), reply(1, cited=["c_14_04"])], [("request", "approved")]
+    )
+    assert {"L_read", "L_settles", "L_ask", "L_owner_dec"} <= set(path.order)
+    edges = {(e["e"].src, e["e"].dst): e["lit"] for e in diagram(path)["edges"]}
+    assert edges[("L_settles", "L_ask")] and edges[("L_ask", "L_owner_dec")]

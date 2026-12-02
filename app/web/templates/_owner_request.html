@@ -1,0 +1,17 @@
+{# One request to the owner (D42), with the owner's buttons while it waits. `r` from
+   lifecycle.owner_requests. #}
+<article class="live-case owner-request">
+  <h3>Request #{{ r.id }} · {{ r.label }} <span class="pill state-pill st-{{ 'pending_owner_approval' if r.status == 'pending' else ('confirmed' if r.status == 'approved' else 'closed_rejected') }}">{{ "waiting for the owner" if r.status == "pending" else r.status }}</span></h3>
+  <p class="muted small">Owner {{ r.owner | person }} · asked {{ r.created_at | madrid("%d %b %H:%M") }}{% if r.decided_at %} · answered {{ r.decided_at | madrid("%d %b %H:%M") }}{% endif %}</p>
+  <blockquote>{{ r.request }}</blockquote>
+  {% if r.status == "pending" %}
+  <div class="to-check owner-ask">
+    <div><strong>The owner has a request waiting</strong>
+      <p class="small">The lease leaves this to the owner. The management team sees it too. Answer as the owner:</p></div>
+    <form class="confirm-row" hx-post="/requests/{{ r.id }}/owner" hx-target="#live-case" hx-swap="innerHTML">
+      <button name="decision" value="approved">Approve</button>
+      <button name="decision" value="rejected" class="secondary">Reject</button>
+    </form>
+  </div>
+  {% endif %}
+</article>

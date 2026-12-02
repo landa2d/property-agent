@@ -85,7 +85,7 @@ def test_the_demo_cycle_in_the_live_view(client, seeded):  # noqa: F811
     and the one the tenant picks is booked, with the handyman told."""
     public_id = start(client)
     conv = internal_id(seeded, public_id)
-    assert "No repair case yet" in client.get(f"/live/{public_id}/case").text
+    assert "Nothing for the owner or the team yet" in client.get(f"/live/{public_id}/case").text
     assert "appears once there is a repair case" in client.get(f"/live/{public_id}/calendar").text
     scripted(
         response(

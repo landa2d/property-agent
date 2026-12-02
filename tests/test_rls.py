@@ -258,6 +258,7 @@ WEB_TABLES = {
     "slots", "approvals", "escalations", "notifications",
     "contract_terms",  # the database screen (D37)
     "slot_offers",  # the live view's calendar (D40)
+    "owner_requests",  # requests to the owner (D42)
 }  # fmt: skip
 WEB_COLUMNS = {"handymen": {"id", "name", "skills", "zones"}}  # no phone (D37)
 

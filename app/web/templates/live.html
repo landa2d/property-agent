@@ -16,7 +16,7 @@
     <iframe src="/chat/{{ public_id }}?embed=1" title="Tenant chat"></iframe>
   </section>
   <section class="live-panel tall">
-    <h2><span class="num">2</span> Case <small>what the management sees · answer as the owner here</small></h2>
+    <h2><span class="num">2</span> Cases and requests <small>what the management sees · answer as the owner here</small></h2>
     <div id="live-case" class="live-body" hx-get="/live/{{ public_id }}/case" hx-trigger="load, every {{ poll_ms }}ms [!document.activeElement.closest('#live-case form')]"></div>
   </section>
   <section class="live-panel">

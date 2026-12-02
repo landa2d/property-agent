@@ -15,6 +15,7 @@ from db.cases import CaseNotFound, transition_case
 from db.conversations import escalate as create_escalation
 from domain.cases import FINAL_STATES, Actor, CaseState, InvalidTransition
 from domain.models import FIELDS
+from domain.requests import PERMISSION_FIELDS
 
 KINDS = {
     "contract_silent_or_ambiguous": "the contract does not settle the tenant's question",
@@ -47,6 +48,13 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
                 "is about something this field does not cover (how the rent is updated, leaving "
                 "before the end date), escalate again without `field`."
             )
+    # Checked after a stated field is refused: then the clause is the answer (D42).
+    if field in PERMISSION_FIELDS and kind in ("contract_silent_or_ambiguous",
+                                                "management_decision"):  # fmt: skip
+        raise ToolError(
+            "A pet, subletting or works is the owner's to allow: if the contract leaves it to "
+            "the owner or does not settle it, use ask_owner_permission instead. Nothing was sent."
+        )
     case_id = args.get("case_id")
     if case_id is not None:
         row = conn.execute(

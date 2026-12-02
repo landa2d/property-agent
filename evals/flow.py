@@ -78,6 +78,8 @@ NODES = [
     N("L_silent", 1, 4, "escalate", "Escalate: the contract is silent or leaves it open", ("escalate",)),
     N("L_answer", 0, 5, "end", "Answer, or refuse, citing the clause"),
     N("L_disagree", 0, 6, "decision", "Tenant disagrees? Offer once to ask the owner"),
+    N("L_ask", 1, 5, "step", "Pet, subletting or works the owner must allow: ask the owner", ("ask_owner_permission",)),
+    N("L_owner_dec", 1, 6, "owner", "Owner allows or refuses; tenant told in the chat"),
     # Decisions only a person can make
     N("P_say", 2, 3, "step", "Promise nothing; say what the contract gives"),
     N("P_escalate", 2, 4, "escalate", "Escalate: for the owner or the management to decide", ("escalate",)),
@@ -119,6 +121,7 @@ EDGES = [
     E("topic", "L_read", "lease question"), E("topic", "P_say", "promise or legal"),
     E("topic", "R_urgent", "fault or job"), E("topic", "N_reply", "nothing to look up"),
     E("L_read", "L_settles"), E("L_settles", "L_answer", "yes"), E("L_settles", "L_silent", "no"),
+    E("L_settles", "L_ask", "owner's to allow"), E("L_ask", "L_owner_dec"),
     E("L_answer", "L_disagree"), E("L_disagree", "P_escalate", "yes"),
     E("P_say", "P_escalate", "a person decides"),
     E("R_urgent", "R_urgent_x", "yes"), E("R_urgent", "R_list", "no"),
@@ -146,7 +149,7 @@ ERROR_NODE = {
     "get_contract_terms": "L_read", "get_clause": "L_read", "open_case": "R_open",
     "set_fault_cause": "R_open", "find_slots": "R_slots", "book_slot": "R_booked",
     "request_owner_approval": "R_hold", "ask_owner_to_review": "R_review",
-    "tenant_pays_instead": "R_instead",
+    "tenant_pays_instead": "R_instead", "ask_owner_permission": "L_ask",
     "reschedule_booking": "R_change", "cancel_case": "R_change", "escalate": "P_escalate",
 }  # fmt: skip
 
@@ -213,7 +216,9 @@ def walk(events: list[dict], decisions: list[tuple[str, str]]) -> Path:
         if blocked:
             path.add("G_guard", "G_fallback")
     for kind, status in decisions:
-        if kind == "payer":
+        if kind == "request":
+            path.add("L_owner_dec")
+        elif kind == "payer":
             path.add("R_review_dec")
         else:
             path.add("R_owner_dec", *([] if status == "approved" else ["R_rejected"]))
@@ -223,6 +228,8 @@ def walk(events: list[dict], decisions: list[tuple[str, str]]) -> Path:
 def _step(path: Path, tool: str, args: dict, result: dict, seen: set[str]) -> None:
     if tool in ("get_contract_terms", "get_clause"):
         path.add("L_read")
+    elif tool == "ask_owner_permission":
+        path.add("L_read", "L_settles", "L_ask")
     elif tool == "escalate":
         kind = args.get("kind")
         if kind == "contract_silent_or_ambiguous":
@@ -281,9 +288,11 @@ def load(conn: psycopg.Connection, conversation_id: int) -> tuple[list[dict], li
         )
     ]
     decisions = conn.execute(
-        "SELECT a.kind, a.status FROM approvals a JOIN cases k ON k.id = a.case_id"
-        " WHERE k.conversation_id = %s AND a.decided_at IS NOT NULL ORDER BY a.decided_at",
-        (conversation_id,),
+        "SELECT kind, status FROM (SELECT a.kind, a.status, a.decided_at FROM approvals a"
+        " JOIN cases k ON k.id = a.case_id WHERE k.conversation_id = %(c)s"
+        " UNION ALL SELECT 'request', status, decided_at FROM owner_requests"
+        " WHERE conversation_id = %(c)s) d WHERE decided_at IS NOT NULL ORDER BY decided_at",
+        {"c": conversation_id},
     ).fetchall()
     return events, [tuple(d) for d in decisions]
 

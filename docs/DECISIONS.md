@@ -809,3 +809,18 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - Evals: no scenario changes. The system prompt and the event instruction changed, so the README results predate D39–D41 until the next `make eval`.
 - **Independent security review.** No critical, high or medium finding: forged SQL as `agent_app` could not make the tenant pay without a rejection, make the owner pay, raise the case limit, change the link or payer later, or act in a system-opened turn. Fixed: the DB's refusal for a case after a rejection gave different messages for another tenant's rejected and other cases; it now gives one (migration `0020`). Recorded: the repair cases text names the tool to the model, as it already did for `find_slots` (the notice the tenant sees names none, tested); `tenant_accepts_cost` is the model's word that the tenant accepted, the same trust as `book_slot`, which asks again before booking.
 
+## D42 — Requests to the owner for a pet, subletting or works
+
+**Status:** decided (2026-12-02), at the user's request: anything only the owner can allow should reach the owner and be tracked like a repair approval, not only go to the team.
+
+**Context.** A tenant asking to sublet a room (the lease requires the owner's written consent) or to keep a cat (the lease's "small animals" is ambiguous) got a correct answer and an escalation to the management team. Nothing reached the owner, nothing showed in the live view's case panel, and the tenant never heard back unless a person wrote.
+
+**Decision.**
+- New tool `ask_owner_permission(field, request)` for `pets`, `subletting_and_occupants` and `works_and_alterations`. Code decides whether the owner can be asked (`domain.requests.owner_can_be_asked`): yes when the lease requires the owner's consent or does not settle it (`not_stated`, `ambiguous`), or for pets allowed only within limits; no when the lease plainly allows it (answer from it) or forbids it (answer no, citing it). One pending request per subject; the text passes the output guard.
+- Each request is an escalation (`[owner_permission/<field>]`, so the team sees it and the evals' outcome is still "escalate") plus a row in `owner_requests` (migration `0021`): the agent role can only ask for the session's tenant and contract, to that contract's owner, through an escalation of the same conversation, and can never decide one.
+- `escalate` with a permission field is refused when the lease does not state it, pointing to the new tool (a stated field is still refused with its clause, as before).
+- The owner answers in the live view's panel (now "Cases and requests") or from the cases board's new "Requests to the owner" section, which links there. The answer closes the escalation and reaches the tenant's chat as a system notice (D38), written by code; the agent explains it. The repair cases block of every turn now lists the tenant's requests and answers.
+- The prompt: when the lease requires consent, answer with the condition and offer to ask the owner (act on yes, or when the tenant already asked to request it); when it does not settle it, ask the owner at once instead of escalating; never say the owner agreed unless the requests block says so.
+- The decision flow gains "Pet, subletting or works the owner must allow: ask the owner" and "Owner allows or refuses; tenant told".
+- Evals: no expected outcome changes (a request is an escalation). The prompt changed, so the README results predate D39–D42 until the next `make eval`.
+

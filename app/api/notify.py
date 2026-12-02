@@ -50,6 +50,44 @@ def decision_notice(case_id: int) -> tuple[Session, str] | None:
     return Session(tenant, contract, conversation), text
 
 
+FIELD_NAMES = {
+    "pets": "tener un animal",
+    "subletting_and_occupants": "subarrendar o que viva más gente en la vivienda",
+    "works_and_alterations": "hacer obras",
+}
+REQUEST_NOTICES = {
+    "approved": "El propietario ha autorizado tu solicitud sobre {what}: «{request}». "
+    "La autorización queda registrada; el equipo de gestión te la puede enviar por escrito.",
+    "rejected": "El propietario no ha autorizado tu solicitud sobre {what}: «{request}». "
+    "Se mantiene lo que dice el contrato.",
+}
+
+
+def request_notice(request_id: int) -> tuple[Session, str] | None:
+    """The conversation to tell and what to tell it, from a decided request (D42)."""
+    with connect_web() as web:
+        row = web.execute(
+            "SELECT tenant_id, contract_id, conversation_id, field, request, status"
+            " FROM owner_requests WHERE id = %s AND status <> 'pending'",
+            (request_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    tenant, contract, conversation, field, request, status = row
+    text = REQUEST_NOTICES[status].format(what=FIELD_NAMES[field], request=request)
+    return Session(tenant, contract, conversation), text
+
+
+def tell_tenant_request(agent: Agent, request_id: int) -> None:
+    """Background task, as tell_tenant: never raises."""
+    try:
+        found = request_notice(request_id)
+        if found is not None:
+            agent.notify(*found)
+    except Exception:
+        log.exception("could not tell the tenant about request %s", request_id)
+
+
 def tell_tenant(agent: Agent, case_id: int) -> None:
     """Background task: never raises; a failure is logged and the case page still shows it."""
     try:

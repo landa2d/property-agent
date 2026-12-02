@@ -18,6 +18,7 @@ from app.api.conversations import get_agent
 from app.api.notify import tell_tenant
 from app.config import get_settings
 from db.approvals import decide_approval
+from db.requests import decide_request
 from db.web import connect_web
 from domain.cases import InvalidTransition
 
@@ -77,6 +78,17 @@ def apply_decision(approval_id: int, decision: Literal["approved", "rejected"]) 
             raise HTTPException(409, e.diag.message_primary or "refused by a DB rule") from e
         state = admin.execute("SELECT state FROM cases WHERE id = %s", (case_id,)).fetchone()[0]
     return {"approval_id": approval_id, "case_id": case_id, "case_state": state}
+
+
+def apply_request_decision(request_id: int, decision: Literal["approved", "rejected"]) -> dict:
+    """The owner's answer to a tenant's request (D42). 409 if it cannot apply."""
+    with _admin() as admin:
+        try:
+            with admin.transaction():
+                decide_request(admin, request_id, decision)
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from e
+    return {"request_id": request_id, "status": decision}
 
 
 @router.get("/escalations")

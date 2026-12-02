@@ -45,6 +45,7 @@ STEPS = {
     "book_slot": "Reservando la cita",
     "request_owner_approval": "Pidiendo la aprobación del propietario",
     "tenant_pays_instead": "Preparando la visita a tu cargo",
+    "ask_owner_permission": "Enviando tu solicitud al propietario",
     "ask_owner_to_review": "Pasando tu petición al propietario",
     "reschedule_booking": "Cambiando la cita",
     "cancel_case": "Anulando el aviso",

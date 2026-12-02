@@ -20,6 +20,29 @@
 </table>
 {% endif %}
 
+<h2 class="section-title" id="requests">Requests to the owner <span class="count">{{ requests | selectattr("status", "equalto", "pending") | list | length }} waiting</span></h2>
+{% if not requests %}
+<p class="records-empty">No tenant has asked the owner for anything yet (a pet, subletting, works).</p>
+{% else %}
+<table class="board">
+  <thead><tr><th>#</th><th>Tenant</th><th>What</th><th>Request</th><th>Owner</th><th>Status</th><th>When</th><th></th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+  <tr class="{{ 'is-open' if r.status == 'pending' else 'is-closed' }}">
+    <td>{{ r.id }}</td>
+    <td><a href="/database/tenants/{{ r.tenant_id }}">{{ r.tenant | person }}</a><div class="muted small">{{ r.address }}</div></td>
+    <td>{{ r.label }}</td>
+    <td>{{ r.request | truncate(110) }}</td>
+    <td>{{ r.owner | person }}</td>
+    <td><span class="pill state-pill st-{{ 'pending_owner_approval' if r.status == 'pending' else ('confirmed' if r.status == 'approved' else 'closed_rejected') }}">{{ "waiting" if r.status == "pending" else r.status }}</span></td>
+    <td class="muted small">{{ (r.decided_at or r.created_at) | madrid("%d %b %H:%M") }}</td>
+    <td><a href="/live/{{ r.public_id }}"><strong>{{ "Answer as the owner →" if r.status == "pending" else "See →" }}</strong></a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
 <h2 class="section-title" id="handed">Handed to a person <span class="count">{{ escalations | selectattr("status", "equalto", "open") | list | length }} open</span></h2>
 {% if not escalations %}
 <p class="records-empty">Nothing handed to a person yet.</p>

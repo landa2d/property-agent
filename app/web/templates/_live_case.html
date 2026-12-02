@@ -1,12 +1,13 @@
 {# The live view's case panel (D40): the conversation's cases as the management sees them.
    The owner's question can be answered here. `cases` from lifecycle.conversation_cases. #}
 {% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
-{% if not cases %}
+{% if not cases and not requests %}
 <div class="live-empty">
-  <p><strong>No repair case yet.</strong></p>
-  <p class="muted small">When the tenant reports a fault, the case appears here: who pays and why, the question to the owner (answer it here, as the owner), the visit and every message sent to the owner, the handyman and the tenant.</p>
+  <p><strong>Nothing for the owner or the team yet.</strong></p>
+  <p class="muted small">When the tenant reports a fault, the case appears here: who pays and why, the question to the owner (answer it here, as the owner), the visit and every message sent. When they ask for something only the owner can allow (a pet, subletting, works), the request appears here too.</p>
 </div>
 {% endif %}
+{% for r in requests if r.status == "pending" %}{% include "_owner_request.html" %}{% endfor %}
 {% for c in cases %}
 <article class="live-case">
   <h3>Case #{{ c.id }} · {{ c.label }} <a class="small" href="/cases/{{ c.id }}" target="_blank" rel="noopener">case page →</a></h3>
@@ -14,3 +15,4 @@
   {% with live=True %}{% include "_case_status.html" %}{% endwith %}
 </article>
 {% endfor %}
+{% for r in requests if r.status != "pending" %}{% include "_owner_request.html" %}{% endfor %}

@@ -300,3 +300,24 @@ def calendar(web: psycopg.Connection, conversation_id: int) -> dict | None:
             "days": days, "handymen": handymen,
             "counts": {m: sum(s["mark"] == m for s in ordered)
                        for m in ("offered", "booked")}}  # fmt: skip
+
+
+FIELD_LABELS = {"pets": "Pet", "subletting_and_occupants": "Subletting / occupants",
+                "works_and_alterations": "Works"}  # fmt: skip
+REQUESTS = (
+    "SELECT r.id, r.field, r.request, r.status, r.created_at, r.decided_at, r.escalation_id,"
+    " r.tenant_id, t.name AS tenant, o.name AS owner, p.address, v.public_id"
+    " FROM owner_requests r JOIN tenants t ON t.id = r.tenant_id"
+    " JOIN owners o ON o.id = r.owner_id JOIN contracts c ON c.id = r.contract_id"
+    " JOIN properties p ON p.id = c.property_id JOIN conversations v ON v.id = r.conversation_id"
+)
+
+
+def owner_requests(web: psycopg.Connection, conversation_id: int | None = None) -> list[dict]:
+    """Requests to the owner (D42), pending first, newest first; one conversation's or all."""
+    where = " WHERE r.conversation_id = %(c)s" if conversation_id is not None else ""
+    rows = _rows(web, REQUESTS + where + " ORDER BY r.status <> 'pending', r.id DESC",
+                 {"c": conversation_id})  # fmt: skip
+    for r in rows:
+        r["label"] = FIELD_LABELS.get(r["field"], r["field"])
+    return rows

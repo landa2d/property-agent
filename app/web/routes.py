@@ -36,7 +36,7 @@ from agent.interface import Agent, Session
 from agent.loop import TurnInProgress
 from app.api import notify
 from app.api.conversations import get_agent, open_conversation, session_for
-from app.api.operator import apply_decision
+from app.api.operator import apply_decision, apply_request_decision
 from app.api.operator import approvals as pending_approvals
 from app.api.operator import escalations as open_escalations
 from app.config import get_settings
@@ -298,7 +298,9 @@ def live_panel(request: Request, public_id: UUID, panel: str) -> HTMLResponse:
             return _page(request, "_flow.html", flow=flow.diagram(path), zoom=True)
         if panel == "case":
             cases = lifecycle.conversation_cases(web, session.conversation_id)
-            return _page(request, "_live_case.html", cases=cases, public_id=public_id)
+            asked = lifecycle.owner_requests(web, session.conversation_id)
+            return _page(request, "_live_case.html", cases=cases, requests=asked,
+                         public_id=public_id)  # fmt: skip
         if panel == "calendar":
             cal = lifecycle.calendar(web, session.conversation_id)
             return _page(request, "_live_calendar.html", cal=cal)
@@ -576,14 +578,17 @@ CASES_POLL_MS = 3000
 def cases_page(request: Request) -> HTMLResponse:
     with connect_web() as web:
         rows, handed = lifecycle.board(web), lifecycle.escalations(web)
-    return _page(request, "cases.html", cases=rows, escalations=handed, poll_ms=CASES_POLL_MS)
+        asked = lifecycle.owner_requests(web)
+    return _page(request, "cases.html", cases=rows, escalations=handed, requests=asked,
+                 poll_ms=CASES_POLL_MS)  # fmt: skip
 
 
 @router.get("/cases/board")
 def cases_board(request: Request) -> HTMLResponse:
     with connect_web() as web:
         rows, handed = lifecycle.board(web), lifecycle.escalations(web)
-    return _page(request, "_cases_board.html", cases=rows, escalations=handed,
+        asked = lifecycle.owner_requests(web)
+    return _page(request, "_cases_board.html", cases=rows, escalations=handed, requests=asked,
                  poll_ms=CASES_POLL_MS)  # fmt: skip
 
 
@@ -638,11 +643,43 @@ def case_owner_decision(
     with connect_web() as web:
         found = _case_or_404(web, case_id)
         if fields.get("live"):  # answered from the live view (D40): redraw its case panel
-            cases = lifecycle.conversation_cases(web, _conversation_of(web, case_id))
-            return _page(request, "_live_case.html", cases=cases, public_id=found["public_id"],
-                         flash=flash, error=error)  # fmt: skip
+            conversation = _conversation_of(web, case_id)
+            return _page(request, "_live_case.html", public_id=found["public_id"], flash=flash,
+                         error=error, cases=lifecycle.conversation_cases(web, conversation),
+                         requests=lifecycle.owner_requests(web, conversation))  # fmt: skip
     return _page(request, "_case_status.html", c=found, poll_ms=CASES_POLL_MS, flash=flash,
                  error=error)  # fmt: skip
+
+
+@router.post("/requests/{request_id}/owner")
+def request_owner_decision(
+    request: Request, request_id: int, fields: Form, background: BackgroundTasks,
+    agent: Annotated[Agent, Depends(get_agent)],
+) -> HTMLResponse:  # fmt: skip
+    """Answer a tenant's request as the owner, from the live view (D42)."""
+    decision = fields.get("decision")
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(422, "decision must be approved or rejected")
+    with connect_web() as web:
+        row = web.execute(
+            "SELECT conversation_id, status FROM owner_requests WHERE id = %s", (request_id,)
+        ).fetchone()
+    if row is None:
+        raise HTTPException(404, "no such request")
+    flash, error = "", False
+    try:
+        apply_request_decision(request_id, decision)  # type: ignore[arg-type]
+        flash = f"Answered as the owner: {decision}."
+        background.add_task(notify.tell_tenant_request, agent, request_id)
+    except HTTPException as e:
+        flash, error = f"Not applied: {e.detail}", True
+    with connect_web() as web:
+        public_id = web.execute(
+            "SELECT public_id FROM conversations WHERE id = %s", (row[0],)
+        ).fetchone()[0]
+        return _page(request, "_live_case.html", public_id=public_id, flash=flash, error=error,
+                     cases=lifecycle.conversation_cases(web, row[0]),
+                     requests=lifecycle.owner_requests(web, row[0]))  # fmt: skip
 
 
 def _conversation_of(web, case_id: int) -> int:

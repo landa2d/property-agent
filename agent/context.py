@@ -114,6 +114,30 @@ def team_messages(conn: psycopg.Connection, session: Session) -> str:
 
 
 def case_status(conn: psycopg.Connection, session: Session) -> str:
+    """The repair cases and the requests to the owner, as they stand now (D42)."""
+    requests = owner_requests(conn, session)
+    return _repair_cases(conn, session) + (f"\n{requests}" if requests else "")
+
+
+def owner_requests(conn: psycopg.Connection, session: Session) -> str:
+    """The tenant's latest requests to the owner (a pet, subletting, works) and their answers."""
+    rows = conn.execute(
+        "SELECT id, field, request, status, created_at, decided_at FROM owner_requests"
+        " WHERE tenant_id = %s AND contract_id = %s ORDER BY id DESC LIMIT 5",
+        (session.tenant_id, session.contract_id),
+    ).fetchall()
+    if not rows:
+        return ""
+    lines = ["Requests this tenant made to the owner (newest first; only the owner decides):"]
+    for request_id, field, request, status, asked, decided in rows:
+        answer = f"{status} on {when(decided)}" if decided else "waiting for the owner"
+        lines.append(
+            f"- Request {request_id} ({field}, asked {when(asked)}): {request} → {answer}."
+        )
+    return "\n".join(lines)
+
+
+def _repair_cases(conn: psycopg.Connection, session: Session) -> str:
     """The tenant's repair cases as they stand now, sent each turn as a system message.
 
     The tenant cannot write it, and owner decisions between turns show up here (SPEC §6.2).

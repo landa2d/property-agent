@@ -47,7 +47,7 @@ class Tool:
 
 
 def registry() -> dict[str, Tool]:
-    from agent.tools import contract, escalation, repairs
+    from agent.tools import contract, escalation, repairs, requests
 
-    tools = [*contract.TOOLS, *escalation.TOOLS, *repairs.TOOLS]
+    tools = [*contract.TOOLS, *escalation.TOOLS, *repairs.TOOLS, *requests.TOOLS]
     return {t.name: t for t in sorted(tools, key=lambda t: t.name)}  # stable order: cache
