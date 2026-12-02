@@ -66,9 +66,22 @@ def escalate(conn: psycopg.Connection, session: Session, args: dict) -> dict:
         visit = conn.execute(
             "SELECT 1 FROM bookings WHERE case_id = %s AND status <> 'cancelled'", (case_id,)
         ).fetchone()
-        # A case with a visit stays as it is: closing it would cancel the visit
-        # without telling anyone (D25). The escalation still points at the case.
-        if CaseState(row[0]) not in FINAL_STATES and not visit:
+        state = CaseState(row[0])
+        if (
+            state == CaseState.escalated
+            and conn.execute(
+                "SELECT 1 FROM escalations WHERE case_id = %s AND status = 'open'", (case_id,)
+            ).fetchone()
+        ):
+            raise ToolError(
+                f"Case {case_id} is already with the management team. Tell the tenant they will "
+                "hear back here; nothing new was sent."
+            )
+        # A case with a visit stays as it is: closing it would cancel the visit without
+        # telling anyone (D25). A case waiting for the owner stays too, so the owner's answer
+        # still applies (D43 review). The escalation still points at the case.
+        waiting = state in (CaseState.pending_owner_approval, CaseState.pending_owner_review)
+        if state not in FINAL_STATES and state != CaseState.escalated and not visit and not waiting:
             try:
                 transition_case(conn, case_id, CaseState.escalated, Actor.agent)
             except (InvalidTransition, CaseNotFound) as e:

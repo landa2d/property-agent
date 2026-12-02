@@ -48,6 +48,8 @@
   </form>
   {% elif h.owner_turn %}
   <p class="small"><strong>With the owner:</strong> answer the cost of case #{{ h.case_id }} in its owner box{% if live %} above{% else %} (<a href="/cases/{{ h.case_id }}">case page</a>){% endif %}.</p>
+  {% elif h.reply_only %}
+  <p class="small muted">Case #{{ h.case_id }} is not waiting for the team ({{ h.case_state | replace("_", " ") }}): answer the tenant with a message{% if live %} on the hand-off's page{% endif %}.</p>
   {% elif h.permission and h.status == "open" %}
   <p class="small muted">A request to the owner: the owner answers it as a request.</p>
   {% endif %}

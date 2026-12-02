@@ -38,7 +38,7 @@ def decide_approval(
         conn.execute(
             "UPDATE escalations SET decision = %s, decided_by = 'owner', decided_at = now(),"
             " status = 'resolved' WHERE case_id = %s AND owner_asked_at IS NOT NULL"
-            " AND decision IS NULL",
+            " AND estimate_eur IS NOT NULL AND decision IS NULL",
             (decision, case_id),
         )
     notify = (

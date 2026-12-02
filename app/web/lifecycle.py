@@ -242,7 +242,11 @@ def _handoff(e: dict) -> dict:
     e["repair"] = e["case_state"] == "escalated"
     e["label"] = category(e["category"]) if e["category"] else None
     e["outcome"] = DECIDED.get((e["decision"], e["decided_by"]))
-    e["can_decide"] = e["status"] == "open" and not e["permission"] and not e["owner_asked_at"]
+    undecided = not e["permission"] and not e["owner_asked_at"] and not e["decision"]
+    e["can_decide"] = undecided and (e["repair"] or (e["status"] == "open" and not e["case_id"]))
+    e["reply_only"] = (
+        e["status"] == "open" and e["case_id"] and not e["repair"] and not (e["owner_asked_at"])
+    )
     e["owner_turn"] = (e["status"] == "open" and e["owner_asked_at"] is not None
                        and not e["decision"])  # fmt: skip
     return e

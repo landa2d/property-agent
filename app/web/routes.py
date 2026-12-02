@@ -734,7 +734,7 @@ def escalation_decide(
         background.add_task(notify.tell_tenant_handoff, agent, escalation_id, action, done.repair)
     except (handoffs.HandoffError, staff.ReplyError) as e:
         flash, error = str(e), True
-    except (InvalidTransition, psycopg.errors.RaiseException) as e:
+    except (InvalidTransition, psycopg.Error) as e:  # a DB rule refused it
         detail = getattr(getattr(e, "diag", None), "message_primary", None) or str(e)
         flash, error = f"Not applied: {detail}", True
     if fields.get("live"):

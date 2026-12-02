@@ -61,19 +61,27 @@ def decide(
     if row is None:
         raise HandoffError("No such hand-off.")
     case_id, status, decision, asked, reason = row
-    if status != "open" or decision is not None:
-        raise HandoffError("This hand-off is already resolved.")
     if reason.startswith("[owner_permission/"):
         raise HandoffError("This is a request to the owner: answer it as the owner (D42).")
     case = None
     if case_id is not None:
         case = conn.execute(
-            "SELECT k.state, k.payer, k.estimated_cost_eur, p.approval_threshold_eur, c.owner_id"
-            " FROM cases k JOIN contracts c ON c.id = k.contract_id"
-            " JOIN properties p ON p.id = c.property_id WHERE k.id = %s FOR UPDATE OF k",
+            "SELECT k.state, k.payer, k.estimated_cost_eur, p.approval_threshold_eur, c.owner_id,"
+            " r.paid_by_tenant FROM cases k JOIN contracts c ON c.id = k.contract_id"
+            " JOIN properties p ON p.id = c.property_id"
+            " JOIN repair_catalog r ON r.category = k.category WHERE k.id = %s FOR UPDATE OF k",
             (case_id,),
         ).fetchone()
     repair = case is not None and case[0] == "escalated"
+    # A repair case still waiting for the team can be decided even if a reply marked its
+    # hand-off resolved: it would otherwise stay with nobody (D43 review).
+    if decision is not None or (status != "open" and not repair):
+        raise HandoffError("This hand-off is already resolved.")
+    if case is not None and not repair and asked is None:
+        raise HandoffError(
+            f"Case #{case_id} is not waiting for the team (it is {case[0].replace('_', ' ')}): "
+            "answer the tenant with a message."
+        )
 
     def record(outcome: str, by: str, **extra) -> None:
         conn.execute(
@@ -107,7 +115,7 @@ def decide(
             )
         return Resolution(escalation_id, case_id, False, action)
 
-    _, old_payer, old_estimate, threshold, owner_id = case
+    _, old_payer, old_estimate, threshold, owner_id, paid_service = case
     estimate = old_estimate if old_estimate is not None else estimate
     if estimate is None or not 0 <= estimate <= 100_000:
         raise HandoffError("Give the estimated cost in euros (a whole number).")
@@ -117,6 +125,8 @@ def decide(
         raise HandoffError(f"Code already decided that the {old_payer} pays this case.")
     if payer not in ("owner", "tenant"):
         raise HandoffError("Say who pays: the owner or the tenant.")
+    if paid_service and payer != "tenant":
+        raise HandoffError("A paid handyman job is paid by the tenant (D28).")
     if action == "approve":
         if payer == "owner" and estimate > threshold:
             raise HandoffError(

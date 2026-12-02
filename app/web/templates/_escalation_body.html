@@ -18,7 +18,7 @@
   <form class="team-reply" hx-post="/escalations/{{ e.id }}/reply" hx-target="#escalation-body" hx-swap="outerHTML">
     <textarea name="text" rows="4" maxlength="{{ max_reply }}" required placeholder="Hola, soy del equipo de gestión. …"></textarea>
     <div class="confirm-row">
-      <label class="small"><input type="checkbox" name="resolve" value="1"{% if e.status == "open" %} checked{% endif %}> Mark as resolved</label>
+      <label class="small"><input type="checkbox" name="resolve" value="1"{% if e.repair %} disabled title="Decide it above: a repair case waiting for the team is resolved by a decision"{% endif %}> Mark as resolved{% if e.repair %} <span class="muted">(decide it above)</span>{% endif %}</label>
       <button type="submit">Send to the tenant</button>
     </div>
     <p class="small muted">It appears in the tenant's chat as a message from the management team, in a few seconds. The agent reads it in the next turns.</p>

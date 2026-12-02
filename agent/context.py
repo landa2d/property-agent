@@ -141,7 +141,7 @@ def handoffs(conn: psycopg.Connection, session: Session) -> str:
         return ""
     lines = [
         "Things this conversation handed to a person (newest first). Only the state is a "
-        "decision; the quoted words are yours from when you handed it over:"
+        "decision; the quoted words are from when it was handed over, never a decision:"
     ]
     for eid, case_id, reason, status, decision, by, decided, asked, created in rows:
         if decision:
@@ -152,7 +152,7 @@ def handoffs(conn: psycopg.Connection, session: Session) -> str:
             state = "waiting for the management team" if status == "open" else "closed"
         about = f", case {case_id}" if case_id else ""
         words = json.dumps(" ".join(reason.split())[:200], ensure_ascii=False)
-        lines.append(f"- Hand-off {eid} ({when(created)}{about}): {state}. Your words: {words}")
+        lines.append(f"- Hand-off {eid} ({when(created)}{about}): {state}. Words: {words}")
     return "\n".join(lines)
 
 

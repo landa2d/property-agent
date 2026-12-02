@@ -24,7 +24,9 @@ def reply(conn: psycopg.Connection, escalation_id: int, text: str, *, resolve: b
     if not 1 <= len(text) <= MAX_REPLY:
         raise ReplyError(f"The reply must have between 1 and {MAX_REPLY} characters.")
     row = conn.execute(
-        "SELECT conversation_id FROM escalations WHERE id = %s FOR UPDATE", (escalation_id,)
+        "SELECT e.conversation_id, k.state FROM escalations e LEFT JOIN cases k"
+        " ON k.id = e.case_id WHERE e.id = %s FOR UPDATE OF e",
+        (escalation_id,),
     ).fetchone()
     if row is None:
         raise ReplyError("No such escalation.")
@@ -33,6 +35,7 @@ def reply(conn: psycopg.Connection, escalation_id: int, text: str, *, resolve: b
         " RETURNING id",
         (row[0], text),
     ).fetchone()[0]
-    if resolve:
+    # A repair case waiting for the team is resolved by a decision, not a reply (D43 review).
+    if resolve and row[1] != "escalated":
         conn.execute("UPDATE escalations SET status = 'resolved' WHERE id = %s", (escalation_id,))
     return message_id

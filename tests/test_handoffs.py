@@ -203,3 +203,55 @@ def test_the_team_decides_in_the_live_view_and_the_tenant_is_told(client, seeded
         "Back to booking after the team"
     )
     assert "Electrodoméstico del piso" in notice
+
+
+# ---------------------------------------------------------------- D43 review fixes
+
+
+def test_a_reply_cannot_strand_a_repair_waiting_for_the_team(seeded, oven):
+    from db import staff
+
+    _, case, escalation = oven
+    with seeded.transaction():
+        staff.reply(seeded, escalation, "Lo estamos mirando.", resolve=True)
+    assert seeded.execute(
+        "SELECT status FROM escalations WHERE id = %s", (escalation,)
+    ).fetchone() == ("open",)
+    # One resolved by a reply before this fix can still be decided.
+    with seeded.transaction():
+        seeded.execute("UPDATE escalations SET status = 'resolved' WHERE id = %s", (escalation,))
+    decide(seeded, escalation, "approve", payer="owner", estimate=150)
+    assert state(seeded, case) == "payer_decided"
+
+
+def test_escalating_while_the_owner_decides_keeps_the_owners_answer(seeded, oven):
+    s, case, escalation = oven
+    with pytest.raises(ToolError, match="already with the management team"):
+        call(escalate, s, kind="repair_needs_person", reason="Quiere que lo vea una persona ya.",
+             case_id=case)  # fmt: skip
+    decide(seeded, escalation, "ask_owner", estimate=900)
+    second = call(escalate, s, kind="repair_needs_person",
+                  reason="Insiste en que lo vea una persona.", case_id=case)  # fmt: skip
+    assert state(seeded, case) == "pending_owner_approval"  # still with the owner
+    with pytest.raises(handoffs.HandoffError, match="not waiting for the team"):
+        decide(seeded, second["escalation_id"], "approve", payer="owner", estimate=900)
+    (approval,) = seeded.execute(
+        "SELECT id FROM approvals WHERE case_id = %s AND status = 'pending'", (case,)
+    ).fetchone()
+    with seeded.transaction():
+        decide_approval(seeded, approval, "approved")
+    assert state(seeded, case) == "payer_decided"
+    assert seeded.execute(
+        "SELECT status FROM escalations WHERE id = %s", (second["escalation_id"],)
+    ).fetchone() == ("open",)  # unrelated to the cost: the team still answers it
+
+
+def test_approving_a_case_that_is_not_with_the_team_is_refused(seeded):
+    from tests.test_repairs import rejected
+
+    s = session_for("t_01", "c_01")
+    case = rejected(seeded, s)  # D41 hands the rejection to the team
+    (eid,) = seeded.execute("SELECT id FROM escalations WHERE case_id = %s", (case,)).fetchone()
+    with pytest.raises(handoffs.HandoffError, match="not waiting for the team"):
+        decide(seeded, eid, "approve")
+    assert state(seeded, case) == "closed_rejected"
