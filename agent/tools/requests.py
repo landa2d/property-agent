@@ -7,6 +7,8 @@ management screens. The tenant is told the answer in their chat (D38).
 
 from __future__ import annotations
 
+import re
+
 import psycopg
 
 from agent.interface import Session
@@ -16,9 +18,18 @@ from db.conversations import escalate as create_escalation
 from domain.models import TermStatus
 from domain.requests import PERMISSION_FIELDS, owner_can_be_asked
 
+MAX_REQUEST = 200
+# Words, not structure: the text is shown in the system message and the notice (D42 review).
+NOT_ALLOWED = re.compile(r"[\x00-\x1f\x7f→«»<>\[\]{}|`]")
+
 
 def ask_owner_permission(conn: psycopg.Connection, session: Session, args: dict) -> dict:
-    field, request = args["field"], args["request"].strip()
+    field, request = args["field"], " ".join(args["request"].split())
+    if NOT_ALLOWED.search(request) or len(request) > MAX_REQUEST:
+        raise ToolError(
+            f"Write the request as one plain sentence of at most {MAX_REQUEST} characters, "
+            "in the tenant's words, without symbols or line breaks."
+        )
     if field not in PERMISSION_FIELDS:
         raise ToolError("Only pets, subletting and works are asked of the owner.")
     if len(request) < 15:
