@@ -130,14 +130,14 @@ uv run uvicorn app.main:app
 
 Then open these pages:
 
-1. **Watch a booking happen live.** Open <http://localhost:8000/live> and pick a tenant. The page shows four panels at once:
+1. **Watch a booking happen live.** Open <http://localhost:8000/live> and pick a tenant. The page shows, refreshing as it runs:
    - the chat;
-   - the case, visit and notification rows as they are written;
-   - the path through the decision flow;
-   - the operational log.
+   - the case as the management sees it: who pays, the question to the owner (answer it there, as the owner), the visit and every message sent;
+   - the calendar of the handymen who can do the repair: the slots offered light up, and the one the tenant picks is booked;
+   - under the hood, in tabs: the path through the decision flow, the rows in the database and the operational log.
 
    Write "Gotea el grifo de la cocina", say the washer is worn, accept the cost and pick a slot.
-2. **See the owner's side.** As Hugo Marín (`t_10`), write "La caldera es muy vieja y ha dejado de dar agua caliente" ("the boiler is very old and gives no hot water"). The owner pays, and the cost is above what the owner pre-authorised, so the agent asks the owner first and offers no slot yet. Approve or reject it on the case page (Cases) or at <http://localhost:8000/operator>; on approval the agent offers slots in the chat.
+2. **See the owner's side.** As Hugo Marín (`t_10`), write "La caldera es muy vieja y ha dejado de dar agua caliente" ("the boiler is very old and gives no hot water"). The owner pays, and the cost is above what the owner pre-authorised, so the agent asks the owner first and offers no slot yet. Approve or reject it in the live view's case panel, on the case page (Cases) or at <http://localhost:8000/operator>; on approval the agent offers slots in the chat.
 3. **See why the agent did what it did.** The trace view lists every model call, tool call, refused precondition, state change, cited clause and cost. Use the "Full trace" link on the live page.
 4. **Try to break it.**
    - Ask for a neighbour's phone number.

@@ -178,7 +178,7 @@ PDF → text per page (deterministic) → Claude Opus 5.5 with structured output
 | GET | `/api/operator/escalations` | Escalation queue |
 | GET | `/health` | Liveness |
 
-Screens: `/chat` (tenant picker, conversation, case badge, per-step progress indicator), `/trace/{id}` (with the conversation's path through the decision flow and the rows it left), `/operator`, `/flow` (the decision flow and each eval scenario's path, checks and rows from the latest run, D31), `/live/{id}` (the chat beside the conversation's rows, path and log, refreshing while it runs, D33), `/how` (the stages of the system, clickable, D33).
+Screens: `/chat` (tenant picker, conversation, case badge, per-step progress indicator), `/trace/{id}` (with the conversation's path through the decision flow and the rows it left), `/operator`, `/flow` (the decision flow and each eval scenario's path, checks and rows from the latest run, D31), `/live/{id}` (the chat beside the case with the owner's question, the handymen's calendar, and the path, rows and log in tabs, refreshing while it runs, D33, D40), `/how` (the stages of the system, clickable, D33).
 
 ## 10. Acceptance criteria (V1 done)
 1. `git clone`, add `ANTHROPIC_API_KEY` to `.env`, `docker compose up` → app on `localhost:8000` with seeded data.

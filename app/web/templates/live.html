@@ -16,16 +16,25 @@
     <iframe src="/chat/{{ public_id }}?embed=1" title="Tenant chat"></iframe>
   </section>
   <section class="live-panel tall">
-    <h2><span class="num">2</span> Decision path <small>steps proven by the records</small></h2>
-    <div class="live-body live-flow" hx-get="/live/{{ public_id }}/flow" hx-trigger="load, every {{ poll_ms }}ms"></div>
+    <h2><span class="num">2</span> Case <small>what the management sees · answer as the owner here</small></h2>
+    <div id="live-case" class="live-body" hx-get="/live/{{ public_id }}/case" hx-trigger="load, every {{ poll_ms }}ms [!document.activeElement.closest('#live-case form')]"></div>
   </section>
   <section class="live-panel">
-    <h2><span class="num">3</span> Database <small>case, visit, approvals, messages to owner and handyman</small></h2>
-    <div class="live-body" hx-get="/live/{{ public_id }}/records" hx-trigger="load, every {{ poll_ms }}ms"></div>
+    <h2><span class="num">3</span> Handymen's calendar <small>slots for this repair</small></h2>
+    <div class="live-body" hx-get="/live/{{ public_id }}/calendar" hx-trigger="load, every {{ poll_ms }}ms"></div>
   </section>
-  <section class="live-panel">
-    <h2><span class="num">4</span> Operational log <small>newest first</small></h2>
-    <div class="live-body" hx-get="/live/{{ public_id }}/log" hx-trigger="load, every {{ poll_ms }}ms"></div>
+  <section class="live-panel live-tabs" data-tab="flow">
+    <h2><span class="num">4</span> Under the hood
+      <span class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="flow">Decision path</button>
+        <button type="button" role="tab" data-tab="records">Database</button>
+        <button type="button" role="tab" data-tab="log">Log</button>
+      </span>
+    </h2>
+    <div class="live-body live-flow tab-body" data-tab="flow" hx-get="/live/{{ public_id }}/flow" hx-trigger="load, every {{ poll_ms }}ms"></div>
+    <div class="live-body tab-body" data-tab="records" hx-get="/live/{{ public_id }}/records" hx-trigger="load, every {{ poll_ms }}ms"></div>
+    <div class="live-body tab-body" data-tab="log" hx-get="/live/{{ public_id }}/log" hx-trigger="load, every {{ poll_ms }}ms"></div>
   </section>
 </div>
+<script src="{{ static_url('live.js') }}" defer></script>
 {% endblock %}

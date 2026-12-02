@@ -1,4 +1,5 @@
-<div id="case-status" hx-get="/cases/{{ c.id }}/status" hx-trigger="every {{ poll_ms }}ms [!document.activeElement.closest('#case-status form')]" hx-swap="outerHTML">
+{# On the case page it refreshes itself; in the live view (`live`) the panel around it does. #}
+{% if live %}<div class="case-status">{% else %}<div id="case-status" hx-get="/cases/{{ c.id }}/status" hx-trigger="every {{ poll_ms }}ms [!document.activeElement.closest('#case-status form')]" hx-swap="outerHTML">{% endif %}
   {% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
   <dl class="tiles">
     <div class="tile"><dt>State</dt><dd><span class="pill state-pill st-{{ c.state }}">{{ c.state | replace("_", " ") }}</span></dd></div>
@@ -11,10 +12,11 @@
   <div class="to-check owner-ask">
     <div>
       <strong>The owner has a question waiting</strong>
-      <p class="small">{% if c.approval_kind == "cost" %}Approve a cost of {{ c.approval_eur }} €, above the {{ c.owner | person }}'s limit? Visit slots are offered to the tenant only after you approve.{% else %}The tenant asked the owner to review who pays.{% endif %} Answer as the owner:</p>
+      <p class="small">{% if c.approval_kind == "cost" %}Approve a cost of {{ c.approval_eur }} €, above what the owner pre-authorised? Visit slots are offered to the tenant only after you approve.{% else %}The tenant asked the owner to review who pays.{% endif %} Answer as the owner:</p>
     </div>
-    <form class="confirm-row" hx-post="/cases/{{ c.id }}/owner" hx-target="#case-status" hx-swap="outerHTML">
+    <form class="confirm-row" hx-post="/cases/{{ c.id }}/owner" {% if live %}hx-target="#live-case" hx-swap="innerHTML"{% else %}hx-target="#case-status" hx-swap="outerHTML"{% endif %}>
       <input type="hidden" name="approval_id" value="{{ c.pending_approval_id[0] }}">
+      {% if live %}<input type="hidden" name="live" value="1">{% endif %}
       <button name="decision" value="approved">Approve</button>
       <button name="decision" value="rejected" class="secondary">Reject</button>
     </form>
@@ -24,7 +26,7 @@
   {% for e in c.escalations %}
   <div class="to-check{% if e.status != 'open' %} done{% endif %}">
     <div><strong>{{ "Handed to a person" if e.status == "open" else "Was handed to a person (resolved)" }}</strong><p class="small">{{ e.reason }}</p></div>
-    <a class="button-link" href="/escalations/{{ e.id }}">{{ "Answer the tenant →" if e.status == "open" else "See →" }}</a>
+    <a class="button-link" href="/escalations/{{ e.id }}"{% if live %} target="_blank" rel="noopener"{% endif %}>{{ "Answer the tenant →" if e.status == "open" else "See →" }}</a>
   </div>
   {% endfor %}
 

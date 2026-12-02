@@ -19,6 +19,12 @@
     {# News the tenant did not ask for: the owner answered, the team replied (D38). #}
     <div id="inbox" hidden hx-get="/chat/{{ public_id }}/inbox" hx-vals='js:{after: lastMessageId()}' hx-trigger="every 3s" hx-swap="none"></div>
     <script>function lastMessageId() { return Math.max(0, ...[...document.querySelectorAll("#messages [data-id]")].map(e => Number(e.dataset.id))); }</script>
+    <script>(() => {  // keep the newest message in view, whatever added it (D40)
+      const box = document.getElementById("messages");
+      const down = () => { box.scrollTop = box.scrollHeight; window.scrollTo(0, document.body.scrollHeight); };
+      new MutationObserver(down).observe(box, {childList: true});
+      window.addEventListener("load", down);
+    })();</script>
     <form hx-post="/chat/{{ public_id }}/messages" hx-target="#messages" hx-swap="beforeend"
           hx-on::after-request="if (event.detail.successful) this.reset()"
           hx-on::before-request="document.getElementById('send-error').textContent = ''"

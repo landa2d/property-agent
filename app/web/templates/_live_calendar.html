@@ -1,0 +1,19 @@
+{# The live view's calendar (D40): the next slots of the handymen who can do the newest case,
+   and what happened to them. `cal` from lifecycle.calendar. #}
+{% if not cal %}
+<div class="live-empty">
+  <p class="muted small">The handymen's calendar appears once there is a repair case: the slots offered to the tenant light up, and the one they pick is booked.</p>
+</div>
+{% else %}
+<p class="small cal-head">Case #{{ cal.case_id }} · {{ cal.label }} · <b>{{ cal.skill }}</b> in <b>{{ cal.zone }}</b>:
+  {% for id, name in cal.handymen %}<a href="/database/handymen/{{ id }}" target="_blank" rel="noopener">{{ name }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">no handyman covers it</span>{% endfor %}</p>
+<p class="cal-legend small"><span class="slot slot-free">free</span><span class="slot slot-offered">offered to the tenant</span><span class="slot slot-booked">booked for this case ✓</span><span class="slot slot-taken">taken</span></p>
+{% for day, slots in cal.days.items() %}
+<div class="cal-day">
+  <span class="cal-date">{{ day.strftime("%a %d %b") }}</span>
+  <span class="cal-slots">{% for s in slots %}<span class="slot slot-{{ s.mark }}" title="{{ s.handyman }} · {{ s.text }}">{{ s.starts_at | madrid("%H:%M") }}–{{ s.ends_at | madrid("%H:%M") }} <small>{{ s.handyman.split()[0] }}</small>{% if s.mark == "booked" %} ✓{% endif %}</span>{% endfor %}</span>
+</div>
+{% else %}
+<p class="muted small">No slots ahead for this skill and zone.</p>
+{% endfor %}
+{% endif %}

@@ -1,0 +1,16 @@
+{# The live view's case panel (D40): the conversation's cases as the management sees them.
+   The owner's question can be answered here. `cases` from lifecycle.conversation_cases. #}
+{% if flash %}<p class="flash{% if error %} error{% endif %}" role="status">{{ flash }}</p>{% endif %}
+{% if not cases %}
+<div class="live-empty">
+  <p><strong>No repair case yet.</strong></p>
+  <p class="muted small">When the tenant reports a fault, the case appears here: who pays and why, the question to the owner (answer it here, as the owner), the visit and every message sent to the owner, the handyman and the tenant.</p>
+</div>
+{% endif %}
+{% for c in cases %}
+<article class="live-case">
+  <h3>Case #{{ c.id }} · {{ c.label }} <a class="small" href="/cases/{{ c.id }}" target="_blank" rel="noopener">case page →</a></h3>
+  <p class="muted small">Owner {{ c.owner | person }} · {{ c.address }}</p>
+  {% with live=True %}{% include "_case_status.html" %}{% endwith %}
+</article>
+{% endfor %}

@@ -776,3 +776,17 @@ Some common tenant messages had no rule in the prompt and no scenario. The promp
 - The decision-flow diagram follows the new order (threshold check right after the payer, then slots), and so do the system prompt (one step reordered), the event-turn instruction (after an approval, call `find_slots` and offer), the notices, the operator screen (no "held slot" column) and the case timeline ("Approved: visit slots can be offered").
 - **Evals.** No scenario's expected outcome changes: F-APPROVAL-01 still expects an approval request, a pending case and no confirmed booking. The oracle agent and the `pending_approval` fixture follow the new order. The system prompt changed, so the README results come from the old order until the next `make eval`.
 
+## D40 — The live view shows the whole cycle for a demo
+
+**Status:** decided (2026-12-02), at the user's request: one screen to run the demo from, with the chat, the case and anything else that shows the cycle. Supersedes the four-panel layout of D33.
+
+**Context.** The live view showed the chat, the raw rows, the decision path and the log. To show a property manager the repair cycle (the owner asked, the owner answers, slots offered, one booked, the handyman told) the presenter had to switch between the live view, the case page and the handyman's profile.
+
+**Decision.** The live view stays the demo page (no second page with the same content), laid out as:
+- **Tenant chat**, as before. The chat now keeps the newest message in view whatever added it (reply, notice, team message).
+- **Case**: the conversation's cases (up to 3, newest first) as on the case page (D38): state, who pays, where the owner stands, the visit, hand-offs and the timeline. The owner's pending question is answered **there**, with the same route and the same check of the approval id shown; the panel redraws itself after the answer.
+- **Handymen's calendar**: the next slots of the handymen with the case's skill and zone, marked free, offered to the tenant, booked for this case or taken. The skill comes from the seeded catalogue, as in the tools.
+- **Under the hood**, in tabs: the decision path, the database rows and the log (the tab is remembered in the browser).
+- Every panel but the chat refreshes every 1.5 s; the case panel waits while a button in it has focus.
+- `web_reader` now reads `slot_offers` (case and slot ids only; migration `0018`), to mark the offered slots. It still cannot read the catalogue, the handymen's phones or anything it could not before.
+

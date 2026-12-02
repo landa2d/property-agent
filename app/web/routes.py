@@ -258,7 +258,7 @@ def trace(request: Request, public_id: UUID) -> HTMLResponse:
 
 # ---------------------------------------------------------------- live view (English)
 
-LIVE_PANELS = ("records", "flow", "log")
+LIVE_PANELS = ("records", "flow", "log", "case", "calendar")
 LIVE_POLL_MS = 1500
 
 
@@ -273,8 +273,9 @@ def live_picker(request: Request) -> HTMLResponse:
 
 @router.get("/live/{public_id}")
 def live(request: Request, public_id: UUID) -> HTMLResponse:
-    """Four panels for a demo recording (D33): the chat, and three that refresh themselves
-    while it runs: the rows in the database, the path through the decision flow, the log."""
+    """The demo page (D33, D40): the chat, the case as the management sees it (answer as the
+    owner there), the handymen's calendar, and under the hood the decision path, the rows in
+    the database and the log. Every panel but the chat refreshes itself."""
     session = session_for(public_id)
     with connect_web() as web:
         conversation = queries.conversation(web, session.conversation_id)
@@ -295,6 +296,12 @@ def live_panel(request: Request, public_id: UUID, panel: str) -> HTMLResponse:
         if panel == "flow":
             path = flow.conversation_path(web, session.conversation_id)
             return _page(request, "_flow.html", flow=flow.diagram(path), zoom=True)
+        if panel == "case":
+            cases = lifecycle.conversation_cases(web, session.conversation_id)
+            return _page(request, "_live_case.html", cases=cases, public_id=public_id)
+        if panel == "calendar":
+            cal = lifecycle.calendar(web, session.conversation_id)
+            return _page(request, "_live_calendar.html", cal=cal)
         turns, totals = queries.trace(web, session.conversation_id)
     return _page(request, "_log.html", turns=turns, totals=totals)
 
@@ -630,8 +637,16 @@ def case_owner_decision(
             flash, error = f"Not applied: {e.detail}", True
     with connect_web() as web:
         found = _case_or_404(web, case_id)
+        if fields.get("live"):  # answered from the live view (D40): redraw its case panel
+            cases = lifecycle.conversation_cases(web, _conversation_of(web, case_id))
+            return _page(request, "_live_case.html", cases=cases, public_id=found["public_id"],
+                         flash=flash, error=error)  # fmt: skip
     return _page(request, "_case_status.html", c=found, poll_ms=CASES_POLL_MS, flash=flash,
                  error=error)  # fmt: skip
+
+
+def _conversation_of(web, case_id: int) -> int:
+    return web.execute("SELECT conversation_id FROM cases WHERE id = %s", (case_id,)).fetchone()[0]
 
 
 def _after_owner_decision(background: BackgroundTasks, agent: Agent, case_id: int) -> None:

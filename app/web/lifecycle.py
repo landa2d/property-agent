@@ -8,6 +8,7 @@ import datetime as dt
 import psycopg
 
 from app.config import get_settings
+from data.seeds import load_reference
 from db.records import MADRID
 
 STATES = {
@@ -225,3 +226,70 @@ def escalation(web: psycopg.Connection, escalation_id: int) -> dict | None:
         (e["conversation_id"],),
     )
     return e
+
+
+def conversation_cases(web: psycopg.Connection, conversation_id: int) -> list[dict]:
+    """The cases opened in one conversation, newest first, each as on its case page (D40)."""
+    ids = [r[0] for r in web.execute(
+        "SELECT id FROM cases WHERE conversation_id = %s ORDER BY id DESC LIMIT 3",
+        (conversation_id,),
+    )]  # fmt: skip
+    return [c for c in (case(web, i) for i in ids) if c is not None]
+
+
+CALENDAR_SLOTS = 12
+
+
+def calendar(web: psycopg.Connection, conversation_id: int) -> dict | None:
+    """The calendar of the handymen who could do the conversation's newest case (right skill,
+    right zone): their next slots, and which were offered to this case, booked for it or taken
+    by someone else (D40). None before there is a case."""
+    found = web.execute(
+        "SELECT k.id, k.category, p.zone FROM cases k"
+        " JOIN contracts c ON c.id = k.contract_id JOIN properties p ON p.id = c.property_id"
+        " WHERE k.conversation_id = %s ORDER BY k.id DESC LIMIT 1",
+        (conversation_id,),
+    ).fetchone()
+    if found is None:
+        return None
+    case_id, category_name, zone = found
+    skill = load_reference().repair_catalog[category_name].required_skill  # seeded, as the tools
+    earliest = dt.datetime.combine(get_settings().today + dt.timedelta(days=1), dt.time(), MADRID)
+    select = (
+        "SELECT s.id, s.starts_at, s.ends_at, s.status, h.id AS handyman_id, h.name AS handyman,"
+        " EXISTS (SELECT 1 FROM slot_offers o WHERE o.slot_id = s.id AND o.case_id = %(case)s)"
+        "   AS offered,"
+        " (SELECT b.case_id FROM bookings b WHERE b.slot_id = s.id AND b.status <> 'cancelled'"
+        "   LIMIT 1) AS booked_for"
+        " FROM slots s JOIN handymen h ON h.id = s.handyman_id"
+    )
+    params = {"case": case_id, "skill": skill, "zone": zone, "from": earliest,
+              "n": CALENDAR_SLOTS}  # fmt: skip
+    ahead = _rows(
+        web,
+        select + " WHERE %(skill)s = ANY (h.skills) AND %(zone)s = ANY (h.zones)"
+        " AND s.starts_at >= %(from)s ORDER BY s.starts_at, s.id LIMIT %(n)s",
+        params,
+    )
+    own = _rows(web, select + " WHERE s.id IN (SELECT slot_id FROM slot_offers WHERE case_id ="
+                " %(case)s UNION SELECT slot_id FROM bookings WHERE case_id = %(case)s"
+                " AND status <> 'cancelled')", params)  # fmt: skip
+    slots = {s["id"]: s for s in ahead + own}
+    for s in slots.values():
+        if s["booked_for"] == case_id:
+            s["mark"], s["text"] = "booked", "booked for this case"
+        elif s["status"] != "free":
+            s["mark"], s["text"] = "taken", "taken"
+        elif s["offered"]:
+            s["mark"], s["text"] = "offered", "offered to the tenant"
+        else:
+            s["mark"], s["text"] = "free", "free"
+    ordered = sorted(slots.values(), key=lambda s: (s["starts_at"], s["id"]))
+    days: dict[dt.date, list[dict]] = {}
+    for s in ordered:
+        days.setdefault(s["starts_at"].astimezone(MADRID).date(), []).append(s)
+    handymen = sorted({(s["handyman_id"], s["handyman"]) for s in ordered})
+    return {"case_id": case_id, "label": category(category_name), "skill": skill, "zone": zone,
+            "days": days, "handymen": handymen,
+            "counts": {m: sum(s["mark"] == m for s in ordered)
+                       for m in ("offered", "booked")}}  # fmt: skip

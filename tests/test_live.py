@@ -1,4 +1,6 @@
-"""The live view and the system map (D33)."""
+"""The live view and the system map (D33, D40)."""
+
+import re
 
 from app.web import system_map
 from tests.test_agent import answer, response, tool_use
@@ -13,7 +15,7 @@ def test_the_live_picker_opens_a_live_view(client):  # noqa: F811
     page = client.get(target).text
     public_id = target.rsplit("/", 1)[1]
     assert f'src="/chat/{public_id}?embed=1"' in page
-    for panel in ("records", "flow", "log"):
+    for panel in ("case", "calendar", "records", "flow", "log"):
         assert f'hx-get="/live/{public_id}/{panel}"' in page
     assert (
         client.post("/chat", data={"tenant_id": "t_10"}, headers=HX)
@@ -76,6 +78,67 @@ def test_the_panels_show_the_booking_with_its_address_path_and_log(client, seede
     assert "book_slot" in log and "LLM" in log
     assert client.get(f"/live/{public_id}/secrets").status_code == 404
     assert client.get(f"/live/{NOWHERE}").status_code == 404
+
+
+def test_the_demo_cycle_in_the_live_view(client, seeded):  # noqa: F811
+    """D39, D40: the owner approves in the case panel, then the slots light up in the calendar
+    and the one the tenant picks is booked, with the handyman told."""
+    public_id = start(client)
+    conv = internal_id(seeded, public_id)
+    assert "No repair case yet" in client.get(f"/live/{public_id}/case").text
+    assert "appears once there is a repair case" in client.get(f"/live/{public_id}/calendar").text
+    scripted(
+        response(
+            tool_use("open_case", category="boiler_fault", description="No hay agua caliente")
+        ),
+        response(
+            tool_use(
+                "set_fault_cause", case_id=1, cause="age", justification="Es muy vieja, tiene años"
+            )
+        ),
+        answer("Primero lo tiene que aprobar el propietario."),
+    )
+    say(client, public_id, "La caldera es muy vieja y no da agua caliente.")
+    case = seeded.execute("SELECT id FROM cases WHERE conversation_id = %s", (conv,)).fetchone()
+    assert case is not None, "the scripted case id must match the first case"
+    scripted(
+        response(tool_use("request_owner_approval", case_id=case[0])),
+        answer("He pedido la aprobación al propietario."),
+    )
+    say(client, public_id, "Vale.")
+    panel = client.get(f"/live/{public_id}/case").text
+    assert "The owner has a question waiting" in panel and 'name="live" value="1"' in panel
+    assert 'hx-target="#live-case"' in panel and 'id="case-status"' not in panel
+    calendar = client.get(f"/live/{public_id}/calendar").text
+    assert (
+        "heating" in calendar and "slot-free" in calendar and 'slot-offered" title' not in calendar
+    )
+
+    approval = re.search(r'name="approval_id" value="(\d+)"', panel).group(1)
+    scripted(
+        response(tool_use("find_slots", case_id=case[0])),
+        answer("¡Aprobado! Tengo estas citas, ¿cuál prefieres?"),
+    )
+    answered = client.post(
+        f"/cases/{case[0]}/owner",
+        headers=HX,
+        data={"decision": "approved", "approval_id": approval, "live": "1"},
+    )
+    assert "Answered as the owner: approved" in answered.text and "live-case" in answered.text
+    assert client.get(f"/live/{public_id}/calendar").text.count('slot-offered" title') == 3
+
+    slot = seeded.execute(
+        "SELECT slot_id FROM slot_offers WHERE case_id = %s ORDER BY slot_id LIMIT 1", case
+    ).fetchone()[0]
+    scripted(
+        response(tool_use("book_slot", case_id=case[0], slot_id=slot, tenant_accepts_cost=False)),
+        answer("Reservado."),
+    )
+    say(client, public_id, "La primera.")
+    calendar = client.get(f"/live/{public_id}/calendar").text
+    assert calendar.count('slot-booked" title') == 1 and "booked for this case" in calendar
+    panel = client.get(f"/live/{public_id}/case").text
+    assert "Message to the handyman: visit confirmed" in panel
 
 
 def test_how_it_works_explains_every_stage(client):  # noqa: F811
