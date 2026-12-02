@@ -82,7 +82,9 @@ TOOLS = [
             "field": {"type": "string", "enum": list(PERMISSION_FIELDS)},
             "request": {
                 "type": "string",
-                "description": "What the tenant asks for, for the owner (no names).",
+                "description": "What the tenant asks for, in a few words of their language, "
+                "as they would say it: 'tener un gato en el piso', 'subarrendar una habitación "
+                "durante un año (serían 2 adultos)'. No names, no clause text.",
             },
         },
         required=("field", "request"),
