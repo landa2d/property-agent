@@ -4,6 +4,8 @@ A tenant-facing agent for rental property managers in Madrid. It answers questio
 
 All data is synthetic: 16 Spanish leases rendered to PDF from YAML seeds, with made-up owners, tenants, handymen and prices.
 
+Shared for evaluation only. All rights reserved: no licence is granted to use, copy, modify or distribute this code.
+
 ## What it shows
 
 - **The contract is the only source of truth.** Every answer names the clause it relies on. Every stored quote is checked to be an exact substring of its clause. When a term is `not_stated` or `ambiguous`, the agent escalates; it never fills the gap with Spanish law ([D3](docs/DECISIONS.md#d3--contract-schema-and-clause-provenance)).
@@ -108,11 +110,17 @@ The agent on the extracted contracts (Sonnet 5.5, commit `df1bb4b-dirty`): 74/74
 <!-- results:end -->
 
 **Model choice: Sonnet 5.5** ([D35](docs/DECISIONS.md#d35--agent-model-chosen-by-the-eval-comparison)).
-- Sonnet 5.5 is the cheapest model that passes every quality gate and stays within the cost and latency budget.
-- Haiku 5.5 is more than ten times cheaper but misses the 90% bar on two categories: a few times it asks a question or answers where it should hand the case to a person.
-- Opus 5.5 matches Sonnet's quality at more than twice the cost, with a slower p95.
+- Sonnet 5.5 is the only model that passes every quality gate and stays within the cost and latency budget; its booking score is at the bar (8/10).
+- Haiku 5.5 is more than ten times cheaper but misses the 90% bar on two categories: sometimes it asks a question where it should hand the case to a person, or answers a request for someone else's data with the generic fallback instead of a clear refusal.
+- Opus 5.5 passes every scenario but completes fewer simulated bookings (7/10), costs more than twice as much, and its p95 is above 10 s.
 
 ## Demo in two minutes
+
+Requirements:
+- Docker;
+- [uv](https://docs.astral.sh/uv/), to run the app on the host and to run the tests;
+- a Claude API key, or the Anthropic CLI (`ant`) to log in without one;
+- ports 5432 and 8000 free on this machine.
 
 ```
 cp .env.example .env     # put ANTHROPIC_API_KEY in it: the container cannot see `ant auth login`
