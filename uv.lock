@@ -452,13 +452,13 @@ dependencies = [
     { name = "jinja2" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
+    { name = "pypdf" },
     { name = "pyyaml" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.dev-dependencies]
 data = [
-    { name = "pypdf" },
     { name = "weasyprint" },
 ]
 dev = [
@@ -474,15 +474,13 @@ requires-dist = [
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "pypdf", specifier = ">=7.2.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]
 
 [package.metadata.requires-dev]
-data = [
-    { name = "pypdf", specifier = ">=7.2.0" },
-    { name = "weasyprint", specifier = ">=70.0" },
-]
+data = [{ name = "weasyprint", specifier = ">=70.0" }]
 dev = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "pytest", specifier = ">=9.2.0" },
