@@ -7,7 +7,7 @@ endif
 
 install:  ## Install dependencies and git hooks
 	uv sync
-	pre-commit install
+	uvx pre-commit install
 
 test:  ## Run pytest (needs Postgres: `docker compose up -d db`)
 	$(LIBS) uv run pytest
