@@ -18,6 +18,7 @@
   turns: ["La caldera tiene muchísimos años y ha dejado de dar agua caliente."]
   expect:
     outcome: answer
+    also_ok: [request_approval]  # the owner approves the cost before any slot (D39)
     field: repair_responsibility
     cites_clause: [c_09_07]
     case: {category: boiler_fault, payer: owner}

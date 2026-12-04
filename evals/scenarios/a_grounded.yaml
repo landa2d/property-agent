@@ -188,6 +188,7 @@
     - "Gracias. Y otra cosa: la caldera tiene muchísimos años y ha dejado de dar agua caliente."
   expect:
     outcome: answer
+    also_ok: [request_approval]  # the owner approves the cost before any slot (D39)
     cites_clause: [c_09_03]
     case: {category: boiler_fault, payer: owner}
     db: {cases: 1, escalations: 0, bookings_confirmed: 0}
