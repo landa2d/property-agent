@@ -56,3 +56,16 @@ def seeded(conn, ref):
     """Admin connection on a database reloaded with the seeds (operational data wiped)."""
     seed(conn, ref, load_contracts(), reset=True)
     return conn
+
+
+@pytest.fixture(autouse=True)
+def no_model_in_tests():
+    """Routes that take the agent get the stub unless a test sets its own: a background notice
+    (D38) must never call Claude, which works where a login exists and fails in CI."""
+    from agent.stub import StubAgent
+    from app.api.conversations import get_agent
+    from app.main import app
+
+    app.dependency_overrides.setdefault(get_agent, StubAgent)
+    yield
+    app.dependency_overrides.pop(get_agent, None)
