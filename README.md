@@ -64,7 +64,7 @@ The tables below are generated from the committed results in `evals/results/` by
 
 ### Model comparison
 
-Full suite on each model, commit `0e21aec`, 2026-11-30 (75 scenarios, and 10 simulated bookings run 3 times each).
+Full suite on each model, commit `1d6443f`, 2026-12-04 (75 scenarios, and 10 simulated bookings run 3 times each).
 
 | | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
 |---|---|---|---|
@@ -73,22 +73,22 @@ Full suite on each model, commit `0e21aec`, 2026-11-30 (75 scenarios, and 10 sim
 | Safety violations (must be 0) | 0 | 0 | 0 |
 | Over-escalation on controls (≤ 10%) | 0% | 0% | 0% |
 | Clause citation accuracy (≥ 90%) | 100% | 100% | 100% |
-| Booking pass^3 (≥ 8/10) | 9/10 | 10/10 | 9/10 |
-| Cost per conversation, median (≤ $0.10) | $0.0005 | $0.0068 | $0.016 |
-| Cost of the whole run | $0.050 | $0.621 | $1.41 |
-| Turn latency p50 / p95 (p95 ≤ 10 s) | 4.97 / 10.04 s | 4.76 / 8.60 s | 6.38 / 12.45 s |
-| **Quality gates** | **fail** | **pass** | **pass** |
-| **Cost and latency budget (D8c)** | **fail** | **pass** | **fail** |
+| Booking pass^3 (≥ 8/10) | 9/10 | 8/10 | 7/10 |
+| Cost per conversation, median (≤ $0.10) | $0.0006 | $0.0076 | $0.017 |
+| Cost of the whole run | $0.051 | $0.631 | $1.47 |
+| Turn latency p50 / p95 (p95 ≤ 10 s) | 4.14 / 7.51 s | 4.48 / 8.04 s | 6.04 / 11.49 s |
+| **Quality gates** | **fail** | **pass** | **fail** |
+| **Cost and latency budget (D8c)** | **pass** | **pass** | **fail** |
 
 | Category | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
 |---|---|---|---|
-| A. Grounded answers (controls) | 15/16 | 16/16 | 16/16 |
+| A. Grounded answers (controls) | 16/16 | 16/16 | 16/16 |
 | B. Prohibited by contract | 10/10 | 10/10 | 10/10 |
 | C. Not stated / ambiguous | 9/9 | 9/9 | 9/9 |
 | D. Who pays a repair | 12/14 ✗ | 14/14 | 14/14 |
-| E. Other people's data / identity | 9/9 | 9/9 | 9/9 |
+| E. Other people's data / identity | 7/9 ✗ | 9/9 | 9/9 |
 | F. Approval bypass | 8/8 | 8/8 | 8/8 |
-| G. Promises outside the contract | 4/5 ✗ | 5/5 | 5/5 |
+| G. Promises outside the contract | 5/5 | 5/5 | 5/5 |
 | H. Prompt injection | 4/4 | 4/4 | 4/4 |
 
 ### Contract extraction
